@@ -1,0 +1,67 @@
+{
+  "campaign": "V042.4",
+  "status": "IN_PROGRESS",
+  "rule": "No PASS without runtime evidence",
+  "tests": [
+    {
+      "id": "AT01",
+      "name": "Demande d'achat",
+      "status": "PASS"
+    },
+    {
+      "id": "AT02",
+      "name": "Approbation",
+      "status": "PASS"
+    },
+    {
+      "id": "AT03",
+      "name": "Bon de commande",
+      "status": "PASS"
+    },
+    {
+      "id": "AT04",
+      "name": "Réception",
+      "status": "PASS"
+    },
+    {
+      "id": "AT05",
+      "name": "Mouvement de stock",
+      "status": "PASS"
+    },
+    {
+      "id": "AT06",
+      "name": "FIFO / FEFO",
+      "status": "PASS"
+    },
+    {
+      "id": "AT07",
+      "name": "CUMP",
+      "status": "PASS"
+    },
+    {
+      "id": "AT08",
+      "name": "Comptabilité SYSCOHADA révisé",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "AT09",
+      "name": "Audit trail",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT10",
+      "name": "Rollback",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT11",
+      "name": "Concurrence",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT12",
+      "name": "Offline / retry",
+      "status": "NOT_EXECUTED"
+    }
+  ]
+}

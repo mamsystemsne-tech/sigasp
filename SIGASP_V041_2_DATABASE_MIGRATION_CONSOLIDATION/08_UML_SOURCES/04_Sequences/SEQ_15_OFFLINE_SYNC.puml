@@ -1,0 +1,28 @@
+@startuml SEQ_15_OFFLINE_SYNC
+actor Mobile
+participant SyncAPI
+participant SyncService
+participant Idempotency
+participant Business
+participant ConflictResolver
+database PostgreSQL as DB
+Mobile -> SyncAPI : sync(operation)
+SyncAPI -> SyncService : process
+SyncService -> Idempotency : check(client_operation_id)
+Idempotency -> DB : lookup
+alt Déjà traité
+DB --> Idempotency : résultat
+Idempotency --> SyncService : résultat existant
+else Nouveau
+SyncService -> Business : validate
+alt Conflit
+Business --> SyncService : CONFLICT
+SyncService -> ConflictResolver : resolve
+else OK
+Business -> DB : transaction métier
+end
+SyncService -> DB : audit + statut
+end
+SyncService --> SyncAPI : résultat
+SyncAPI --> Mobile : résultat
+@enduml

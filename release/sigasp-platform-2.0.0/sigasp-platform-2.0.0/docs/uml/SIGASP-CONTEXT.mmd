@@ -1,0 +1,15 @@
+flowchart LR
+  U[Utilisateurs / Organisations] --> API[NestJS API]
+  API --> AUTH[Identité & RBAC]
+  API --> STOCK[Stock]
+  API --> TRANS[Transferts]
+  API --> WF[Workflow]
+  API --> PROC[Procurement]
+  PROC --> WF
+  PROC --> STOCK
+  API --> LOTS[Lots]
+  API --> FIN[Finance]
+  API --> TRI[Triangulation]
+  API --> OFF[Offline / Sync]
+  API --> DB[(PostgreSQL + Knex)]
+  STOCK --> DB; TRANS --> DB; WF --> DB; PROC --> DB; LOTS --> DB; FIN --> DB; TRI --> DB; OFF --> DB

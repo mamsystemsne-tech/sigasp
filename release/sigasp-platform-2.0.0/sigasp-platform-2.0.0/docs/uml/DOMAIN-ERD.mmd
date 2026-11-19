@@ -1,0 +1,410 @@
+erDiagram
+  TENANTS ||--o{ USERS : contains
+  TENANTS ||--o{ PROCUREMENT_SUPPLIERS : owns
+  TENANTS ||--o{ PURCHASE_REQUESTS : owns
+  TENANTS ||--o{ PROCUREMENT_QUOTES : owns
+  TENANTS ||--o{ PURCHASE_ORDERS : owns
+  TENANTS ||--o{ PURCHASE_ORDER_LINES : owns
+  TENANTS ||--o{ PURCHASE_RECEIPTS : owns
+  TENANTS ||--o{ PURCHASE_RECEIPT_LINES : owns
+  TENANTS ||--o{ SUPPLIER_INVOICES : owns
+  TENANTS ||--o{ SUPPLIER_INVOICE_LINES : owns
+  TENANTS ||--o{ OFFLINE_DEVICES : owns
+  TENANTS ||--o{ OFFLINE_SYNC_BATCHES : owns
+  TENANTS ||--o{ OFFLINE_SYNC_OPERATIONS : owns
+  TENANTS ||--o{ OFFLINE_SYNC_OUTBOX : owns
+  TENANTS ||--o{ PRODUCTS : owns
+  TENANTS ||--o{ PRODUCT_LOTS : owns
+  TENANTS ||--o{ STOCK_ENTRIES : records
+  TENANTS ||--o{ STOCK_TRANSFERS : owns
+  TENANTS ||--o{ STOCK_TRANSFER_LINES : owns
+  TENANTS ||--o{ WAREHOUSES : owns
+  WAREHOUSES ||--o{ WAREHOUSE_LOCATIONS : contains
+  WAREHOUSES ||--o{ STOCK_TRANSFERS : source
+  WAREHOUSES ||--o{ STOCK_TRANSFERS : destination
+  WAREHOUSE_LOCATIONS ||--o{ STOCK_TRANSFERS : source
+  WAREHOUSE_LOCATIONS ||--o{ STOCK_TRANSFERS : destination
+  TENANTS ||--o{ WORKFLOW_DEFINITIONS : owns
+  TENANTS ||--o{ WORKFLOW_INSTANCES : owns
+  TENANTS ||--o{ WORKFLOW_ASSIGNMENTS : owns
+  TENANTS ||--o{ FINANCE_ACCOUNTS : owns
+  TENANTS ||--o{ FINANCE_BUDGETS : owns
+  TENANTS ||--o{ FINANCE_JOURNAL_ENTRIES : owns
+  TENANTS ||--o{ FINANCE_PAYMENTS : owns
+  TENANTS ||--o{ AUTH_SESSIONS : scopes
+  TENANTS ||--o{ AUTH_MFA : scopes
+  TENANTS ||--o| AUTH_MFA_POLICIES : configures
+  TENANTS ||--o{ AUTH_PASSWORD_RECOVERY_TOKENS : scopes
+  TENANTS ||--o{ AUTH_MFA_RECOVERY_REQUESTS : scopes
+  TENANTS ||--o{ API_KEYS : scopes
+
+  USERS ||--o{ PURCHASE_REQUESTS : creates
+  USERS ||--o{ PROCUREMENT_SUPPLIERS : registers
+  USERS ||--o{ PROCUREMENT_QUOTES : submits
+  USERS ||--o{ PURCHASE_ORDERS : issues
+  USERS ||--o{ PURCHASE_RECEIPTS : records
+  USERS ||--o{ SUPPLIER_INVOICES : submits
+  USERS ||--o{ OFFLINE_DEVICES : registers
+  USERS ||--o{ OFFLINE_SYNC_OPERATIONS : submits
+  OFFLINE_DEVICES ||--o{ OFFLINE_SYNC_BATCHES : receives
+  OFFLINE_DEVICES ||--o{ OFFLINE_SYNC_OPERATIONS : orders
+  OFFLINE_DEVICES ||--o{ OFFLINE_SYNC_OUTBOX : polls
+  OFFLINE_SYNC_BATCHES ||--|{ OFFLINE_SYNC_OPERATIONS : contains
+  OFFLINE_SYNC_OPERATIONS ||--o| OFFLINE_SYNC_OUTBOX : publishes
+  USERS ||--o{ FINANCE_ACCOUNTS : creates
+  USERS ||--o{ FINANCE_BUDGETS : creates
+  USERS ||--o{ FINANCE_JOURNAL_ENTRIES : posts
+  USERS ||--o{ FINANCE_PAYMENTS : records
+  USERS ||--o{ AUTH_SESSIONS : authenticates
+  USERS ||--o| AUTH_MFA : secures
+  USERS ||--o{ AUTH_PASSWORD_RECOVERY_TOKENS : recovers
+  USERS ||--o{ AUTH_MFA_RECOVERY_REQUESTS : targets
+  USERS ||--o{ AUTH_MFA_RECOVERY_REQUESTS : requests
+  USERS o|--o{ AUTH_MFA_RECOVERY_REQUESTS : approves
+  USERS ||--o{ API_KEYS : owns
+  AUTH_SESSIONS ||--o{ REFRESH_TOKENS : rotates
+  AUTH_MFA ||--o{ AUTH_MFA_RECOVERY_CODES : stores
+  PRODUCTS o|--o{ PURCHASE_REQUEST_LINES : references
+  PRODUCTS ||--o{ PRODUCT_LOTS : tracks
+  PRODUCTS ||--o{ STOCK_ENTRIES : moves
+  PRODUCTS ||--o{ STOCK_TRANSFER_LINES : transfers
+  PRODUCT_LOTS o|--o{ STOCK_ENTRIES : identifies
+  PRODUCT_LOTS o|--o{ STOCK_TRANSFER_LINES : identifies
+  STOCK_TRANSFERS ||--|{ STOCK_TRANSFER_LINES : contains
+
+  PROCUREMENT_SUPPLIERS ||--o{ PROCUREMENT_QUOTES : submits
+  PURCHASE_REQUESTS ||--|{ PURCHASE_REQUEST_LINES : contains
+  PURCHASE_REQUESTS ||--o{ PROCUREMENT_QUOTES : receives
+  PURCHASE_REQUESTS o|--o| WORKFLOW_INSTANCES : approval
+  PURCHASE_REQUESTS o|--o| PROCUREMENT_QUOTES : awards
+  PROCUREMENT_QUOTES o|--o| PURCHASE_ORDERS : creates
+  PURCHASE_ORDERS ||--|{ PURCHASE_ORDER_LINES : contains
+  PURCHASE_REQUEST_LINES ||--o| PURCHASE_ORDER_LINES : copied_to
+  PURCHASE_ORDER_LINES ||--o{ PURCHASE_RECEIPT_LINES : received
+  PURCHASE_ORDERS ||--o{ PURCHASE_RECEIPTS : receives
+  PURCHASE_RECEIPTS ||--|{ PURCHASE_RECEIPT_LINES : details
+  PURCHASE_ORDERS ||--o{ SUPPLIER_INVOICES : billed_by
+  SUPPLIER_INVOICES ||--|{ SUPPLIER_INVOICE_LINES : contains
+  PURCHASE_ORDER_LINES ||--o{ SUPPLIER_INVOICE_LINES : billed
+  WORKFLOW_INSTANCES o|--o| SUPPLIER_INVOICES : exception_approval
+  PROCUREMENT_QUOTES ||--|{ PROCUREMENT_QUOTE_LINES : contains
+  PURCHASE_REQUEST_LINES ||--o{ PROCUREMENT_QUOTE_LINES : priced_as
+  WORKFLOW_DEFINITIONS ||--o{ WORKFLOW_INSTANCES : instantiates
+  WORKFLOW_INSTANCES ||--o{ WORKFLOW_ASSIGNMENTS : assigns
+  USERS ||--o{ WORKFLOW_ASSIGNMENTS : assigned_to
+  USERS ||--o{ WORKFLOW_ASSIGNMENTS : assigned_by
+  WORKFLOW_ASSIGNMENTS o|--o{ WORKFLOW_ASSIGNMENTS : replaces
+  FINANCE_ACCOUNTS ||--o{ FINANCE_BUDGETS : limits
+  FINANCE_ACCOUNTS ||--o{ FINANCE_JOURNAL_LINES : balances
+  FINANCE_BUDGETS o|--o{ FINANCE_JOURNAL_LINES : tracks
+  FINANCE_JOURNAL_ENTRIES ||--|{ FINANCE_JOURNAL_LINES : contains
+  FINANCE_JOURNAL_ENTRIES ||--o| FINANCE_PAYMENTS : payment_posting
+  FINANCE_PAYMENTS o|--o| FINANCE_JOURNAL_ENTRIES : reversal_posting
+
+  TENANTS {
+    uuid id PK
+  }
+  USERS {
+    uuid id PK
+    uuid tenant_id FK
+  }
+  AUTH_SESSIONS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid user_id FK
+    timestamp expires_at
+    timestamp revoked_at
+  }
+  REFRESH_TOKENS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid session_id FK
+    string token_hash
+    timestamp revoked_at
+  }
+  AUTH_MFA {
+    uuid tenant_id PK
+    uuid user_id PK
+    string secret_ciphertext
+    timestamp enabled_at
+    bigint last_used_step
+  }
+  AUTH_MFA_RECOVERY_CODES {
+    uuid tenant_id PK
+    uuid user_id PK
+    string code_hash PK
+    timestamp used_at
+  }
+  AUTH_MFA_POLICIES {
+    uuid tenant_id PK
+    string[] required_roles
+    timestamp updated_at
+  }
+  AUTH_PASSWORD_RECOVERY_TOKENS {
+    uuid tenant_id PK
+    uuid user_id PK
+    string token_hash PK
+    timestamp expires_at
+    timestamp used_at
+    timestamp created_at
+  }
+  AUTH_MFA_RECOVERY_REQUESTS {
+    uuid tenant_id PK
+    uuid id PK
+    uuid target_user_id FK
+    uuid requested_by_user_id FK
+    uuid approved_by_user_id FK
+    string case_reference
+    string status
+    timestamp expires_at
+    timestamp approved_at
+    timestamp created_at
+  }
+  API_KEYS {
+    uuid tenant_id PK
+    uuid id PK
+    uuid user_id FK
+    string name
+    string key_hash
+    string[] permissions
+    timestamp expires_at
+    timestamp last_used_at
+    timestamp revoked_at
+    timestamp created_at
+  }
+  PRODUCTS {
+    uuid id PK
+    uuid tenant_id FK
+    boolean lot_tracking_enabled
+    boolean expiry_tracking_enabled
+  }
+  PRODUCT_LOTS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid product_id FK
+    string lot_number
+    date expires_on
+    string status
+    string idempotency_key
+  }
+  STOCK_ENTRIES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid product_id FK
+    uuid lot_id FK
+    string operation
+    integer quantity
+  }
+  WAREHOUSES {
+    uuid id PK
+    uuid tenant_id FK
+    string code
+  }
+  WAREHOUSE_LOCATIONS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid warehouse_id FK
+    string code
+  }
+  STOCK_TRANSFERS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid warehouse_id FK
+    uuid destination_warehouse_id FK
+    uuid source_location_id FK
+    uuid destination_location_id FK
+    string status
+  }
+  STOCK_TRANSFER_LINES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid transfer_id FK
+    uuid product_id FK
+    uuid lot_id FK
+    integer quantity
+  }
+  WORKFLOW_DEFINITIONS {
+    uuid id PK
+    uuid tenant_id FK
+    string subject_type
+  }
+  WORKFLOW_INSTANCES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid definition_id FK
+    string state
+  }
+  WORKFLOW_ASSIGNMENTS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid instance_id FK
+    integer instance_version
+    string state
+    uuid assignee_user_id FK
+    uuid actor_user_id FK
+    string event_type
+    uuid replaces_assignment_id FK
+    timestamp deadline_at
+    boolean deadline_specified
+    string idempotency_key
+  }
+  PROCUREMENT_SUPPLIERS {
+    uuid id PK
+    uuid tenant_id FK
+    string code
+  }
+  PURCHASE_REQUESTS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid approval_instance_id FK
+    uuid awarded_quote_id FK
+    string status
+    string currency
+  }
+  PURCHASE_REQUEST_LINES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid request_id FK
+    uuid product_id FK
+    numeric quantity
+  }
+  PROCUREMENT_QUOTES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid request_id FK
+    uuid supplier_id FK
+    string status
+  }
+  PURCHASE_ORDERS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid request_id FK
+    uuid quote_id FK
+    uuid supplier_id FK
+    string order_number
+    string currency
+    numeric total_amount
+    string idempotency_key
+  }
+  PURCHASE_ORDER_LINES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid purchase_order_id FK
+    uuid request_line_id FK
+    numeric quantity
+    numeric unit_price
+  }
+  PURCHASE_RECEIPTS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid purchase_order_id FK
+    string receipt_number
+    date received_on
+    string idempotency_key
+  }
+  PURCHASE_RECEIPT_LINES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid purchase_order_line_id FK
+    numeric quantity_received
+  }
+  SUPPLIER_INVOICES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid purchase_order_id FK
+    uuid exception_approval_instance_id FK
+    string currency
+    numeric total_amount
+    string status
+  }
+  SUPPLIER_INVOICE_LINES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid purchase_order_line_id FK
+    numeric quantity_invoiced
+    numeric unit_price
+    numeric line_amount
+  }
+  OFFLINE_DEVICES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid user_id FK
+    bigint last_client_sequence
+    bigint last_reserved_sequence
+    timestamp revoked_at
+  }
+  OFFLINE_SYNC_BATCHES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid device_id FK
+    string payload_hash
+    string status
+    json response
+  }
+  OFFLINE_SYNC_OPERATIONS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid operation_id
+    uuid batch_id FK
+    bigint sequence
+    string command_type
+    string status
+    json payload
+  }
+  OFFLINE_SYNC_OUTBOX {
+    bigint id PK
+    uuid tenant_id FK
+    uuid device_id FK
+    uuid operation_id FK
+    json payload
+    timestamp acknowledged_at
+  }
+  PROCUREMENT_QUOTE_LINES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid request_id FK
+    uuid quote_id FK
+    uuid request_line_id FK
+    numeric unit_price
+  }
+  FINANCE_ACCOUNTS {
+    uuid id PK
+    uuid tenant_id FK
+    string code
+    string account_type
+    boolean is_active
+  }
+  FINANCE_BUDGETS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid account_id FK
+    date period_start
+    date period_end
+    numeric amount
+  }
+  FINANCE_JOURNAL_ENTRIES {
+    uuid id PK
+    uuid tenant_id FK
+    date transaction_date
+    string currency
+    string idempotency_key
+    string status
+  }
+  FINANCE_JOURNAL_LINES {
+    uuid id PK
+    uuid tenant_id FK
+    uuid journal_entry_id FK
+    uuid account_id FK
+    uuid budget_id FK
+    numeric debit
+    numeric credit
+  }
+  FINANCE_PAYMENTS {
+    uuid id PK
+    uuid tenant_id FK
+    uuid journal_entry_id FK
+    uuid reversal_entry_id FK
+    string direction
+    numeric amount
+    string status
+  }

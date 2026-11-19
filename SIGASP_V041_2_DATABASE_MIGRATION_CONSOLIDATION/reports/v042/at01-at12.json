@@ -1,0 +1,68 @@
+{
+  "campaign": "V042",
+  "status": "IN_PROGRESS",
+  "generated_at": "2026-10-08T16:12:11.015Z",
+  "rule": "No PASS without runtime evidence",
+  "tests": [
+    {
+      "id": "AT01",
+      "status": "PASS",
+      "evidence": "POST /api/v1/procurement/purchase-requests returned HTTP 201; reference PR-AT01-1791468132187. See at01-at03-runtime-evidence.json."
+    },
+    {
+      "id": "AT02",
+      "status": "PASS",
+      "evidence": "Purchase request transition returned HTTP 200 with status SUBMITTED. See at01-at03-runtime-evidence.json."
+    },
+    {
+      "id": "AT03",
+      "status": "PASS",
+      "evidence": "POST /api/v1/procurement/purchase-orders returned HTTP 201; id 2. See at01-at03-runtime-evidence.json."
+    },
+    {
+      "id": "AT04",
+      "status": "PASS",
+      "evidence": "POST /api/v1/procurement/goods-receipts returned HTTP 201; receipt id 1, linked to purchase order id 3, status POSTED. See at04-runtime-evidence.json."
+    },
+    {
+      "id": "AT05",
+      "status": "PASS",
+      "evidence": "Two PostgreSQL RECEIPT movements (12 and 5 units) and matching stock layers confirmed for SKU-AT04. See at05-runtime-evidence.json."
+    },
+    {
+      "id": "AT06",
+      "status": "PASS",
+      "evidence": "FIFO and FEFO HTTP issues returned 200 with costs 11 and 22 respectively; PostgreSQL confirmed the matching issue movements. See at06-runtime-evidence.json."
+    },
+    {
+      "id": "AT07",
+      "status": "PASS",
+      "evidence": "CUMP endpoint returned quantity 5, value 80, and CUMP 16 for layers 2 x 10 and 3 x 20. See at07-runtime-evidence.json."
+    },
+    {
+      "id": "AT08",
+      "status": "NOT_EXECUTED",
+      "evidence": null
+    },
+    {
+      "id": "AT09",
+      "status": "NOT_EXECUTED",
+      "evidence": null
+    },
+    {
+      "id": "AT10",
+      "status": "NOT_EXECUTED",
+      "evidence": null
+    },
+    {
+      "id": "AT11",
+      "status": "NOT_EXECUTED",
+      "evidence": null
+    },
+    {
+      "id": "AT12",
+      "status": "NOT_EXECUTED",
+      "evidence": null
+    }
+  ]
+}

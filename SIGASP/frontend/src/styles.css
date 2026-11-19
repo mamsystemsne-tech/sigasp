@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: #eff4ff;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f8fafc;
+  --color-surface-muted: #f1f5f9;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-brand: #5665f0;
+  --color-brand-dark: #303ab7;
+  --color-coral: #ff6b6b;
+  --color-ocean: #0f766e;
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-info: #0ea5e9;
+  --radius-card: 2rem;
+  --radius-pill: 9999px;
+  --shadow-soft: 0 30px 60px rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 18px 42px rgba(15, 23, 42, 0.08);
+  color: var(--color-ink);
+  background: radial-gradient(circle at top left, rgba(86, 101, 240, 0.14), transparent 26%),
+    radial-gradient(circle at bottom right, rgba(255, 107, 107, 0.12), transparent 24%),
+    var(--color-bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Manrope", sans-serif;
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(86, 101, 240, 0.28);
+}
+
+.page-surface {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+}
+
+.card {
+  @apply rounded-[32px] bg-white/95 p-6 shadow-card ring-1 ring-slate-200/80;
+}
+
+.card-strong {
+  @apply rounded-[32px] bg-white shadow-soft ring-1 ring-slate-200/80;
+}
+
+.surface-layer {
+  @apply rounded-[32px] bg-slate-50/90 p-6 shadow-soft;
+}
+
+.input-base {
+  @apply w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-brand-200;
+}
+
+.btn-primary {
+  @apply bg-brand-500 text-white hover:bg-brand-600;
+}
+
+.btn-secondary {
+  @apply bg-slate-50 text-ink hover:bg-slate-100 border border-slate-200;
+}
+
+.btn-danger {
+  @apply bg-coral text-white hover:bg-rose-600;
+}
+
+.btn-outline {
+  @apply rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50;
+}
+
+.text-muted {
+  color: var(--color-muted);
+}

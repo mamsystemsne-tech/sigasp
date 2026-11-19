@@ -1,0 +1,22 @@
+{
+  "DA_APPROVAL": [
+    "procurement",
+    "audit"
+  ],
+  "PO": [
+    "procurement",
+    "audit"
+  ],
+  "RECEIPT": [
+    "procurement",
+    "inventory",
+    "audit"
+  ],
+  "STOCK_VALUATION": [
+    "inventory"
+  ],
+  "ACCOUNTING_POSTING": [
+    "finance",
+    "audit"
+  ]
+}

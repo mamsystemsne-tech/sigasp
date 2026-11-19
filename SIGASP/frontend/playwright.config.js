@@ -1,0 +1,26 @@
+import { defineConfig, devices } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./e2e",
+  timeout: 60_000,
+  expect: {
+    timeout: 10_000
+  },
+  fullyParallel: false,
+  retries: 0,
+  use: {
+    baseURL: process.env.E2E_BASE_URL || "http://localhost:5174",
+    trace: "on-first-retry"
+  },
+  webServer: {
+    command: "npm run dev",
+    url: "http://127.0.0.1:5174",
+    reuseExistingServer: !process.env.CI
+  },
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] }
+    }
+  ]
+});

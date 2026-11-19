@@ -1,0 +1,43 @@
+{
+  "campaign": "V042.4",
+  "test": "AT09-AT12",
+  "status": "BLOCKED",
+  "captured_at": "2026-10-09T16:45:00Z",
+  "blocker": {
+    "type": "runtime_dependency_missing",
+    "service": "PostgreSQL",
+    "host": "127.0.0.1",
+    "port": 5432,
+    "database": "sigasp",
+    "result": "ECONNREFUSED",
+    "evidence": "connect ECONNREFUSED 127.0.0.1:5432",
+    "command": "node - <<'NODE' const { Client } = require('pg'); const client = new Client({ connectionString: 'postgresql://sigasp:sigasp@127.0.0.1:5432/sigasp' }); client.connect().then(async () => { const res = await client.query('SELECT 1'); console.log(JSON.stringify(res.rows)); await client.end(); }).catch(err => { console.error('PG_CONNECT_ERROR'); console.error(err.code || 'UNKNOWN'); console.error(err.message); process.exit(1); }); NODE",
+    "exit_code": 1
+  },
+  "scenarios": [
+    {
+      "id": "AT09",
+      "name": "Audit trail",
+      "status": "BLOCKED",
+      "reason": "Attempted connection to PostgreSQL failed before any audit_events insertion could be observed."
+    },
+    {
+      "id": "AT10",
+      "name": "Rollback",
+      "status": "BLOCKED",
+      "reason": "Attempted connection to PostgreSQL failed before any transaction with rollback could be executed."
+    },
+    {
+      "id": "AT11",
+      "name": "Concurrence",
+      "status": "BLOCKED",
+      "reason": "Attempted connection to PostgreSQL failed before row locks and serialization could be exercised."
+    },
+    {
+      "id": "AT12",
+      "name": "Offline / retry",
+      "status": "BLOCKED",
+      "reason": "Attempted connection to PostgreSQL failed before duplicate detection and idempotence checks could be validated."
+    }
+  ]
+}

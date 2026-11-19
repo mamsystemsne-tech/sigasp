@@ -1,0 +1,17 @@
+@startuml
+title SEQ-13 — Validation électronique
+actor Demandeur
+participant API
+participant WorkflowService
+database PostgreSQL
+actor Autorisateur
+Demandeur -> API : submit(entity)
+API -> WorkflowService : start(entity)
+WorkflowService -> PostgreSQL : create instance/task
+Autorisateur -> API : action()
+API -> WorkflowService : process(action)
+WorkflowService -> PostgreSQL : persist decision
+WorkflowService -> PostgreSQL : audit log
+WorkflowService --> API : status
+API --> Demandeur : notification
+@enduml

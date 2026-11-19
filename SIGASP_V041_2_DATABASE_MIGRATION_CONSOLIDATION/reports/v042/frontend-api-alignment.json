@@ -1,0 +1,12 @@
+{
+  "campaign": "V042.3",
+  "generated_at": "2026-10-07T17:15:54.520Z",
+  "status": "PASS",
+  "checks": [
+    {
+      "id": "canonical-api-prefix",
+      "status": "PASS",
+      "legacy_references": []
+    }
+  ]
+}

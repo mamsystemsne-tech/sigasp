@@ -1,0 +1,15 @@
+@startuml
+title STATE-16 — Purchase Request
+[*] --> DRAFT
+DRAFT --> SUBMITTED : submit
+SUBMITTED --> UNDER_REVIEW
+UNDER_REVIEW --> APPROVED : approve
+UNDER_REVIEW --> REJECTED : reject
+UNDER_REVIEW --> RETURNED : return
+RETURNED --> DRAFT
+APPROVED --> RFQ
+RFQ --> EVALUATION
+EVALUATION --> PO_CREATED
+REJECTED --> [*]
+PO_CREATED --> [*]
+@enduml

@@ -1,0 +1,3 @@
+const inv=require("../inventory/inventory.service");
+async function receive(db,{reference,purchaseOrderId,lines}){return db.transaction(async t=>{const [gr]=await t("goods_receipts").insert({reference,purchase_order_id:purchaseOrderId,status:"POSTED"}).returning("*");for(const l of lines){await t("goods_receipt_lines").insert({goods_receipt_id:gr.id,sku:l.sku,quantity_received:l.quantity,unit_cost:l.unitCost});await inv.receive(t,{sku:l.sku,quantity:l.quantity,unitCost:l.unitCost,expiresAt:l.expiresAt||null});await t("purchase_order_lines").where({purchase_order_id:purchaseOrderId,sku:l.sku}).increment("quantity_received",l.quantity)}return gr})}
+module.exports={receive};

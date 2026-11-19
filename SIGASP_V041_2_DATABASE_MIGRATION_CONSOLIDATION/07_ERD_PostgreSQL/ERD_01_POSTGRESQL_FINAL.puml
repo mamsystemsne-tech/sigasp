@@ -1,0 +1,223 @@
+@startuml
+title SIGASP — ERD PostgreSQL FINAL
+hide circle
+skinparam linetype ortho
+
+entity "core.country" as country {
+* id : uuid <<PK>>
+--
+* code : varchar <<UQ>>
+* name : varchar
+}
+entity "core.team" as team {
+* id : uuid <<PK>>
+--
+* country_id : uuid <<FK>>
+* code : varchar
+* name : varchar
+}
+entity "core.site" as site {
+* id : uuid <<PK>>
+--
+* team_id : uuid <<FK>>
+* code : varchar
+* name : varchar
+}
+entity "core.storage_location" as loc {
+* id : uuid <<PK>>
+--
+* site_id : uuid <<FK>>
+parent_location_id : uuid <<FK>>
+* code : varchar
+* name : varchar
+}
+entity "catalog.product" as product {
+* id : uuid <<PK>>
+--
+category_id : uuid <<FK>>
+brand_id : uuid <<FK>>
+* code : varchar <<UQ>>
+* name : varchar
+requires_lot : boolean
+requires_expiry : boolean
+barcode : varchar
+}
+entity "catalog.product_lot" as lot {
+* id : uuid <<PK>>
+--
+* product_id : uuid <<FK>>
+* lot_number : varchar
+expiry_date : date
+status : varchar
+}
+entity "catalog.unit" as unit {
+* id : uuid <<PK>>
+--
+* code : varchar <<UQ>>
+* name : varchar
+decimal_scale : integer
+}
+entity "procurement.supplier" as supplier {
+* id : uuid <<PK>>
+--
+* code : varchar <<UQ>>
+* name : varchar
+* approved : boolean
+}
+entity "procurement.purchase_request" as pr {
+* id : uuid <<PK>>
+--
+* number : varchar <<UQ>>
+* requester_id : uuid <<FK>>
+* status : varchar
+}
+entity "procurement.purchase_request_line" as prl {
+* id : uuid <<PK>>
+--
+* purchase_request_id : uuid <<FK>>
+* product_id : uuid <<FK>>
+* unit_id : uuid <<FK>>
+* quantity : numeric
+}
+entity "procurement.rfq" as rfq {
+* id : uuid <<PK>>
+--
+* number : varchar <<UQ>>
+* purchase_request_id : uuid <<FK>>
+* status : varchar
+}
+entity "procurement.supplier_quotation" as quot {
+* id : uuid <<PK>>
+--
+* rfq_id : uuid <<FK>>
+* supplier_id : uuid <<FK>>
+* total_amount : numeric
+* status : varchar
+}
+entity "procurement.purchase_order" as po {
+* id : uuid <<PK>>
+--
+* number : varchar <<UQ>>
+* supplier_id : uuid <<FK>>
+quotation_id : uuid <<FK>>
+* status : varchar
+}
+entity "inventory.stock_request" as sr {
+* id : uuid <<PK>>
+--
+* number : varchar <<UQ>>
+* requester_id : uuid <<FK>>
+* site_id : uuid <<FK>>
+* status : varchar
+}
+entity "inventory.stock_movement" as sm {
+* id : uuid <<PK>>
+--
+* number : varchar <<UQ>>
+* product_id : uuid <<FK>>
+lot_id : uuid <<FK>>
+donor_id : uuid <<FK>>
+* location_id : uuid <<FK>>
+* movement_type : varchar
+* quantity : numeric
+* unit_cost : numeric
+* status : varchar
+}
+entity "inventory.stock_ledger" as ledger {
+* id : uuid <<PK>>
+--
+* movement_id : uuid <<FK>>
+* quantity_before : numeric
+* quantity_delta : numeric
+* quantity_after : numeric
+* value_delta : numeric
+}
+entity "inventory.inventory_balance" as bal {
+* id : uuid <<PK>>
+--
+* location_id : uuid <<FK>>
+* product_id : uuid <<FK>>
+lot_id : uuid <<FK>>
+donor_id : uuid <<FK>>
+* quantity_on_hand : numeric
+* unit_cost : numeric
+* stock_value : numeric
+}
+entity "inventory.transfer" as tr {
+* id : uuid <<PK>>
+--
+* number : varchar <<UQ>>
+* source_location_id : uuid <<FK>>
+* destination_location_id : uuid <<FK>>
+* status : varchar
+}
+entity "workflow.workflow_instance" as wi {
+* id : uuid <<PK>>
+--
+* definition_id : uuid <<FK>>
+* entity_type : varchar
+* entity_id : uuid
+* status : varchar
+}
+entity "workflow.workflow_task" as wt {
+* id : uuid <<PK>>
+--
+* instance_id : uuid <<FK>>
+* assignee_id : uuid <<FK>>
+* status : varchar
+}
+entity "finance.payment_request" as payreq {
+* id : uuid <<PK>>
+--
+* number : varchar <<UQ>>
+* purchase_order_id : uuid <<FK>>
+* amount : numeric
+* status : varchar
+}
+entity "finance.payment" as pay {
+* id : uuid <<PK>>
+--
+* payment_request_id : uuid <<FK>>
+* amount : numeric
+* payment_date : date
+* status : varchar
+}
+entity "reporting.triangulation_result" as tri {
+* id : uuid <<PK>>
+--
+* period_id : uuid <<FK>>
+* site_id : uuid <<FK>>
+* product_id : uuid <<FK>>
+* variance_value : numeric
+* status : varchar
+}
+entity "integration.sync_operation" as sync {
+* id : uuid <<PK>>
+--
+* client_operation_id : uuid <<UQ>>
+* device_id : uuid <<FK>>
+* operation_type : varchar
+* payload : jsonb
+* status : varchar
+}
+
+country ||--o{ team
+team ||--o{ site
+site ||--o{ loc
+loc ||--o{ loc
+product ||--o{ lot
+product ||--o{ prl
+pr ||--o{ prl
+pr ||--o{ rfq
+rfq ||--o{ quot
+supplier ||--o{ quot
+supplier ||--o{ po
+po ||--o{ payreq
+payreq ||--o{ pay
+product ||--o{ sm
+sm ||--o{ ledger
+product ||--o{ bal
+loc ||--o{ bal
+tr ||--o{ sm
+wi ||--o{ wt
+@enduml

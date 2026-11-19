@@ -1,0 +1,2 @@
+import { PageHeader } from '@/components/ui/PageHeader';
+export default function Inventaire(){return <div className="space-y-6"><PageHeader title="Inventaire" subtitle="Préparation des comptages et traitement des écarts." /><div className="rounded-2xl border border-slate-200 bg-white p-5"><ul className="space-y-3 text-sm"><li>• Préparer la session de comptage</li><li>• Comparer stock théorique / physique</li><li>• Soumettre les écarts pour validation</li><li>• Générer les mouvements d'ajustement et leur piste d'audit</li></ul></div></div>}

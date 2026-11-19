@@ -1,0 +1,14 @@
+{
+  "version": "0.41.9",
+  "phase": "FINAL_COHERENCE_AUDIT_RELEASE_GATE",
+  "status": "NO-GO",
+  "chain": [
+    "V041.3",
+    "V041.4",
+    "V041.5",
+    "V041.6",
+    "V041.7",
+    "V041.8",
+    "V041.9"
+  ]
+}

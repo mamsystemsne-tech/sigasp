@@ -1,0 +1,34 @@
+@startuml
+title SIGASP — PostgreSQL indexes / constraints / invariants
+note as N
+UNIQUE:
+country.code
+team(country_id, code)
+site(team_id, code)
+product.code
+unit.code
+supplier.code
+purchase_request.number
+rfq.number
+purchase_order.number
+stock_request.number
+stock_movement.number
+sync_operation.client_operation_id
+
+INDEX CRITIQUES:
+stock_movement(product_id, lot_id, location_id)
+inventory_balance(product_id, location_id, lot_id, donor_id)
+product_lot(expiry_date)
+workflow_task(assignee_id, status)
+sync_operation(status)
+
+INVARIANTS:
+- quantité > 0 pour opérations de stock
+- balance >= 0 sauf règle métier explicitement autorisée
+- fournisseur approuvé pour sélection
+- lot obligatoire si product.requires_lot
+- ledger append-only
+- mouvement posté immuable
+- opération offline idempotente
+end note
+@enduml

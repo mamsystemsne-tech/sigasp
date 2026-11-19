@@ -1,0 +1,821 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Reset local PostgreSQL",
+			"type": "shell",
+			"command": "docker",
+			"args": [
+				"compose",
+				"down",
+				"-v"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start local PostgreSQL",
+			"type": "shell",
+			"command": "docker",
+			"args": [
+				"compose",
+				"up",
+				"-d",
+				"postgres"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check PostgreSQL health",
+			"type": "shell",
+			"command": "docker",
+			"args": [
+				"compose",
+				"ps"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Migrate local database",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"apps/api",
+				"run",
+				"db:migrate"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Migrate local database",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"apps/api",
+				"run",
+				"db:migrate"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Migrate local database via cmd",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm --prefix apps/api run db:migrate"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Seed local database via cmd",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm --prefix apps/api run db:seed"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start API for auth check",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d apps/api && node src/main.js"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify API login",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"node -e \"fetch('http://127.0.0.1:3001/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'admin@example.test',password:'template-local-development'})}).then(async r=>console.log(r.status,await r.text())).catch(e=>{console.error(e);process.exit(1)})\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify API login",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"curl.exe -s -o NUL -w \"HTTP %%{http_code}\\n\" -X POST http://127.0.0.1:3001/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"admin@example.test\\\",\\\"password\\\":\\\"template-local-development\\\"}\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "HTTP auth probe fresh",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"curl.exe -s -o NUL -w \"HTTP %%{http_code}\\n\" -X POST http://127.0.0.1:3001/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"admin@example.test\\\",\\\"password\\\":\\\"template-local-development\\\"}\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stop stale API server",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"for /f \"tokens=5\" %a in ('netstat -ano ^| findstr :3001 ^| findstr LISTENING') do taskkill /PID %a /F"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stop all stale Node servers",
+			"type": "shell",
+			"command": "taskkill.exe",
+			"args": [
+				"/F",
+				"/IM",
+				"node.exe",
+				"/T"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start fresh API server",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d apps/api && node src/main.js"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "HTTP auth probe after reset",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"curl.exe -s -w \"\\nHTTP %%{http_code}\\n\" -X POST http://127.0.0.1:3001/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"admin@example.test\\\",\\\"password\\\":\\\"template-local-development\\\"}\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run auth integration proof",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"set RUN_DB_INTEGRATION=true&&npm --prefix apps/api run test:integration"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Auth integration with explicit env",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"set DB_PASSWORD=template-local-development&&set DB_HOST=127.0.0.1&&set DB_PORT=5432&&set DB_USER=postgres&&set DB_NAME=template&&set SEED_ADMIN_PASSWORD=template-local-development&&set RUN_DB_INTEGRATION=true&&npm --prefix apps/api run test:integration"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate environment loading",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"set RUN_DB_INTEGRATION=true&&npm --prefix apps/api run test:integration"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate corrected database env",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"set RUN_DB_INTEGRATION=true&&npm --prefix apps/api run test:integration"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Restart API after env fix",
+			"type": "shell",
+			"command": "taskkill.exe",
+			"args": [
+				"/F",
+				"/IM",
+				"node.exe",
+				"/T"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start API after env fix",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d apps/api && node src/main.js"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify repaired login endpoint",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"curl.exe -s -w \"\\nHTTP %%{http_code}\\n\" -X POST http://127.0.0.1:3001/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"admin@example.test\\\",\\\"password\\\":\\\"template-local-development\\\"}\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Reseed admin credentials",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm --prefix apps/api run db:seed"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify admin login after reseed",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"curl.exe -s -w \"\\nHTTP %%{http_code}\\n\" -X POST http://127.0.0.1:3001/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"admin@example.test\\\",\\\"password\\\":\\\"template-local-development\\\"}\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect database env source",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"set DATABASE_URL&&set DB_PASSWORD"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect DB password inheritance",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"set DB_PASSWORD"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect seeded admin auth",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const {db}=require('./apps/api/src/database/database'); db('users').where({email:'admin@example.test'}).first().then(async user=>{console.log({found:Boolean(user),hashLength:user&&user.password_hash&&user.password_hash.length}); const {verifyPassword}=require('./apps/api/src/common/auth.service'); console.log('passwordValid',await verifyPassword('template-local-development',user.password_hash)); await db.destroy();}).catch(error=>{console.error(error);process.exit(1)})"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check seeded password directly",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"scripts/tmp-auth-check.js"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run final sign-in E2E",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm --prefix apps/web run test:e2e -- --project=desktop --grep \"signs in\" --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Prepare clean E2E processes",
+			"type": "shell",
+			"command": "taskkill.exe",
+			"args": [
+				"/F",
+				"/IM",
+				"node.exe",
+				"/T"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run clean sign-in E2E",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm --prefix apps/web run test:e2e -- --project=desktop --grep \"signs in\" --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate final sign-in E2E",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm --prefix apps/web run test:e2e -- --project=desktop --grep \"signs in\" --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run dashboard sign-in E2E",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm --prefix apps/web run test:e2e -- --project=desktop --grep \"exposes the dashboard\" --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run targeted dashboard E2E",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npx.cmd playwright test apps/web/tests/e2e/critical.spec.js --config apps/web/playwright.config.js --project=desktop --grep \"exposes the dashboard\" --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate hydrated sign-in E2E",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npx.cmd playwright test apps/web/tests/e2e/critical.spec.js --config apps/web/playwright.config.js --project=desktop --grep \"exposes the dashboard\" --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate CORS sign-in E2E",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npx.cmd playwright test apps/web/tests/e2e/critical.spec.js --config apps/web/playwright.config.js --project=desktop --grep \"exposes the dashboard\" --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Lint touched applications",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd run lint"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check final workspace diff",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"diff",
+				"--check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check repository diff cleanly",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-C",
+				"C:\\Users\\OUSSEÏNI\\Desktop\\TEMPLATE",
+				"diff",
+				"--check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run full unit tests",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd test"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run full application build",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd run build"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run critical E2E suite",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npx.cmd playwright test apps/web/tests/e2e/critical.spec.js --config apps/web/playwright.config.js --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Audit dependency tree",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd ls --depth=0"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Audit production vulnerabilities",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd audit --omit=dev --audit-level=high"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Audit runtime legacy markers",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"rg.exe -n \"@angular|angular|jquery|bootstrap|ngx-|authenticated\\\\s*=\\\\s*true|knex\\\\.raw|raw\\\\(\" apps --glob \"!**/node_modules/**\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Audit runtime logging and secrets",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"rg.exe -n \"console\\\\.log|password|secret|token|api[_-]?key\" apps --glob \"!**/node_modules/**\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start visual audit web app",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd run dev:web"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start visual audit API",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d apps/api && node src/main.js"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start API visual audit clean",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"node apps/api/src/main.js"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run complete Playwright audit",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npx.cmd playwright test apps/web/tests/e2e --config apps/web/playwright.config.js --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stop visual audit servers",
+			"type": "shell",
+			"command": "taskkill.exe",
+			"args": [
+				"/F",
+				"/IM",
+				"node.exe",
+				"/T"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run complete Playwright audit clean",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npx.cmd playwright test apps/web/tests/e2e --config apps/web/playwright.config.js --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test dashboard visual change",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd --prefix apps/web run test -- --runInBand"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Lint dashboard visual change",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd --prefix apps/web run lint"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start corrected dashboard preview",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd run dev:web"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start dashboard comparison API",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"node apps/api/src/main.js"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Clean comparison servers",
+			"type": "shell",
+			"command": "taskkill.exe",
+			"args": [
+				"/F",
+				"/IM",
+				"node.exe",
+				"/T"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run visual dashboard E2E",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npx.cmd playwright test apps/web/tests/e2e/critical.spec.js --config apps/web/playwright.config.js --project=desktop --grep \"exposes the dashboard\" --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate responsive dashboard correction",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npx.cmd playwright test apps/web/tests/e2e/critical.spec.js --config apps/web/playwright.config.js --workers=1"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Final unit test suite",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd test"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Final production build",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd run build"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Final PostgreSQL integration",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"set RUN_DB_INTEGRATION=true&&npm.cmd --prefix apps/api run test:integration"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check image diff libraries",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"for (const name of ['sharp','pngjs','pixelmatch']) { try { console.log(name, require.resolve(name)); } catch { console.log(name, 'not-installed'); } }"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check image diff libraries",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"scripts/tmp-check-image-libs.js"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Image library probe 20260828",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"node scripts/tmp-check-image-libs.js"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start full visual comparison stack",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"npm.cmd run dev"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Measure Gull dashboard parity",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"node scripts/tmp-visual-diff.js"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Execute final release package script",
+			"type": "shell",
+			"command": "C:\\Program Files\\nodejs\\node.exe",
+			"args": [
+				"scripts/package-template.mjs",
+				"TEMPLATE-v1.0.0-FINAL.zip"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

@@ -1,0 +1,19 @@
+@startuml
+title ACT-12 — Offline Synchronization
+start
+:Saisie offline;
+:Générer client_operation_id;
+:Stocker localement;
+:Détecter réseau;
+:Envoyer opération;
+:Vérifier idempotence;
+if (Déjà traitée ?) then (Oui)
+:Retourner résultat existant;
+else (Non)
+:Valider;
+:Exécuter transaction;
+:Journaliser;
+endif
+:Marquer synchronisée;
+stop
+@enduml

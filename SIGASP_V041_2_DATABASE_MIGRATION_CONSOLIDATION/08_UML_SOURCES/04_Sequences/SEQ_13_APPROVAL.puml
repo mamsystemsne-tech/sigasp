@@ -1,0 +1,24 @@
+@startuml SEQ_13_APPROVAL
+actor User
+participant Frontend
+participant API
+participant Workflow
+participant Resolver
+database PostgreSQL as DB
+participant Notification
+User -> Frontend : Soumettre
+Frontend -> API : POST submit
+API -> Workflow : start()
+Workflow -> DB : workflow + steps
+Workflow -> Resolver : trouver autorisateur
+Resolver -> DB : rôles / délégation
+DB --> Resolver : autorisateur
+Resolver --> Workflow : cible
+Workflow -> DB : instance + tâche + événement
+Workflow -> Notification : notifier
+User -> Frontend : Approuver
+Frontend -> API : approve(task)
+API -> Workflow : approve()
+Workflow -> DB : update + event
+Workflow --> API : APPROVED
+@enduml

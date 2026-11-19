@@ -1,0 +1,13 @@
+{
+  "source": "Gull-layout-sidebar-large.zip",
+  "legacy_runtime": ["Angular", "Bootstrap-era styles/plugins", "Protractor"],
+  "strategy": {
+    "Angular components": "REBUILD",
+    "Angular routing": "REBUILD",
+    "Angular services": "REBUILD",
+    "legacy assets": "RETAIN_AS_REFERENCE",
+    "legacy browser scripts": "DO_NOT_LOAD_AS_NEXT_RUNTIME",
+    "Protractor": "REPLACE_WITH_PLAYWRIGHT"
+  },
+  "rule": "No mechanical Angular-to-React translation; preserve behavior and visual intent while rebuilding with target architecture."
+}

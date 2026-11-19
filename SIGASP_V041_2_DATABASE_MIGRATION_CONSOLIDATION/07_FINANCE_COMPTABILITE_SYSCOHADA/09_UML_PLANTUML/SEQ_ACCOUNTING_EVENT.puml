@@ -1,0 +1,13 @@
+@startuml
+actor User
+participant SIGASP
+participant "Workflow" as WF
+participant "Accounting Rules" as AR
+database "Ledger" as DB
+User -> SIGASP : Validate event
+SIGASP -> WF : Check approval
+WF --> SIGASP : Approved
+SIGASP -> AR : Resolve rule
+AR --> SIGASP : Accounts + axes
+SIGASP -> DB : Create proposal
+@enduml

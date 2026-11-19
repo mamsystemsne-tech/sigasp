@@ -1,0 +1,31 @@
+{
+  "release": "1.0.0",
+  "artifact": "TEMPLATE-v1.0.0-FINAL.zip",
+  "status": "RELEASE_CANDIDATE",
+  "tasks": {
+    "121": "PASS",
+    "122": "PASS",
+    "123": "PARTIAL",
+    "124": "PASS",
+    "125": "PARTIAL",
+    "126": "PASS",
+    "127": "PASS",
+    "128": "PASS",
+    "129": "PASS",
+    "130": "PARTIAL"
+  },
+  "gates": {
+    "package": "PASS",
+    "runtime": "PASS",
+    "database": "PASS",
+    "e2e": "PASS",
+    "a11y": "PASS",
+    "responsive": "PASS",
+    "visual": "PARTIAL"
+  },
+  "knownIssues": [
+    "Documentation truth-sync is incomplete and historical claims remain in multiple files.",
+    "Visual fidelity vs Gull remains partial; browser parity evidence is still missing or not fully accepted.",
+    "Final acceptance must not be declared while task-123, task-125 and task-130 are not all PASS."
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "campaign": "V042.4",
+  "captured_at": "2026-10-08T14:16:46.225Z",
+  "tests": [
+    {
+      "id": "AT01",
+      "name": "Demande d'achat",
+      "status": "PASS",
+      "route": "POST /api/v1/procurement/purchase-requests",
+      "http_status": 201,
+      "request": {
+        "reference": "PR-AT01-1791468132187"
+      },
+      "response": {
+        "status": "DRAFT",
+        "reference": "PR-AT01-1791468132187"
+      }
+    },
+    {
+      "id": "AT02",
+      "name": "Approbation / soumission",
+      "status": "PASS",
+      "route": "POST /api/v1/procurement/purchase-requests/3ad88cc3-d0c1-433a-8e06-4b6945e18c2c/transition",
+      "http_status": 200,
+      "request": {
+        "status": "SUBMITTED"
+      },
+      "response": {
+        "id": "3ad88cc3-d0c1-433a-8e06-4b6945e18c2c",
+        "status": "SUBMITTED",
+        "reference": "PR-AT02-1791468835889",
+        "updated_at": "2026-10-08T14:13:56.112Z"
+      }
+    },
+    {
+      "id": "AT03",
+      "name": "Bon de commande",
+      "status": "PASS",
+      "route": "POST /api/v1/procurement/purchase-orders",
+      "http_status": 201,
+      "request_reference": "PO-AT03-1791469005998",
+      "response": {
+        "id": 2,
+        "reference": "PO-AT03-1791469005998",
+        "supplier_code": "SUP-001",
+        "status": "DRAFT",
+        "created_at": "2026-10-08T14:16:46.225Z",
+        "updated_at": "2026-10-08T14:16:46.225Z"
+      }
+    }
+  ],
+  "historical_note": "at01-runtime-evidence.json retains the initial blocked response observed before runtime schema compatibility was applied."
+}

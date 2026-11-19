@@ -1,0 +1,18 @@
+@startuml ACT_08_RECEIPT_CUMP
+start
+:Réceptionner;
+:Contrôler quantité / produit / lot / expiration;
+if (Conforme ?) then (oui)
+:Créer lot si nécessaire;
+:Créer mouvement entrée;
+:Calculer valeur;
+:Recalculer CUMP;
+:Mettre stock à jour;
+:Ledger + Audit;
+else (non)
+:Anomalie;
+:Quarantaine;
+:Notifier;
+endif
+stop
+@enduml

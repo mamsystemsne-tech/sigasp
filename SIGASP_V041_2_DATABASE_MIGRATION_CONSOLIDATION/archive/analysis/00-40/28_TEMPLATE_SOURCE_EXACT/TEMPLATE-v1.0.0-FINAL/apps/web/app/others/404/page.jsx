@@ -1,0 +1,3 @@
+import Link from 'next/link';
+import { FeaturePage } from '@/components/ui/FeaturePage';
+export default function Page(){return <FeaturePage title="Page not found" subtitle="The requested resource could not be found."><div className="gull-card p-10 text-center"><div className="text-7xl font-black tracking-tight text-[#663399]">404</div><p className="mx-auto mt-3 max-w-md text-sm text-slate-500">The route is not available in TEMPLATE. Use the dashboard or the sidebar to continue.</p><Link href="/dashboard/v1" className="mt-6 inline-flex rounded-md bg-[#663399] px-5 py-2.5 text-sm font-semibold text-white">Back to dashboard</Link></div></FeaturePage>}

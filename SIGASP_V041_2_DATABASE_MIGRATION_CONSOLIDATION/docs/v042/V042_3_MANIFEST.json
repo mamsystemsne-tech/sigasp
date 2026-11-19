@@ -1,0 +1,17 @@
+{
+  "version": "V042.3",
+  "previous_version": "V042.2",
+  "scope": [
+    "API runtime",
+    "API contract",
+    "health",
+    "readiness",
+    "auth",
+    "RBAC",
+    "frontend alignment"
+  ],
+  "status": "NOT_EXECUTED",
+  "release_decision": "NO-GO",
+  "canonical_prefix": "/api/v1",
+  "no_false_pass": true
+}

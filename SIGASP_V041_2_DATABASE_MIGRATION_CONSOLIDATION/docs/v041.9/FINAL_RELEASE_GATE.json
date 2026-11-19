@@ -1,0 +1,43 @@
+{
+  "version": "0.41.9",
+  "phase": "FINAL_COHERENCE_AUDIT_RELEASE_GATE",
+  "checks": [
+    {
+      "id": "API_CONTRACT",
+      "status": "STATIC_CHECK_REQUIRED"
+    },
+    {
+      "id": "DATABASE_DDL",
+      "status": "LIVE_VALIDATION_REQUIRED"
+    },
+    {
+      "id": "SYSCOHADA_SEEDS",
+      "status": "LIVE_VALIDATION_REQUIRED"
+    },
+    {
+      "id": "REPOSITORIES_SERVICES",
+      "status": "LIVE_TEST_REQUIRED"
+    },
+    {
+      "id": "AT01_AT12",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "E2E",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "RBAC",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "ROLLBACK_CONCURRENCY_OFFLINE",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "PACKAGE_HYGIENE",
+      "status": "STATIC_AUDIT_REQUIRED"
+    }
+  ],
+  "release_decision": "NO-GO"
+}

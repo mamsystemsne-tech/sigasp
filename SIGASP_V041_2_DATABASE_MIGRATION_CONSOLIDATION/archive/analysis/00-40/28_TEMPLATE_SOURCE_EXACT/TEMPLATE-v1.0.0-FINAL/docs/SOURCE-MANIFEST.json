@@ -1,0 +1,38 @@
+{
+  "project": "TEMPLATE",
+  "audit_date": "2026-09-04",
+  "audit_note": "Static source inventory refreshed; SHA-256 values are recorded in docs/IMPLEMENTATION-INVENTORY.json.",
+  "source_archives": [
+    "Gull-layout-sidebar-large.zip",
+    "assets.zip",
+    "Gull-layout-sidebar-compact.zip"
+  ],
+  "source_root": "Gull-layout-sidebar-large",
+  "secondary_source_root": "Gull-layout-sidebar-compact",
+  "source_file_counts": { "large": 551, "compact": 549, "assets": 676 },
+  "asset_copy_audit": { "target": "apps/web/public/gull-assets", "target_file_count": 676, "status": "COUNT_MATCHES_SOURCE" },
+  "target_stack": [
+    "Next.js",
+    "React",
+    "JavaScript/JSX",
+    "Tailwind CSS",
+    "Material Design/MUI",
+    "NestJS",
+    "Knex.js",
+    "PostgreSQL-ready"
+  ],
+  "source_file_count": 551,
+  "asset_file_count": 676,
+  "release_cleanup": {
+    "status": "COMPLETED",
+    "legacy_feature_components_removed": ["DashboardOverview", "InvoiceViews", "CalendarView", "InboxView", "ChatView"],
+    "replacement": "API-backed feature screens under apps/web/features"
+  },
+  "target_architecture": [
+    "apps/web",
+    "apps/api",
+    "packages",
+    "docs"
+  ],
+  "task_range": "TASK-000 → TASK-050"
+}

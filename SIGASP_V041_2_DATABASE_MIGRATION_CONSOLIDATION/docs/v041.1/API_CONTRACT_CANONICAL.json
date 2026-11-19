@@ -1,0 +1,15 @@
+{
+  "version": "0.41.1",
+  "apiBasePath": "/api/v1",
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "frontendDefault": "http://localhost:8000/api/v1",
+  "services": {
+    "api": "8000",
+    "web": "3000",
+    "postgres": "5432"
+  },
+  "rule": "No client, E2E or documentation may introduce another API base path."
+}

@@ -1,0 +1,19 @@
+{
+  "project": "TEMPLATE",
+  "archive": "TEMPLATE-v1.0.0-FINAL.zip",
+  "generatedAt": "2026-09-05T20:53:44.784Z",
+  "files": 1759,
+  "checks": {
+    "forbiddenFiles": [],
+    "secretFiles": [],
+    "runtimeMockFiles": [],
+    "missingStructure": [],
+    "missingDocumentation": [],
+    "assets": {
+      "count": 1350,
+      "present": true
+    }
+  },
+  "status": "PASS",
+  "failures": []
+}

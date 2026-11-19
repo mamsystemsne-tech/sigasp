@@ -1,0 +1,35 @@
+@startuml
+title UC-04 — Workflow & validation électronique
+actor Utilisateur
+actor Autorisateur
+actor "Niveau supérieur" as SUP
+rectangle Workflow {
+usecase "Soumettre" as SUB
+usecase "Démarrer workflow" as START
+usecase "Affecter tâche" as TASK
+usecase "Approuver" as APP
+usecase "Rejeter" as REJ
+usecase "Retourner" as RET
+usecase "Déléguer" as DEL
+usecase "Escalader" as ESC
+usecase "Notifier" as NOTIF
+usecase "Journaliser décision" as AUD
+}
+Utilisateur --> SUB
+SUB --> START
+START --> TASK
+Autorisateur --> APP
+Autorisateur --> REJ
+Autorisateur --> RET
+Autorisateur --> DEL
+SUP --> APP
+TASK --> ESC
+APP --> NOTIF
+REJ --> NOTIF
+RET --> NOTIF
+APP --> AUD
+REJ --> AUD
+RET --> AUD
+DEL --> AUD
+ESC --> AUD
+@enduml

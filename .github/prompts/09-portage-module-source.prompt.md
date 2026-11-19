@@ -1,0 +1,3 @@
+# Prompt — Portage contrôlé d’un module historique
+
+Analyse un seul module Fastify historique et son équivalent NestJS. Inventorie routes, middlewares, schémas, services, repositories, tables, migrations, permissions, événements, jobs et tests. Pour chaque capacité, classe : portée équivalente, partielle, absente, obsolète, ambiguë. Cite la preuve exacte. Décris le comportement source avant de proposer le modèle cible. N’effectue pas de portage si la règle est ambiguë. Prépare une matrice de parité et des tests de caractérisation ; puis propose le portage NestJS/Knex en respectant les frontières de domaine et la transaction explicite.

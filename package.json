@@ -1,0 +1,31 @@
+{
+  "name": "sigasp-platform",
+  "version": "2.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22 <27",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @sigasp/api",
+    "start": "npm run start --workspace @sigasp/api",
+    "build": "npm run build --workspace @sigasp/api",
+    "test": "npm run test --workspace @sigasp/api",
+    "test:unit": "npm run test:unit --workspace @sigasp/api",
+    "test:integration": "npm run test:integration --workspace @sigasp/api",
+    "db:status": "npm run db:status --workspace @sigasp/api",
+    "db:migrate": "npm run db:migrate --workspace @sigasp/api",
+    "db:rollback": "npm run db:rollback --workspace @sigasp/api",
+    "db:seed": "npm run db:seed --workspace @sigasp/api",
+    "auth:bootstrap": "npm run auth:bootstrap --workspace @sigasp/api",
+    "check:js": "npm run build --workspace @sigasp/api",
+    "check:no-ts": "node scripts/check-no-typescript.js",
+    "package:zip": "node scripts/package-zip.js",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down"
+  }
+}

@@ -1,0 +1,15 @@
+@startuml
+title ACT-08 — Réception et CUMP
+start
+:Réceptionner;
+:Contrôler produit;
+:Contrôler lot / expiration;
+:Contrôler quantité;
+:Valoriser entrée;
+:Calculer nouveau CUMP;
+:Poster mouvement;
+:Écrire ledger;
+:Mettre à jour balance;
+:Tracer audit;
+stop
+@enduml

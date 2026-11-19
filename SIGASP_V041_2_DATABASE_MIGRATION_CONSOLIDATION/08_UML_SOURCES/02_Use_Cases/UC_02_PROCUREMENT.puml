@@ -1,0 +1,34 @@
+@startuml UC_02_PROCUREMENT
+actor Demandeur
+actor Approvisionneur
+actor Validateur
+actor Fournisseur
+actor Finance
+rectangle Procurement {
+usecase "Créer / soumettre demande" as PR
+usecase "Créer RFQ" as RFQ
+usecase "Recevoir offres" as Q
+usecase "Analyser / classer offres" as QA
+usecase "Sélectionner offre" as QS
+usecase "Créer / valider BC" as PO
+usecase "Suivre / réceptionner BC" as REC
+usecase "Engagement" as ENG
+usecase "Demande de paiement" as PAY
+}
+Demandeur --> PR
+Approvisionneur --> RFQ
+Approvisionneur --> Q
+Approvisionneur --> QA
+Approvisionneur --> QS
+Approvisionneur --> PO
+Approvisionneur --> REC
+Fournisseur --> Q
+Validateur --> PO
+Finance --> ENG
+Finance --> PAY
+RFQ --> PR : <<include>>
+QA --> Q : <<include>>
+QS --> QA : <<include>>
+PO --> QS : <<include>>
+PAY --> ENG : <<include>>
+@enduml

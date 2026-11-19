@@ -1,0 +1,17 @@
+{
+  "campaign": "V042.4",
+  "generated_at": "2026-10-07T17:22:00.000Z",
+  "test": "AT01",
+  "name": "Demande d'achat",
+  "status": "BLOCKED",
+  "route": "POST /api/v1/procurement/purchase-requests",
+  "evidence": {
+    "http_status": 500,
+    "error": "relation \"purchase_requests\" does not exist",
+    "request": {
+      "reference": "PR-AT01-001",
+      "description": "AT01 test"
+    }
+  },
+  "reason": "The live SQL schema required by the procurement workflow is not present in the PostgreSQL database, so the business flow cannot start."
+}

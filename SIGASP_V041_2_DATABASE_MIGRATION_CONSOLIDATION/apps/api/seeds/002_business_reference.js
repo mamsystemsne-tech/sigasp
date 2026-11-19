@@ -1,0 +1,1 @@
+exports.seed=async k=>{await k("accounting_rules").del();await k("accounting_rules").insert([{event_type:"GOODS_RECEIPT",journal_code:"ACH",debit_account:"301000",credit_account:"401000",active:true},{event_type:"STOCK_ISSUE",journal_code:"STK",debit_account:"606000",credit_account:"301000",active:true}])};

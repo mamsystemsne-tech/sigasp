@@ -1,0 +1,3 @@
+# Version V026
+Statut : MVP IMPLEMENTATION + TEMPLATE INTEGRATION.
+Consolidation : V023 → V024 → V025 → V026.

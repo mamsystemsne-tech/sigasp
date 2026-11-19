@@ -1,0 +1,53 @@
+@startuml UC_01_GLOBAL
+left to right direction
+actor Demandeur
+actor Approvisionneur
+actor Magasinier
+actor Validateur
+actor Finance
+actor Administrateur
+actor Direction
+actor Fournisseur
+actor Comptabilite
+actor "Système S&E" as SE
+rectangle SIGASP {
+usecase "Authentification" as A
+usecase "Référentiels" as R
+usecase "Demande d'achat" as PR
+usecase "Consultation / offres" as RFQ
+usecase "Bon de commande" as PO
+usecase "Demande de stock" as SR
+usecase "Stock / mouvements" as ST
+usecase "Transferts" as TR
+usecase "Inventaire" as IN
+usecase "Lots / quarantaine / élimination" as LOT
+usecase "Workflow / validation" as WF
+usecase "Budget / engagement / paiement" as FI
+usecase "Offline / synchronisation" as OFF
+usecase "Import / export / API" as INT
+usecase "Reporting / triangulation" as REP
+usecase "Audit / archivage" as AUD
+}
+Demandeur --> A
+Demandeur --> PR
+Demandeur --> SR
+Approvisionneur --> RFQ
+Approvisionneur --> PO
+Magasinier --> ST
+Magasinier --> TR
+Magasinier --> IN
+Magasinier --> LOT
+Validateur --> WF
+Finance --> FI
+Administrateur --> R
+Administrateur --> INT
+Administrateur --> AUD
+Direction --> REP
+Fournisseur --> RFQ
+Comptabilite --> FI
+SE --> REP
+PR --> WF : <<include>>
+SR --> WF : <<include>>
+PO --> WF : <<include>>
+ST --> AUD : <<include>>
+@enduml

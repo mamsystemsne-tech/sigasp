@@ -1,0 +1,7 @@
+{
+  "name":"@sigasp/desktop",
+  "private":true,
+  "main":"main.js",
+  "scripts":{"dev":"electron .","build":"electron-builder"},
+  "dependencies":{"electron":"^35.0.0","@sigasp/api-client":"*","@sigasp/contracts":"*"}
+}

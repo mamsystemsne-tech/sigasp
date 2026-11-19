@@ -1,0 +1,45 @@
+name: SIGASP CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sigasp
+          POSTGRES_PASSWORD: sigasp
+          POSTGRES_DB: sigasp_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sigasp -d sigasp_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: 28_SIGASP_EXECUTABLE_MONOREPO/apps/api
+        run: npm ci
+      - name: Migrations
+        working-directory: 28_SIGASP_EXECUTABLE_MONOREPO/apps/api
+        env:
+          DATABASE_URL: postgresql://sigasp:sigasp@localhost:5432/sigasp_test
+        run: npm run migrate
+      - name: Seeds
+        working-directory: 28_SIGASP_EXECUTABLE_MONOREPO/apps/api
+        env:
+          DATABASE_URL: postgresql://sigasp:sigasp@localhost:5432/sigasp_test
+          SIGASP_ADMIN_PASSWORD: change-in-ci
+        run: npm run seed
+      - name: Test
+        working-directory: 28_SIGASP_EXECUTABLE_MONOREPO/apps/api
+        run: npm test

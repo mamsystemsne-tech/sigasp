@@ -1,0 +1,160 @@
+{
+  "campaign": "V042.4",
+  "generated_at": "2026-10-08T16:12:11.015Z",
+  "status": "IN_PROGRESS",
+  "rule": "No PASS without runtime evidence",
+  "tests": [
+    {
+      "id": "AT01",
+      "name": "Demande d'achat",
+      "status": "PASS",
+      "evidence": "Runtime POST /api/v1/procurement/purchase-requests returned HTTP 201 after runtime schema compatibility was applied. See at01-at03-runtime-evidence.json.",
+      "observed": {
+        "http_status": 201,
+        "reference": "PR-AT01-1791468132187",
+        "status": "DRAFT"
+      }
+    },
+    {
+      "id": "AT02",
+      "name": "Approbation",
+      "status": "PASS",
+      "evidence": "Runtime purchase-request creation followed by POST /api/v1/procurement/purchase-requests/:id/transition returned HTTP 200 with status SUBMITTED. See at01-at03-runtime-evidence.json.",
+      "observed": {
+        "create_http_status": 201,
+        "transition_http_status": 200,
+        "id": "3ad88cc3-d0c1-433a-8e06-4b6945e18c2c",
+        "reference": "PR-AT02-1791468835889",
+        "status": "SUBMITTED"
+      }
+    },
+    {
+      "id": "AT03",
+      "name": "Bon de commande",
+      "status": "PASS",
+      "evidence": "Runtime POST /api/v1/procurement/purchase-orders returned HTTP 201. See at01-at03-runtime-evidence.json.",
+      "observed": {
+        "http_status": 201,
+        "id": 2,
+        "reference": "PO-AT03-1791469005998",
+        "status": "DRAFT"
+      }
+    },
+    {
+      "id": "AT04",
+      "name": "Réception",
+      "status": "PASS",
+      "evidence": "Runtime POST /api/v1/procurement/goods-receipts returned HTTP 201 and created a POSTED receipt linked to the freshly created purchase order.",
+      "observed": {
+        "purchase_order_http_status": 201,
+        "purchase_order_id": 3,
+        "purchase_order_reference": "PO-AT04-1791469477601",
+        "receipt_http_status": 201,
+        "receipt_id": 1,
+        "receipt_reference": "GR-AT04-1791469477901",
+        "purchase_order_id_on_receipt": 3,
+        "status": "POSTED",
+        "created_at": "2026-10-08T14:24:37.931Z"
+      }
+    },
+    {
+      "id": "AT05",
+      "name": "Mouvement de stock",
+      "status": "PASS",
+      "evidence": "PostgreSQL runtime query confirmed two persisted RECEIPT movements and matching positive stock layers for SKU-AT04. See at05-runtime-evidence.json.",
+      "observed": {
+        "sku": "SKU-AT04",
+        "movement_count": 2,
+        "receipt_quantities": [12, 5],
+        "total_stock": 17
+      }
+    },
+    {
+      "id": "AT06",
+      "name": "FIFO / FEFO",
+      "status": "PASS",
+      "evidence": "Live FIFO and FEFO issue routes returned HTTP 200 with the expected lot costs and PostgreSQL movements. See at06-runtime-evidence.json.",
+      "observed": {
+        "sku": "SKU-AT06-FEFO-20261008",
+        "fefo_cost": 22,
+        "fifo_cost": 11,
+        "issue_movements": 2,
+        "regression_test": "PASS"
+      }
+    },
+    {
+      "id": "AT07",
+      "name": "CUMP",
+      "status": "PASS",
+      "evidence": "Runtime CUMP endpoint returned quantity 5, value 80, and weighted average 16 from persisted layers 2 x 10 and 3 x 20. See at07-runtime-evidence.json.",
+      "observed": {
+        "sku": "SKU-AT07-CUMP-20261008",
+        "http_status": 200,
+        "quantity": 5,
+        "value": 80,
+        "cump": 16
+      }
+    },
+    {
+      "id": "AT08",
+      "name": "Comptabilité SYSCOHADA révisé",
+      "status": "BLOCKED",
+      "evidence": "Live health and GET /api/v1/finance/rules returned HTTP 200 with two active mappings, but account validation against the approved reference and by the finance function is not evidenced. No journal event was posted. See at08-runtime-evidence.json.",
+      "observed": {
+        "health_http_status": 200,
+        "rules_http_status": 200,
+        "active_rules": 2,
+        "event_post": "NOT_EXECUTED",
+        "blocker": "Approved mapping and finance-function validation not evidenced"
+      }
+    },
+    {
+      "id": "AT09",
+      "name": "Audit trail",
+      "status": "BLOCKED",
+      "evidence": "Runtime dependency missing: PostgreSQL on 127.0.0.1:5432 refused connection with ECONNREFUSED, so audit_events could not be created in a live database.",
+      "observed": {
+        "database_host": "127.0.0.1",
+        "database_port": 5432,
+        "error": "ECONNREFUSED",
+        "message": "connect ECONNREFUSED 127.0.0.1:5432"
+      }
+    },
+    {
+      "id": "AT10",
+      "name": "Rollback",
+      "status": "BLOCKED",
+      "evidence": "Runtime dependency missing: PostgreSQL on 127.0.0.1:5432 refused connection with ECONNREFUSED, so no transaction rollback could be executed against the live database.",
+      "observed": {
+        "database_host": "127.0.0.1",
+        "database_port": 5432,
+        "error": "ECONNREFUSED",
+        "message": "connect ECONNREFUSED 127.0.0.1:5432"
+      }
+    },
+    {
+      "id": "AT11",
+      "name": "Concurrence",
+      "status": "BLOCKED",
+      "evidence": "Runtime dependency missing: PostgreSQL on 127.0.0.1:5432 refused connection with ECONNREFUSED, so no lock/serialization check could be elastically executed.",
+      "observed": {
+        "database_host": "127.0.0.1",
+        "database_port": 5432,
+        "error": "ECONNREFUSED",
+        "message": "connect ECONNREFUSED 127.0.0.1:5432"
+      }
+    },
+    {
+      "id": "AT12",
+      "name": "Offline / retry",
+      "status": "BLOCKED",
+      "evidence": "Runtime dependency missing: PostgreSQL on 127.0.0.1:5432 refused connection with ECONNREFUSED, so idempotence and duplicate suppression could not be validated against a running database.",
+      "observed": {
+        "database_host": "127.0.0.1",
+        "database_port": 5432,
+        "error": "ECONNREFUSED",
+        "message": "connect ECONNREFUSED 127.0.0.1:5432"
+      }
+    }
+  ]
+}

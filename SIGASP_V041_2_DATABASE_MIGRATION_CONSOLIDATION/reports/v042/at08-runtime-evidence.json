@@ -1,0 +1,52 @@
+{
+  "campaign": "V042.4",
+  "test": "AT08",
+  "name": "Comptabilite SYSCOHADA revise",
+  "status": "BLOCKED",
+  "captured_at": "2026-10-08T19:17:03Z",
+  "runtime": {
+    "base_url": "http://127.0.0.1:8000",
+    "health_status": 200,
+    "database": "PostgreSQL service postgres, database sigasp"
+  },
+  "rules_endpoint": {
+    "route": "GET /api/v1/finance/rules",
+    "http_status": 200,
+    "rules": [
+      {
+        "event_type": "GOODS_RECEIPT",
+        "journal_code": "ACH",
+        "debit_account": "301000",
+        "credit_account": "401000",
+        "active": true
+      },
+      {
+        "event_type": "STOCK_ISSUE",
+        "journal_code": "STK",
+        "debit_account": "606000",
+        "credit_account": "301000",
+        "active": true
+      }
+    ]
+  },
+  "database_check": {
+    "query": "select event_type, journal_code, debit_account, credit_account, active from accounting_rules order by event_type",
+    "result": "The two active rows above were present in PostgreSQL."
+  },
+  "mapping_validation": {
+    "required_by": [
+      "02_DOCUMENTATION/SYSCOHADA_IMPLEMENTATION_NOTE.md",
+      "docs/v042/V042_2_POSTGRESQL_SYSCOHADA.md"
+    ],
+    "guide": "00_SOURCES_CONSOLIDEES/Guide-d-application-du-SYSCOHADA.pdf",
+    "checked_accounts": ["301000", "401000", "606000"],
+    "result": "No exact matches for these account codes were found in extracted guide text; approval by the organization's finance function is not evidenced in the reviewed project documents.",
+    "limitation": "Absence of exact text matches is not proof that an account is invalid."
+  },
+  "event_post": {
+    "route": "POST /api/v1/finance/events",
+    "status": "NOT_EXECUTED",
+    "reason": "Do not create a journal entry until the account mapping is validated against the approved reference and by the finance function."
+  },
+  "blocker": "Approved SYSCOHADA mapping and finance-function validation are not evidenced."
+}

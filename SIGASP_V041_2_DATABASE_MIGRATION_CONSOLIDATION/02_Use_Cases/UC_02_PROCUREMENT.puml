@@ -1,0 +1,39 @@
+@startuml
+title UC-02 — Procurement
+actor Demandeur
+actor Autorisateur
+actor Acheteur
+actor Fournisseur
+actor Finance
+rectangle Procurement {
+usecase "Créer demande d'achat" as DA
+usecase "Valider demande" as VA
+usecase "Lancer cotation" as RFQ
+usecase "Recevoir offres" as OFF
+usecase "Contrôler conformité" as CONF
+usecase "Vérifier calculs" as CALC
+usecase "Classer prix croissant" as RANK
+usecase "Sélectionner fournisseur approuvé" as SEL
+usecase "Créer bon de commande" as PO
+usecase "Créer demande de paiement" as PAY
+}
+Demandeur --> DA
+Autorisateur --> VA
+Acheteur --> RFQ
+Fournisseur --> OFF
+Acheteur --> CONF
+Acheteur --> CALC
+Acheteur --> RANK
+Acheteur --> SEL
+Acheteur --> PO
+Finance --> PAY
+DA --> VA
+VA --> RFQ
+RFQ --> OFF
+OFF --> CONF
+CONF --> CALC
+CALC --> RANK
+RANK --> SEL
+SEL --> PO
+PO --> PAY
+@enduml

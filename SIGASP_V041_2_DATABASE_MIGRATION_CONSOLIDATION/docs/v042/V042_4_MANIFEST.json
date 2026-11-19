@@ -1,0 +1,13 @@
+{
+  "version": "V042.4",
+  "previous_version": "V042.3",
+  "scope": [
+    "AT01-AT12",
+    "business acceptance",
+    "evidence"
+  ],
+  "status": "NOT_EXECUTED",
+  "release_decision": "NO-GO",
+  "evidence_directory": "reports/v042/",
+  "no_false_pass": true
+}

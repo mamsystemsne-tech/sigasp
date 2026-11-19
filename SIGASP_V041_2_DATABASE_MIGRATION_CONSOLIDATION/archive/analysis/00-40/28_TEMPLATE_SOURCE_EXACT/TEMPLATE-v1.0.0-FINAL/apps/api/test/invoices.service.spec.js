@@ -1,0 +1,2 @@
+const { InvoicesService } = require("../src/modules/invoices/invoices.module");
+describe("InvoicesService", () => { const auth = { userFor: jest.fn().mockResolvedValue({ id: "owner-a" }) }; it("does not disclose an invoice owned by another user", async () => { const service = new InvoicesService({ find: jest.fn().mockResolvedValue({ id: "invoice-b", owner_id: "owner-b" }) }, auth); await expect(service.get({ headers: {} }, "invoice-b")).rejects.toMatchObject({ status: 404 }); }); });

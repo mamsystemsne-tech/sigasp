@@ -1,0 +1,18 @@
+{
+  "project": "SIGASP",
+  "version": "0.41.3",
+  "phase": "API_REPOSITORY_FRONTEND_ALIGNMENT",
+  "source": "SIGASP_PROJECT_V041_2_DATABASE_MIGRATION_CONSOLIDATION.zip",
+  "status": "NO-GO / ALIGNMENT IN PROGRESS",
+  "canonical_api": "http://localhost:8000/api/v1",
+  "artifacts": [
+    "docs/v041.3/API_CONTRACT_REGISTRY.json",
+    "docs/v041.3/V041_3_API_ALIGNMENT.md",
+    "apps/web/lib/api-routes.js",
+    "apps/web/lib/api.js",
+    "apps/web/lib/sigasp-api.js",
+    "scripts/api-contract-audit.mjs",
+    "RELEASE_STATUS.md"
+  ],
+  "next_phase": "V041.4 — API implementation + repository/service alignment + live PostgreSQL validation"
+}

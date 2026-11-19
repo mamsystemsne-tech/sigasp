@@ -1,0 +1,16 @@
+@startuml ACT_11_QUARANTINE_DISPOSAL
+start
+:Identifier stock non conforme;
+:Quarantaine;
+:Bloquer quantité;
+:Demande élimination;
+:Validation;
+if (Autorisée ?) then (oui)
+:Mouvement élimination;
+:Ledger + audit;
+:Archiver preuve;
+else (non)
+:Maintenir quarantaine;
+endif
+stop
+@enduml

@@ -1,0 +1,25 @@
+{
+  "name": "@sigasp/api",
+  "version": "0.41.1",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "node src/main.js",
+    "start": "node src/main.js",
+    "build": "node --check src/main.js",
+    "test": "node --test test/**/*.test.js",
+    "migrate": "knex --knexfile knexfile.js migrate:latest",
+    "migrate:rollback": "knex --knexfile knexfile.js migrate:rollback",
+    "seed": "knex --knexfile knexfile.js seed:run"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "knex": "^3.1.0",
+    "pg": "^8.13.1",
+    "cors": "^2.8.5",
+    "helmet": "^8.0.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "dotenv": "^17.2.1"
+  }
+}

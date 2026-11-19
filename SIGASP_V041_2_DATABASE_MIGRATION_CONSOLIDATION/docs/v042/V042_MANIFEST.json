@@ -1,0 +1,17 @@
+{
+  "version": "V042",
+  "previous_version": "V041.10",
+  "analysis_archive": "archive/analysis/00-40/",
+  "documents_synchronized": [
+    "README.md",
+    "START_HERE.md",
+    "RELEASE_STATUS.md",
+    "AGENTS.md",
+    "docs/v042/V042_EXECUTION_EVIDENCE.md",
+    "docs/v042/V042_RUNBOOK.md",
+    "docs/v042/V042_AT01_AT12_EXECUTION.md"
+  ],
+  "execution_status": "NOT_EXECUTED",
+  "release_decision": "NO-GO",
+  "no_false_pass_rule": true
+}

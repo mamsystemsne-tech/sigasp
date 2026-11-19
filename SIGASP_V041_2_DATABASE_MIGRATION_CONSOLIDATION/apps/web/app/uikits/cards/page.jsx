@@ -1,0 +1,3 @@
+import { FeaturePage } from '@/components/ui/FeaturePage';
+import { Card } from '@/components/ui/Card';
+export default function Page(){return <FeaturePage title="Cards" subtitle="Reusable surface components"><div className="grid gap-5 md:grid-cols-3"><Card title="Revenue"><div className="text-2xl font-bold">$84.2K</div><p className="mt-1 text-sm text-emerald-600">+12.8%</p></Card><Card title="Users"><div className="text-2xl font-bold">12,481</div><p className="mt-1 text-sm text-emerald-600">+8.4%</p></Card><Card title="Conversion"><div className="text-2xl font-bold">7.4%</div><p className="mt-1 text-sm text-slate-500">Stable</p></Card></div></FeaturePage>}

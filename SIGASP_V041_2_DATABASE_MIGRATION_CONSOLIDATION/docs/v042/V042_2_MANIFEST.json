@@ -1,0 +1,14 @@
+{
+  "version": "V042.2",
+  "previous_version": "V042.1",
+  "scope": [
+    "PostgreSQL runtime",
+    "migrations",
+    "SYSCOHADA révisé",
+    "evidence"
+  ],
+  "status": "NOT_EXECUTED",
+  "release_decision": "NO-GO",
+  "evidence_directory": "reports/v042/",
+  "no_false_pass": true
+}

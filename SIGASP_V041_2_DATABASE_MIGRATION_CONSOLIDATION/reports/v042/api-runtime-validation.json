@@ -1,0 +1,22 @@
+{
+  "campaign": "V042.3",
+  "generated_at": "2026-10-07T17:15:52.740Z",
+  "base_url": "http://localhost:8123/api/v1",
+  "status": "PASS",
+  "checks": [
+    {
+      "endpoint": "/health",
+      "url": "http://localhost:8123/api/v1/health",
+      "status": "PASS",
+      "http_status": 200,
+      "body_preview": "{\"status\":\"ok\",\"service\":\"sigasp-api\"}"
+    },
+    {
+      "endpoint": "/health/ready",
+      "url": "http://localhost:8123/api/v1/health/ready",
+      "status": "PASS",
+      "http_status": 200,
+      "body_preview": "{\"status\":\"ok\",\"service\":\"sigasp-api\"}"
+    }
+  ]
+}

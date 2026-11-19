@@ -1,0 +1,73 @@
+{
+  "campaign": "V042.4",
+  "test": "AT06",
+  "name": "FIFO / FEFO",
+  "status": "PASS",
+  "captured_at": "2026-10-08T15:45:47.806143Z",
+  "runtime": {
+    "base_url": "http://127.0.0.1:8129",
+    "health_ready_status": 200,
+    "database": "PostgreSQL service postgres, database sigasp"
+  },
+  "regression": {
+    "before_fix_http_status": 500,
+    "before_fix_error": "syntax error at or near ASC",
+    "before_fix_order_clause": "expires_at NULLS LAST ASC",
+    "corrected_order_clause": "expires_at ASC NULLS LAST",
+    "test_file": "apps/api/test/health.test.js",
+    "test_name": "inventory FEFO issue consumes the earliest-expiring layer",
+    "test_result": "PASS"
+  },
+  "sku": "SKU-AT06-FEFO-20261008",
+  "lots": [
+    {
+      "id": 5,
+      "quantity_received": 3,
+      "unit_cost": 11,
+      "expires_at": "2027-12-31T00:00:00Z",
+      "created_at": "2026-10-08T15:12:30.511422Z"
+    },
+    {
+      "id": 6,
+      "quantity_received": 3,
+      "unit_cost": 22,
+      "expires_at": "2027-06-30T00:00:00Z",
+      "created_at": "2026-10-08T15:15:43.492656Z"
+    }
+  ],
+  "issues": [
+    {
+      "method": "FEFO",
+      "http_status": 200,
+      "response": {
+        "sku": "SKU-AT06-FEFO-20261008",
+        "quantity": 1,
+        "cost": 22,
+        "method": "FEFO"
+      },
+      "movement_id": 7,
+      "remaining_earlier_expiry_layer": 2,
+      "remaining_later_expiry_layer": 3
+    },
+    {
+      "method": "FIFO",
+      "http_status": 200,
+      "response": {
+        "sku": "SKU-AT06-FEFO-20261008",
+        "quantity": 1,
+        "cost": 11,
+        "method": "FIFO"
+      },
+      "movement_id": 8,
+      "remaining_earlier_expiry_layer": 2,
+      "remaining_later_expiry_layer": 2,
+      "movement_created_at": "2026-10-08T15:45:47.806143Z"
+    }
+  ],
+  "database_movements": [
+    { "id": 5, "type": "RECEIPT", "quantity": 3, "unit_cost": 11 },
+    { "id": 6, "type": "RECEIPT", "quantity": 3, "unit_cost": 22 },
+    { "id": 7, "type": "ISSUE", "quantity": 1, "unit_cost": 22 },
+    { "id": 8, "type": "ISSUE", "quantity": 1, "unit_cost": 11 }
+  ]
+}

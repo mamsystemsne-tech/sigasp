@@ -1,0 +1,17 @@
+@startuml
+title ACT-07 — Stock Request
+start
+:Créer demande;
+:Contrôler produit / unité / quantité;
+:Soumettre;
+:Valider;
+if (Stock disponible ?) then (Oui)
+:Réserver;
+:Préparer;
+:Poster sortie;
+:Notifier;
+else (Non)
+:Créer besoin de réapprovisionnement / transfert;
+endif
+stop
+@enduml

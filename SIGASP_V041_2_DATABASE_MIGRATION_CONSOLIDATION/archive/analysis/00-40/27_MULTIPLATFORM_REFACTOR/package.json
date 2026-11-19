@@ -1,0 +1,12 @@
+{
+  "name":"sigasp-platform",
+  "private":true,
+  "workspaces":["apps/*","packages/*"],
+  "scripts":{
+    "dev:web":"npm --workspace @sigasp/web run dev",
+    "dev:desktop":"npm --workspace @sigasp/desktop run dev",
+    "dev:mobile":"npm --workspace @sigasp/mobile run start",
+    "build":"npm run build --workspaces"
+  },
+  "engines":{"node":">=20"}
+}

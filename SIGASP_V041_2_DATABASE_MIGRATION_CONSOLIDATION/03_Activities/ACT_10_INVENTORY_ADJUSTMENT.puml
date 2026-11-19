@@ -1,0 +1,16 @@
+@startuml
+title ACT-10 — Inventaire et ajustement
+start
+:Créer session;
+:Compter physiquement;
+:Comparer théorique / réel;
+if (Écart ?) then (Oui)
+:Analyser;
+:Valider ajustement;
+:Poster ajustement;
+:Tracer justification;
+else (Non)
+:Clôturer;
+endif
+stop
+@enduml

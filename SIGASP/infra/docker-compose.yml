@@ -1,0 +1,56 @@
+name: sigasp
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: sigasp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sigasp_admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_me}
+      POSTGRES_DB: sigasp_main
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sigasp_admin -d sigasp_main"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  api:
+    build:
+      context: ../backend
+    container_name: sigasp-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: SIGASP
+      NODE_ENV: development
+      PORT: 3000
+      HOST: 0.0.0.0
+      JWT_SECRET: ${JWT_SECRET:-sigasp_dev_secret}
+      JWT_EXPIRES_IN: 8h
+      FRONTEND_URL: http://localhost:5173
+      DATABASE_URL: postgresql://sigasp_admin:${DB_PASSWORD:-change_me}@db:5432/sigasp_main
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build:
+      context: ../frontend
+    container_name: sigasp-frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      VITE_API_URL: http://localhost:3000/api
+    ports:
+      - "5173:5173"
+
+volumes:
+  pgdata:

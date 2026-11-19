@@ -1,0 +1,82 @@
+{
+  "version": "1.0.0",
+  "color": {
+    "brand": {
+      "50": "#eef5ff",
+      "100": "#dfe9ff",
+      "200": "#c7d7ff",
+      "300": "#a7b8ff",
+      "400": "#7f8dff",
+      "500": "#5665f0",
+      "600": "#3d4cdf",
+      "700": "#303ab7",
+      "800": "#273190",
+      "900": "#20286f"
+    },
+    "semantic": {
+      "success": "#16a34a",
+      "warning": "#f59e0b",
+      "danger": "#ef4444",
+      "info": "#0ea5e9"
+    },
+    "domain": {
+      "procurement": "#2563eb",
+      "warehouse": "#16a34a",
+      "pharmacy": "#0f766e",
+      "finance": "#1d4ed8",
+      "accounting": "#7c3aed",
+      "donor": "#ca8a04",
+      "compliance": "#dc2626",
+      "programs": "#4338ca",
+      "analytics": "#0f766e"
+    },
+    "surface": {
+      "canvas": "#eff4ff",
+      "default": "#ffffff",
+      "subtle": "#f8fafc",
+      "muted": "#f1f5f9"
+    },
+    "text": {
+      "default": "#0f172a",
+      "muted": "#64748b",
+      "inverse": "#ffffff"
+    }
+  },
+  "space": {
+    "1": "0.25rem",
+    "2": "0.5rem",
+    "3": "0.75rem",
+    "4": "1rem",
+    "5": "1.25rem",
+    "6": "1.5rem",
+    "8": "2rem",
+    "10": "2.5rem",
+    "12": "3rem",
+    "16": "4rem"
+  },
+  "radius": {
+    "sm": "0.375rem",
+    "md": "0.5rem",
+    "lg": "0.75rem",
+    "xl": "1rem",
+    "panel": "1.5rem",
+    "pill": "9999px"
+  },
+  "shadow": {
+    "soft": "0 30px 60px rgba(15, 23, 42, 0.08)",
+    "card": "0 18px 42px rgba(15, 23, 42, 0.08)",
+    "overlay": "0 24px 80px rgba(15, 23, 42, 0.14)"
+  },
+  "font": {
+    "body": "Manrope, sans-serif",
+    "display": "Poppins, sans-serif"
+  },
+  "typography": {
+    "display": "font-display text-3xl sm:text-4xl font-semibold tracking-tight",
+    "h1": "text-2xl sm:text-3xl font-semibold",
+    "h2": "text-xl font-semibold",
+    "h3": "text-lg font-semibold",
+    "body": "text-sm leading-6 text-slate-600",
+    "caption": "text-xs uppercase tracking-[0.2em] text-slate-500"
+  }
+}

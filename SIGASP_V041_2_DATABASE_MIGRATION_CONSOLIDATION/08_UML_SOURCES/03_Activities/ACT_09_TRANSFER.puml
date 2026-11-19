@@ -1,0 +1,17 @@
+@startuml ACT_09_TRANSFER
+start
+:Créer transfert source → destination;
+:Vérifier stock;
+if (Disponible ?) then (oui)
+:Validation;
+:Réserver source;
+:Sortie source;
+:Transport;
+:Réception destination;
+:Entrée destination;
+:Ledger + Audit;
+else (non)
+:Rejeter / attendre;
+endif
+stop
+@enduml

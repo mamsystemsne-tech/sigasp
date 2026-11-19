@@ -1,0 +1,26 @@
+@startuml
+title ACT-06 — Purchase to Payment
+start
+:Créer demande;
+:Contrôler données;
+:Soumettre;
+:Valider workflow;
+if (Approuvée ?) then (Oui)
+:Lancer cotation;
+:Recevoir offres;
+:Contrôler conformité;
+:Vérifier calculs;
+:Classer prix;
+:Sélectionner fournisseur;
+:Émettre commande;
+:Réceptionner;
+:Contrôler réception;
+:Créer demande paiement;
+:Traiter paiement;
+:Archiver;
+else (Non)
+:Rejeter / retourner;
+:Notifier;
+endif
+stop
+@enduml

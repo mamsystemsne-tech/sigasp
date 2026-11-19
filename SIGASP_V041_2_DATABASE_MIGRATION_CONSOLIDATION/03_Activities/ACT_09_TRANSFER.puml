@@ -1,0 +1,19 @@
+@startuml
+title ACT-09 — Transfert inter-sites
+start
+:Créer transfert;
+:Valider;
+:Réserver source;
+:Préparer;
+:Expédier;
+:Mettre en transit;
+:Réceptionner destination;
+:Comparer expédié / reçu;
+if (Écart ?) then (Oui)
+:Créer exception;
+:Traiter exception;
+endif
+:Poster mouvements;
+:Clôturer;
+stop
+@enduml

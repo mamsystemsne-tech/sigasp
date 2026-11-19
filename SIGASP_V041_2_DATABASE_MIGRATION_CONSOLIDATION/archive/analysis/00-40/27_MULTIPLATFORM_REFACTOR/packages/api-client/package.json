@@ -1,0 +1,1 @@
+{"name":"@sigasp/api-client","private":true,"type":"module","main":"index.js","dependencies":{"@sigasp/contracts":"*"}}

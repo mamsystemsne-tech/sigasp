@@ -1,0 +1,111 @@
+{
+  "root": {
+    "name": "template-gull-next-nest",
+    "private": true,
+    "version": "1.0.0",
+    "description": "Reusable migration of Gull sidebar-large to Next.js/React + Tailwind + Material Design + NestJS + Knex",
+    "scripts": {
+      "dev": "concurrently \"npm:dev:web\" \"npm:dev:api\"",
+      "dev:web": "npm --prefix apps/web run dev",
+      "dev:api": "npm --prefix apps/api run start:dev",
+      "build": "npm run build:web && npm run build:api",
+      "build:web": "npm --prefix apps/web run build",
+      "build:api": "npm --prefix apps/api run build",
+      "test": "npm --prefix apps/web run test && npm --prefix apps/api run test",
+      "test:web": "npm --prefix apps/web run test",
+      "test:api": "npm --prefix apps/api run test",
+      "test:integration": "npm --prefix apps/api run test:integration",
+      "lint": "npm --prefix apps/web run lint && npm --prefix apps/api run lint",
+      "typecheck": "npm run typecheck:web",
+      "typecheck:web": "node -e \"console.log('JS/JSX project: typecheck is covered by build')\"",
+      "test:e2e": "npm --prefix apps/web run test:e2e",
+      "audit:assets": "node scripts/check-assets.mjs",
+      "audit:package": "node scripts/audit-package.mjs TEMPLATE-v1.0.0-FINAL.zip",
+      "package:final": "node scripts/package-template.mjs TEMPLATE-v1.0.0-FINAL.zip",
+      "audit:final": "node scripts/final-audit.mjs",
+      "db:up": "docker compose up -d postgres",
+      "db:ps": "docker compose ps",
+      "db:down": "docker compose down",
+      "db:migrate": "npm --prefix apps/api run db:migrate",
+      "db:seed": "npm --prefix apps/api run db:seed",
+      "db:rollback": "npm --prefix apps/api run db:rollback"
+    },
+    "devDependencies": {
+      "@axe-core/playwright": "^4.13.0",
+      "concurrently": "^9.2.1"
+    },
+    "workspaces": [
+      "apps/web",
+      "apps/api"
+    ]
+  },
+  "web": {
+    "name": "@template/gull-web",
+    "private": true,
+    "version": "1.0.0",
+    "scripts": {
+      "dev": "next dev",
+      "build": "next build",
+      "start": "next start",
+      "lint": "eslint .",
+      "test": "jest",
+      "test:e2e": "playwright test --config=playwright.config.js"
+    },
+    "dependencies": {
+      "@emotion/react": "^11.14.0",
+      "@emotion/styled": "^11.14.0",
+      "@mui/icons-material": "^7.3.1",
+      "@mui/material": "^7.3.1",
+      "next": "^16.0.1",
+      "react": "^19.2.0",
+      "react-dom": "^19.2.0"
+    },
+    "devDependencies": {
+      "@axe-core/playwright": "^4.13.0",
+      "@playwright/test": "^1.55.0",
+      "@tailwindcss/postcss": "^4.1.12",
+      "@testing-library/jest-dom": "^6.8.0",
+      "@testing-library/react": "^16.3.0",
+      "autoprefixer": "^10.4.21",
+      "eslint": "^9.35.0",
+      "eslint-config-next": "^16.0.1",
+      "jest": "^30.0.5",
+      "jest-environment-jsdom": "^30.0.5",
+      "tailwindcss": "^4.1.12"
+    }
+  },
+  "api": {
+    "name": "@template/gull-api",
+    "private": true,
+    "version": "1.0.0",
+    "scripts": {
+      "build": "node -e \"require('./src/app.module'); console.log('NestJS API module graph: ready')\"",
+      "start": "node src/main.js",
+      "start:dev": "node --watch src/main.js",
+      "test": "jest --runInBand",
+      "test:integration": "jest --runInBand test/auth.integration.spec.js",
+      "lint": "eslint .",
+      "db:migrate": "knex --knexfile knexfile.js migrate:latest",
+      "db:rollback": "knex --knexfile knexfile.js migrate:rollback",
+      "db:seed": "knex --knexfile knexfile.js seed:run"
+    },
+    "dependencies": {
+      "@nestjs/common": "^11.1.5",
+      "@nestjs/core": "^11.1.5",
+      "@nestjs/platform-express": "^11.1.5",
+      "dotenv": "^17.2.1",
+      "knex": "^3.1.0",
+      "pg": "^8.16.3",
+      "qs": "6.16.0",
+      "reflect-metadata": "^0.2.2",
+      "rxjs": "^7.8.2"
+    },
+    "devDependencies": {
+      "@nestjs/cli": "^11.0.10",
+      "@nestjs/schematics": "^11.0.7",
+      "@nestjs/testing": "^11.1.5",
+      "eslint": "^9.35.0",
+      "jest": "^30.0.5"
+    }
+  }
+}

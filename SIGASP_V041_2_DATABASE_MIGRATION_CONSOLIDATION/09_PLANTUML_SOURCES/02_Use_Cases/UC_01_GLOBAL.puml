@@ -1,0 +1,33 @@
+@startuml
+title UC-01 — Global
+left to right direction
+actor Demandeur
+actor Autorisateur
+actor Acheteur
+actor Magasinier
+actor Finance
+actor Administrateur
+actor Auditeur
+rectangle SIGASP {
+usecase "Créer demande d'achat" as U1
+usecase "Gérer cotations / offres" as U2
+usecase "Gérer commande" as U3
+usecase "Créer demande de stock" as U4
+usecase "Gérer mouvements / inventaires" as U5
+usecase "Valider / rejeter / retourner" as U6
+usecase "Gérer paiement" as U7
+usecase "Reporting / triangulation" as U8
+usecase "Administrer référentiels" as U9
+usecase "Auditer / tracer" as U10
+}
+Demandeur --> U1
+Demandeur --> U4
+Autorisateur --> U6
+Acheteur --> U2
+Acheteur --> U3
+Magasinier --> U5
+Finance --> U7
+Auditeur --> U8
+Administrateur --> U9
+Auditeur --> U10
+@enduml

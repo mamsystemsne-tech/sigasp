@@ -1,0 +1,1 @@
+async function record(db,{actorId=null,action,entityType,entityId=null,before=null,after=null}){return db("audit_events").insert({actor_id:actorId,action,entity_type:entityType,entity_id:entityId,before_state:before?JSON.stringify(before):null,after_state:after?JSON.stringify(after):null})}module.exports={record};

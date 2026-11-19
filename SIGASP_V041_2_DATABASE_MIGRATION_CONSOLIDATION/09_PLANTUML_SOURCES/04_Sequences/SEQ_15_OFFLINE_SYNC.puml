@@ -1,0 +1,20 @@
+@startuml
+title SEQ-15 — Offline Sync
+actor Mobile
+participant SyncAPI
+participant SyncService
+database PostgreSQL
+Mobile -> SyncAPI : sync(client_operation_id,payload)
+SyncAPI -> SyncService : process
+SyncService -> PostgreSQL : lookup operation id
+alt Déjà traitée
+PostgreSQL --> SyncService : existing result
+else Nouvelle
+SyncService -> PostgreSQL : BEGIN
+SyncService -> PostgreSQL : validate + execute
+SyncService -> PostgreSQL : audit
+SyncService -> PostgreSQL : COMMIT
+end
+SyncService --> SyncAPI : result
+SyncAPI --> Mobile : ACK
+@enduml

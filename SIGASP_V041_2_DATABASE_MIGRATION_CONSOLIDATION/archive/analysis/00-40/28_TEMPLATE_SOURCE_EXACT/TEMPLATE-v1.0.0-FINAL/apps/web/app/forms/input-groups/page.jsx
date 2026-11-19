@@ -1,0 +1,4 @@
+import { FeaturePage } from '@/components/ui/FeaturePage';
+import { Card } from '@/components/ui/Card';
+import { TextField, InputAdornment } from '@mui/material';
+export default function Page(){ return <FeaturePage title="Input groups" subtitle="Grouped fields, addons and validation states"><div className="grid gap-6 lg:grid-cols-2"><Card title="Basic input groups"><div className="grid gap-4"><TextField label="Username" slotProps={{input:{startAdornment:<InputAdornment position="start">@</InputAdornment>}}}/><TextField label="Website" slotProps={{input:{startAdornment:<InputAdornment position="start">https://</InputAdornment>}}}/><TextField label="Amount" slotProps={{input:{endAdornment:<InputAdornment position="end">USD</InputAdornment>}}}/></div></Card><Card title="Search and controls"><div className="grid gap-4"><TextField label="Search" placeholder="Search…"/><TextField label="Disabled" disabled value="Disabled field"/></div></Card></div></FeaturePage>; }

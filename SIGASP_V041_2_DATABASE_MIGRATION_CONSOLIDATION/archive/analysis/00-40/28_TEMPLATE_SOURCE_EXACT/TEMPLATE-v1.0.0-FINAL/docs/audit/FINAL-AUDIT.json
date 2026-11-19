@@ -1,0 +1,27 @@
+{
+  "project": "TEMPLATE",
+  "version": "1.0.0",
+  "status": "NOT READY",
+  "tasks": {
+    "121": "FAIL",
+    "122": "PASS",
+    "123": "PARTIAL",
+    "124": "PARTIAL",
+    "125": "PARTIAL",
+    "126": "PARTIAL",
+    "127": "PASS",
+    "128": "NOT RUN",
+    "129": "PARTIAL",
+    "130": "NOT RUN"
+  },
+  "runtime": { "status": "PARTIAL" },
+  "database": { "status": "PASS", "environment": "local Docker" },
+  "e2e": { "status": "NOT RUN" },
+  "accessibility": { "status": "NOT RUN" },
+  "responsive": { "status": "NOT RUN" },
+  "package": { "status": "FAIL", "archive": "release/TEMPLATE-final.zip" },
+  "knownIssues": [
+    "The historical final archive contains temporary files and environment examples.",
+    "Current E2E, accessibility, responsive, complete lint/test and build evidence has not been recorded."
+  ]
+}

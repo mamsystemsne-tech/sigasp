@@ -1,0 +1,16 @@
+{
+  "name":"sigasp-v028",
+  "private":true,
+  "version":"0.28.0",
+  "workspaces":["apps/*","packages/*"],
+  "scripts":{
+    "dev":"concurrently \"npm:dev:web\" \"npm:dev:api\"",
+    "dev:web":"npm --workspace @sigasp/web run dev",
+    "dev:api":"npm --workspace @sigasp/api run start:dev",
+    "dev:desktop":"npm --workspace @sigasp/desktop run dev",
+    "dev:mobile":"npm --workspace @sigasp/mobile run start",
+    "build":"npm run build --workspaces",
+    "test":"npm run test --workspaces"
+  },
+  "devDependencies":{"concurrently":"^9.2.1"}
+}

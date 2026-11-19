@@ -1,0 +1,38 @@
+@startuml
+title SIGASP — Traçabilité exigences -> UML
+left to right direction
+rectangle "Exigences" {
+usecase "Achats" as E1
+usecase "Stock" as E2
+usecase "Validation électronique" as E3
+usecase "Lots / bailleurs" as E4
+usecase "CUMP" as E5
+usecase "Triangulation" as E6
+usecase "API / Import / Export" as E7
+usecase "Offline" as E8
+usecase "Donations / transferts / quarantaine" as E9
+}
+rectangle "Artefacts" {
+rectangle "UC-02 Procurement" as U1
+rectangle "UC-03 Inventory" as U2
+rectangle "UC-04 Workflow" as U3
+rectangle "ACT-08 Receipt CUMP" as U4
+rectangle "ACT-09 Transfer" as U5
+rectangle "ACT-11 Quarantine" as U6
+rectangle "ACT-12 Offline" as U7
+rectangle "SEQ-13 Approval" as U8
+rectangle "SEQ-15 Offline" as U9
+}
+E1 --> U1
+E2 --> U2
+E3 --> U3
+E3 --> U8
+E4 --> U2
+E5 --> U4
+E6 --> U4
+E7 --> U7
+E8 --> U7
+E8 --> U9
+E9 --> U5
+E9 --> U6
+@enduml

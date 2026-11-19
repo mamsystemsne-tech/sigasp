@@ -1,0 +1,20 @@
+@startuml SEQ_14_STOCK_MOVEMENT
+actor User
+participant API
+participant StockService
+database PostgreSQL as DB
+participant Audit
+User -> API : createMovement()
+API -> StockService : command
+StockService -> DB : BEGIN
+StockService -> DB : SELECT stock FOR UPDATE
+StockService -> DB : valider lot / quantité
+StockService -> DB : INSERT movement
+StockService -> DB : INSERT ledger
+StockService -> DB : UPDATE stock
+StockService -> DB : recalcul CUMP
+StockService -> Audit : audit
+Audit -> DB : INSERT audit
+StockService -> DB : COMMIT
+API --> User : résultat
+@enduml

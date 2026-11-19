@@ -1,0 +1,14 @@
+{
+  "campaign": "V042.2",
+  "generated_at": "2026-10-07T17:20:05.628Z",
+  "status": "PASS",
+  "checks": [
+    {
+      "id": "postgres.connection",
+      "status": "PASS",
+      "detail": "PostgreSQL connection established.",
+      "database": "sigasp",
+      "user": "sigasp"
+    }
+  ]
+}

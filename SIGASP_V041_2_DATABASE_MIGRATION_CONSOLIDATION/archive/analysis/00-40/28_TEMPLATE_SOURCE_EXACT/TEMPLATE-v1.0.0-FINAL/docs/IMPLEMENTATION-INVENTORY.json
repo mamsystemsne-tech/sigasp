@@ -1,0 +1,27 @@
+{
+  "audit_date": "2026-09-04",
+  "frontend_routes": ["/dashboard/v1", "/dashboard/v2", "/dashboard/v3", "/dashboard/v4", "/uikits/buttons", "/uikits/cards", "/uikits/alerts", "/uikits/accordions", "/forms/basic", "/forms/layouts", "/forms/wizard", "/forms/input-groups", "/forms/tags", "/invoice", "/invoice/[id]", "/inbox", "/calendar", "/chat", "/tables", "/pages/profile", "/icons", "/sessions/signin", "/sessions/signup", "/sessions/forgot", "/others/404"],
+  "frontend_route_audit": { "page_file_count": 46, "areas": ["dashboard", "uikits", "forms", "invoice", "inbox", "calendar", "chat", "tables", "pages", "icons", "sessions", "others", "finance"], "note": "The legacy route list above is retained for traceability; 46 physical Next App Router page files exist at audit time." },
+  "source_archives_audited": [
+    { "path": "Gull-layout-sidebar-large.zip", "sha256": "FA3D709713ED772F3FDCC79C1ACB8301CF633708BBDE9B0B32F5909A7F7832D4", "file_count": 551 },
+    { "path": "Gull-layout-sidebar-compact.zip", "sha256": "C58DC33CB95757A0E678391F9AE98AAA9F65A00444FD1075478D8ECEE2D7ECA2", "file_count": 549 },
+    { "path": "assets.zip", "sha256": "177AF9677D43FCAC3252102A1AA8AF9DB7D9D1CFFF3E38BAABB994A40C015228", "file_count": 676 }
+  ],
+  "backend_modules": ["health", "auth", "users", "dashboard", "invoices", "messages", "calendar", "chat", "contacts"],
+  "database": { "engine": "PostgreSQL", "query_builder": "Knex", "migration": "apps/api/src/database/migrations/202608240001_initial_schema.js", "development_seed": "apps/api/src/database/seeds/001_development_data.js", "docker_compose": "docker-compose.yml" },
+  "api_client": "apps/web/lib/api.js",
+  "tests": ["web sidebar navigation", "web API client", "API health controller", "invoice ownership service", "optional PostgreSQL auth integration", "Playwright critical journeys"],
+  "assets_copied": true,
+  "source_file_count": 551,
+  "asset_file_count": 676,
+  "documentation": ["AGENT.md", "AGENTS.md", ".github/copilot-instructions.md", "docs/architecture/ARCHITECTURE.md", "docs/API-CONTRACTS.md", "docs/POSTGRESQL-LOCAL.md", "docs/HARDENING-AUDIT.md", "docs/MOCK-PLACEHOLDER-AUDIT.md"],
+  "feature_screens": [
+    "apps/web/features/dashboard/DashboardPage.jsx",
+    "apps/web/features/invoice/InvoicePages.jsx",
+    "apps/web/features/inbox/InboxPage.jsx",
+    "apps/web/features/calendar/CalendarPage.jsx",
+    "apps/web/features/chat/ChatPage.jsx"
+  ],
+  "legacy_feature_components_removed": ["DashboardOverview", "InvoiceViews", "InboxView", "CalendarView", "ChatView"],
+  "architecture_status": "RELEASE_CANDIDATE_PENDING_MANUAL_VISUAL_SIGNOFF_AND_GIT_RELEASE_BOOKKEEPING"
+}

@@ -1,0 +1,22 @@
+@startuml ACT_12_OFFLINE_SYNC
+start
+:Créer opération locale;
+:Générer client_operation_id;
+:PENDING;
+:Connexion;
+:Envoyer serveur;
+:Vérifier idempotence;
+if (Déjà traitée ?) then (oui)
+:Retourner résultat existant;
+else (non)
+:Valider payload;
+if (Conflit ?) then (oui)
+:CONFLICT / résolution;
+else (non)
+:Transaction métier;
+:Audit;
+:APPLIED;
+endif
+endif
+stop
+@enduml

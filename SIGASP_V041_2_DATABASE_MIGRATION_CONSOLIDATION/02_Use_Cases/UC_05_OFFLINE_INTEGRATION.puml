@@ -1,0 +1,21 @@
+@startuml
+title UC-05 — Offline / API / Import / Export
+actor "Utilisateur mobile" as M
+actor "Système externe" as E
+rectangle Integration {
+usecase "Saisir offline" as OFF
+usecase "Mettre en file locale" as Q
+usecase "Synchroniser" as SYNC
+usecase "Garantir idempotence" as IDEM
+usecase "Importer CSV / Excel" as IMP
+usecase "Exporter CSV / Excel" as EXP
+usecase "Exposer API" as API
+}
+M --> OFF
+OFF --> Q
+Q --> SYNC
+SYNC --> IDEM
+E --> IMP
+E --> EXP
+E --> API
+@enduml

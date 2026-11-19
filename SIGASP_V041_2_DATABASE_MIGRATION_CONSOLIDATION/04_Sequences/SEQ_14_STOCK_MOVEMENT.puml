@@ -1,0 +1,17 @@
+@startuml
+title SEQ-14 — Stock Movement
+actor Magasinier
+participant API
+participant InventoryService
+database PostgreSQL
+Magasinier -> API : postMovement()
+API -> InventoryService : validate()
+InventoryService -> PostgreSQL : lock balance
+InventoryService -> PostgreSQL : validate lot/unit/quantity
+InventoryService -> PostgreSQL : insert movement
+InventoryService -> PostgreSQL : insert ledger
+InventoryService -> PostgreSQL : update balance
+InventoryService -> PostgreSQL : audit
+InventoryService --> API : committed
+API --> Magasinier : confirmation
+@enduml

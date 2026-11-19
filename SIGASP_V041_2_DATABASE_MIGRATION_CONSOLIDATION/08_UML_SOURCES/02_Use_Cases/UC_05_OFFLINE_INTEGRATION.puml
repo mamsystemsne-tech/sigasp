@@ -1,0 +1,23 @@
+@startuml UC_05_OFFLINE_INTEGRATION
+actor "Utilisateur mobile" as U
+actor Administrateur
+actor Comptabilite
+actor "Système S&E" as SE
+rectangle Integration {
+usecase "Saisir offline" as O
+usecase "Synchroniser" as S
+usecase "Idempotence" as I
+usecase "Détecter / résoudre conflit" as C
+usecase "Importer CSV/Excel" as IMP
+usecase "Exporter CSV/Excel" as EXP
+usecase "API" as API
+}
+U --> O
+O --> S : <<include>>
+S --> I : <<include>>
+S --> C : <<include>>
+Administrateur --> IMP
+Administrateur --> EXP
+Comptabilite --> API
+SE --> API
+@enduml

@@ -1,0 +1,27 @@
+@startuml ACT_06_PURCHASE_TO_PAYMENT
+start
+:Créer demande;
+:Soumettre;
+:Workflow validation;
+if (Approuvée ?) then (oui)
+:RFQ;
+:Recevoir offres;
+:Analyser / sélectionner;
+:Créer BC;
+:Valider BC;
+if (BC approuvé ?) then (oui)
+:Engagement;
+:Réception;
+:Mouvement entrée;
+:CUMP;
+:Demande paiement;
+:Validation paiement;
+:Exécution / comptabilité;
+else (non)
+:Rejet / correction;
+endif
+else (non)
+:Clôturer rejet;
+endif
+stop
+@enduml

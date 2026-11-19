@@ -1,0 +1,17 @@
+@startuml
+title ACT-11 — Quarantaine / élimination
+start
+:Identifier non-conformité;
+:Créer décision;
+:Valider;
+:Déplacer vers quarantaine;
+if (Libérable ?) then (Oui)
+:Libérer;
+else (Non)
+:Autoriser élimination;
+:Poster destruction;
+:Joindre preuve;
+:Archiver;
+endif
+stop
+@enduml

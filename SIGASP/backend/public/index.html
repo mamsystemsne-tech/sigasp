@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SIGASP | ERP</title>
+    <style>
+      :root {
+        --ink: #0f172a;
+        --muted: #5b6474;
+        --paper: rgba(255, 255, 255, 0.88);
+        --line: rgba(15, 23, 42, 0.08);
+        --coral: #ff6b6b;
+        --ocean: #0f766e;
+        --gold: #f59e0b;
+        --mist: #f6f7fb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(255, 107, 107, 0.14), transparent 28%),
+          radial-gradient(circle at bottom right, rgba(15, 118, 110, 0.16), transparent 30%),
+          var(--mist);
+      }
+
+      .shell {
+        min-height: 100vh;
+        padding: 28px 18px 40px;
+      }
+
+      .hero,
+      .panel {
+        max-width: 1180px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: var(--paper);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      }
+
+      .hero {
+        padding: 34px;
+        background:
+          linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 118, 110, 0.86)),
+          var(--paper);
+        color: white;
+      }
+
+      .hero h1,
+      .hero p {
+        margin: 0;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.2rem, 4vw, 4rem);
+        letter-spacing: -0.04em;
+      }
+
+      .hero p {
+        margin-top: 14px;
+        max-width: 760px;
+        color: rgba(255, 255, 255, 0.82);
+        line-height: 1.6;
+      }
+
+      .hero-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 22px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        padding: 12px 18px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .button-primary {
+        background: white;
+        color: var(--ink);
+      }
+
+      .button-secondary {
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+      }
+
+      .content {
+        max-width: 1180px;
+        margin: 20px auto 0;
+        display: grid;
+        gap: 18px;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .chip {
+        border-radius: 999px;
+        padding: 10px 14px;
+        background: white;
+        border: 1px solid var(--line);
+        color: var(--muted);
+      }
+
+      .panel {
+        padding: 22px;
+      }
+
+      .panel h2,
+      .panel p {
+        margin: 0;
+      }
+
+      .panel h2 {
+        font-size: 1.2rem;
+      }
+
+      .panel p {
+        margin-top: 8px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+
+      .card {
+        border-radius: 22px;
+        background: white;
+        border: 1px solid var(--line);
+        padding: 20px;
+      }
+
+      .card .accent {
+        width: 58px;
+        height: 8px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+      }
+
+      .accent-coral {
+        background: var(--coral);
+      }
+
+      .accent-ocean {
+        background: var(--ocean);
+      }
+
+      .accent-gold {
+        background: var(--gold);
+      }
+
+      .status-list {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .status-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+        color: var(--muted);
+      }
+
+      .status-row strong {
+        color: var(--ink);
+      }
+
+      code {
+        font-family: Consolas, monospace;
+        background: rgba(15, 23, 42, 0.05);
+        padding: 2px 6px;
+        border-radius: 8px;
+      }
+
+      @media (max-width: 720px) {
+        .hero,
+        .panel {
+          padding: 20px;
+        }
+
+        .status-row {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <h1>SIGASP ERP</h1>
+        <p>
+          Interface de supervision du backend pour le projet SIGASP. Le backend expose
+          une API Fastify/Knight et sert le frontend React/Vite sur
+          <code>http://localhost:5174</code>.
+          Cette page permet de vérifier rapidement l'état du serveur, les modules actifs
+          et les commandes de démarrage recommandées.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="http://localhost:5174">Ouvrir le frontend</a>
+          <a class="button button-secondary" href="/health">Verifier la sante API</a>
+          <a class="button button-secondary" href="/api/dashboard/metrics">Voir les KPI API</a>
+        </div>
+      </section>
+
+      <section class="content">
+        <div class="chips">
+          <div class="chip">Backend: Fastify + Knex + PostgreSQL</div>
+          <div class="chip">Frontend: React + Vite + Tailwind</div>
+          <div class="chip">Dashboard: KPI, tendances et rapports</div>
+          <div class="chip">Auth: JWT + RBAC</div>
+          <div class="chip">Sync: offline-first SQL.js</div>
+        </div>
+
+        <section class="panel">
+          <h2>Modules actifs</h2>
+          <p>
+            L'application expose aujourd'hui les modules <code>auth</code>,
+            <code>products</code>, <code>stock</code>, <code>suppliers</code>,
+            <code>purchases</code>, <code>payments</code>, <code>sync</code>,
+            <code>dashboard</code> et <code>documents</code>.
+          </p>
+          <div class="grid" style="margin-top: 18px;">
+            <div class="card">
+              <div class="accent accent-coral"></div>
+              <strong>Stock</strong>
+              <p>Entrées, sorties, tendance d'inventaire et alarmes de rupture.</p>
+            </div>
+            <div class="card">
+              <div class="accent accent-ocean"></div>
+              <strong>Achats</strong>
+              <p>Gestion des commandes, réceptions partielles et suivi des fournisseurs.</p>
+            </div>
+            <div class="card">
+              <div class="accent accent-gold"></div>
+              <strong>Dashboard</strong>
+              <p>Métriques clés, graphiques de tendance et rapports d'activité.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Etat de verification</h2>
+          <p>
+            Le code backend et frontend est structuré et compilé. La validation runtime
+            dépend de PostgreSQL local et de l'accès au frontend Vite sur le port 5174.
+          </p>
+          <div class="status-list">
+            <div class="status-row">
+              <span>Tests backend</span>
+              <strong>Vitest passe</strong>
+            </div>
+            <div class="status-row">
+              <span>Build frontend</span>
+              <strong>Vite build passe</strong>
+            </div>
+            <div class="status-row">
+              <span>Port frontend</span>
+              <strong><code>5174</code> (Vite preview/dev)</strong>
+            </div>
+            <div class="status-row">
+              <span>Initialisation base</span>
+              <strong>A valider avec PostgreSQL disponible</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Demarrage recommande</h2>
+          <p>
+            Une fois PostgreSQL ou Docker Desktop disponible, utiliser les commandes
+            suivantes pour lancer le projet.
+          </p>
+          <div class="status-list">
+            <div class="status-row">
+              <span>Backend</span>
+              <strong><code>npm install</code>, <code>npm run db:init</code>, puis <code>npm start</code></strong>
+            </div>
+            <div class="status-row">
+              <span>Frontend</span>
+              <strong><code>npm --prefix frontend run dev</code> (Vite sur <code>http://localhost:5174</code>)</strong>
+            </div>
+            <div class="status-row">
+              <span>Santé API</span>
+              <strong><code>GET /health</code> pour vérifier l'accès API</strong>
+            </div>
+            <div class="status-row">
+              <span>Dashboard API</span>
+              <strong><code>GET /api/dashboard/metrics</code> pour les KPI</strong>
+            </div>
+            <div class="status-row">
+              <span>Alertes intelligentes</span>
+              <strong><code>GET /api/alerts/smart/active</code> et <code>POST /api/alerts/smart/refresh</code></strong>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

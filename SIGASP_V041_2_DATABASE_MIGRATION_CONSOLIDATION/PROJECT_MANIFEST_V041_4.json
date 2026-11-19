@@ -1,0 +1,14 @@
+{
+  "project": "SIGASP",
+  "version": "0.41.4",
+  "phase": "API_IMPLEMENTATION_REPOSITORY_SERVICE_POSTGRESQL_VALIDATION",
+  "status": "NO-GO / DYNAMIC VALIDATION REQUIRED",
+  "source": "SIGASP_PROJECT_V041_3_API_REPOSITORY_FRONTEND_ALIGNMENT.zip",
+  "dynamic_validation_executed": false,
+  "artifacts": [
+    "scripts/db-live-validation.mjs",
+    "docs/v041.4/V041_4_EXECUTION_PLAN.md",
+    "docs/v041.4/V041_4_REPOSITORY_SQL_INVENTORY.json",
+    "RELEASE_STATUS.md"
+  ]
+}

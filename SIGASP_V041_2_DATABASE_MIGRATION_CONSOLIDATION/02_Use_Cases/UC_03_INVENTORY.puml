@@ -1,0 +1,36 @@
+@startuml
+title UC-03 — Inventory
+actor Demandeur
+actor Magasinier
+actor Responsable
+rectangle Stock {
+usecase "Demande de stock" as SR
+usecase "Validation" as V
+usecase "Réservation" as RES
+usecase "Préparation / délivrance" as ISSUE
+usecase "Réception" as REC
+usecase "Mouvement" as MOV
+usecase "Inventaire" as INV
+usecase "CUMP" as CUMP
+usecase "Transfert / retour" as TR
+usecase "Quarantaine / élimination" as Q
+}
+Demandeur --> SR
+Responsable --> V
+Magasinier --> RES
+Magasinier --> ISSUE
+Magasinier --> REC
+Magasinier --> MOV
+Magasinier --> INV
+Magasinier --> CUMP
+Magasinier --> TR
+Responsable --> Q
+SR --> V
+V --> RES
+RES --> ISSUE
+REC --> MOV
+MOV --> CUMP
+INV --> MOV
+TR --> MOV
+Q --> MOV
+@enduml

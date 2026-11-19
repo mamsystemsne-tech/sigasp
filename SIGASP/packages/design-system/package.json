@@ -1,0 +1,10 @@
+{
+  "name": "@sigasp/design-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens": "./tokens/index.js",
+    "./tokens.json": "./tokens/sdl-tokens.json"
+  }
+}

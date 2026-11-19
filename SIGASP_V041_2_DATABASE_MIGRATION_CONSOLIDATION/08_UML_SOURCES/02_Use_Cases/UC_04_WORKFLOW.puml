@@ -1,0 +1,28 @@
+@startuml UC_04_WORKFLOW
+actor Demandeur
+actor Validateur
+actor "Niveau supérieur" as SUP
+rectangle Workflow {
+usecase "Soumettre objet" as S
+usecase "Résoudre workflow" as R
+usecase "Assigner approbateur" as F
+usecase "Créer tâche" as T
+usecase "Approuver" as AP
+usecase "Rejeter" as RJ
+usecase "Déléguer" as D
+usecase "Escalader" as E
+usecase "Tracer événement" as EV
+}
+Demandeur --> S
+Validateur --> AP
+Validateur --> RJ
+Validateur --> D
+SUP --> E
+S --> R : <<include>>
+R --> F : <<include>>
+F --> T : <<include>>
+AP --> EV : <<include>>
+RJ --> EV : <<include>>
+D --> EV : <<include>>
+E --> EV : <<include>>
+@enduml

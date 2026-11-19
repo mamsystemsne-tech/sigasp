@@ -1,0 +1,1 @@
+async function calculate(db,sku){const rows=await db("inventory_layers").where({sku}).where("quantity_remaining",">",0);let q=0,v=0;for(const r of rows){q+=Number(r.quantity_remaining);v+=Number(r.quantity_remaining)*Number(r.unit_cost)}return {sku,quantity:q,value:v,cump:q?v/q:0}}module.exports={calculate};

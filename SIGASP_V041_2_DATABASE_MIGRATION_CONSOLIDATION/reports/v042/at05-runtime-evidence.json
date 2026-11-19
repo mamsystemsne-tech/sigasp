@@ -1,0 +1,40 @@
+{
+  "campaign": "V042.4",
+  "test": "AT05",
+  "name": "Mouvement de stock",
+  "status": "PASS",
+  "captured_at": "2026-10-08T14:33:22.135Z",
+  "runtime": {
+    "database": "PostgreSQL service postgres, database sigasp",
+    "verification": "Live SQL query after HTTP goods-receipt submissions"
+  },
+  "sku": "SKU-AT04",
+  "movements": [
+    {
+      "id": 1,
+      "type": "RECEIPT",
+      "quantity": "12.000",
+      "unit_cost": "10.0000",
+      "created_at": "2026-10-08T14:24:37.931645Z"
+    },
+    {
+      "id": 2,
+      "type": "RECEIPT",
+      "quantity": "5.000",
+      "unit_cost": "20.0000",
+      "created_at": "2026-10-08T14:33:22.135065Z"
+    }
+  ],
+  "stock_layers": [
+    {
+      "id": 1,
+      "quantity_remaining": "12.000",
+      "unit_cost": "10.0000"
+    },
+    {
+      "id": 2,
+      "quantity_remaining": "5.000",
+      "unit_cost": "20.0000"
+    }
+  ]
+}

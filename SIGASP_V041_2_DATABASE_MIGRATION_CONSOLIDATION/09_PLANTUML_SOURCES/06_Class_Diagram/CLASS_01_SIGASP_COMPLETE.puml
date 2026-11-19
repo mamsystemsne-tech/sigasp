@@ -1,0 +1,124 @@
+@startuml
+title SIGASP — Class Diagram complet
+hide methods
+skinparam classAttributeIconSize 0
+
+package core {
+class Country { id: UUID <<PK>>; code: varchar <<UQ>>; name: varchar }
+class Team { id: UUID <<PK>>; country_id: UUID <<FK>>; code: varchar; name: varchar }
+class Site { id: UUID <<PK>>; team_id: UUID <<FK>>; code: varchar; name: varchar }
+class StorageLocation { id: UUID <<PK>>; site_id: UUID <<FK>>; parent_location_id: UUID <<FK>>; code: varchar; name: varchar }
+class Donor { id: UUID <<PK>>; code: varchar <<UQ>>; name: varchar }
+class User { id: UUID <<PK>>; login: citext <<UQ>>; display_name: varchar; active: boolean }
+}
+package catalog {
+class Category { id: UUID <<PK>>; code: varchar; name: varchar }
+class Brand { id: UUID <<PK>>; code: varchar; name: varchar }
+class Product { id: UUID <<PK>>; category_id: UUID <<FK>>; brand_id: UUID <<FK>>; code: varchar <<UQ>>; name: varchar; requires_lot: boolean; requires_expiry: boolean; barcode: varchar }
+class Unit { id: UUID <<PK>>; code: varchar <<UQ>>; name: varchar; decimal_scale: int }
+class ProductUnit { id: UUID <<PK>>; product_id: UUID <<FK>>; unit_id: UUID <<FK>>; conversion_factor: numeric }
+class ProductLot { id: UUID <<PK>>; product_id: UUID <<FK>>; lot_number: varchar; expiry_date: date; status: varchar }
+class Price { id: UUID <<PK>>; product_id: UUID <<FK>>; supplier_id: UUID <<FK>>; unit_id: UUID <<FK>>; unit_price: numeric; currency: varchar; valid_from: date; valid_to: date }
+}
+package procurement {
+class Supplier { id: UUID <<PK>>; code: varchar <<UQ>>; name: varchar; approved: boolean }
+class PurchaseRequest { id: UUID <<PK>>; number: varchar <<UQ>>; requester_id: UUID <<FK>>; status: varchar }
+class PurchaseRequestLine { id: UUID <<PK>>; purchase_request_id: UUID <<FK>>; product_id: UUID <<FK>>; unit_id: UUID <<FK>>; quantity: numeric }
+class RFQ { id: UUID <<PK>>; number: varchar <<UQ>>; purchase_request_id: UUID <<FK>>; status: varchar }
+class SupplierQuotation { id: UUID <<PK>>; rfq_id: UUID <<FK>>; supplier_id: UUID <<FK>>; total_amount: numeric; status: varchar }
+class QuotationLine { id: UUID <<PK>>; quotation_id: UUID <<FK>>; product_id: UUID <<FK>>; quantity: numeric; unit_price: numeric; total: numeric }
+class QuotationEvaluation { id: UUID <<PK>>; quotation_id: UUID <<FK>>; compliance_status: varchar; arithmetic_status: varchar; price_rank: int; decision: varchar }
+class PurchaseOrder { id: UUID <<PK>>; number: varchar <<UQ>>; supplier_id: UUID <<FK>>; quotation_id: UUID <<FK>>; status: varchar }
+class PurchaseOrderLine { id: UUID <<PK>>; purchase_order_id: UUID <<FK>>; product_id: UUID <<FK>>; unit_id: UUID <<FK>>; quantity: numeric; unit_price: numeric }
+}
+package inventory {
+class StockRequest { id: UUID <<PK>>; number: varchar <<UQ>>; requester_id: UUID <<FK>>; site_id: UUID <<FK>>; status: varchar }
+class StockRequestLine { id: UUID <<PK>>; stock_request_id: UUID <<FK>>; product_id: UUID <<FK>>; unit_id: UUID <<FK>>; quantity: numeric }
+class StockMovement { id: UUID <<PK>>; number: varchar <<UQ>>; product_id: UUID <<FK>>; lot_id: UUID <<FK>>; donor_id: UUID <<FK>>; location_id: UUID <<FK>>; movement_type: varchar; quantity: numeric; unit_cost: numeric; status: varchar }
+class StockLedger { id: UUID <<PK>>; movement_id: UUID <<FK>>; quantity_before: numeric; quantity_delta: numeric; quantity_after: numeric; value_delta: numeric }
+class InventoryBalance { id: UUID <<PK>>; location_id: UUID <<FK>>; product_id: UUID <<FK>>; lot_id: UUID <<FK>>; donor_id: UUID <<FK>>; quantity_on_hand: numeric; unit_cost: numeric; stock_value: numeric }
+class Transfer { id: UUID <<PK>>; number: varchar <<UQ>>; source_location_id: UUID <<FK>>; destination_location_id: UUID <<FK>>; status: varchar }
+class TransferLine { id: UUID <<PK>>; transfer_id: UUID <<FK>>; product_id: UUID <<FK>>; lot_id: UUID <<FK>>; quantity: numeric }
+class InventorySession { id: UUID <<PK>>; location_id: UUID <<FK>>; count_date: date; status: varchar }
+class InventoryCount { id: UUID <<PK>>; session_id: UUID <<FK>>; product_id: UUID <<FK>>; lot_id: UUID <<FK>>; theoretical_qty: numeric; counted_qty: numeric }
+class Disposal { id: UUID <<PK>>; location_id: UUID <<FK>>; product_id: UUID <<FK>>; lot_id: UUID <<FK>>; quantity: numeric; reason: varchar; status: varchar }
+}
+package workflow {
+class WorkflowDefinition { id: UUID <<PK>>; code: varchar <<UQ>>; name: varchar; active: boolean }
+class WorkflowStep { id: UUID <<PK>>; definition_id: UUID <<FK>>; step_order: int; role_code: varchar }
+class WorkflowInstance { id: UUID <<PK>>; definition_id: UUID <<FK>>; entity_type: varchar; entity_id: UUID; status: varchar }
+class WorkflowTask { id: UUID <<PK>>; instance_id: UUID <<FK>>; assignee_id: UUID <<FK>>; step_id: UUID <<FK>>; status: varchar }
+class WorkflowAction { id: UUID <<PK>>; task_id: UUID <<FK>>; actor_id: UUID <<FK>>; action: varchar; comment: text }
+class WorkflowComment { id: UUID <<PK>>; instance_id: UUID <<FK>>; author_id: UUID <<FK>>; comment: text }
+}
+package finance {
+class PaymentRequest { id: UUID <<PK>>; number: varchar <<UQ>>; purchase_order_id: UUID <<FK>>; amount: numeric; status: varchar }
+class Payment { id: UUID <<PK>>; payment_request_id: UUID <<FK>>; amount: numeric; payment_date: date; status: varchar }
+class AccountingExport { id: UUID <<PK>>; payment_id: UUID <<FK>>; export_batch_id: UUID <<FK>>; status: varchar }
+}
+package reporting {
+class ReportingPeriod { id: UUID <<PK>>; country_id: UUID <<FK>>; year: int; month: int }
+class ConsumptionReport { id: UUID <<PK>>; period_id: UUID <<FK>>; site_id: UUID <<FK>>; product_id: UUID <<FK>>; quantity: numeric }
+class ServiceReport { id: UUID <<PK>>; period_id: UUID <<FK>>; site_id: UUID <<FK>>; service_code: varchar; quantity: numeric }
+class RevenueReport { id: UUID <<PK>>; period_id: UUID <<FK>>; site_id: UUID <<FK>>; revenue_code: varchar; amount: numeric }
+class TriangulationResult { id: UUID <<PK>>; period_id: UUID <<FK>>; site_id: UUID <<FK>>; product_id: UUID <<FK>>; stock_value: numeric; service_value: numeric; revenue_value: numeric; variance_value: numeric; status: varchar }
+class Forecast { id: UUID <<PK>>; site_id: UUID <<FK>>; product_id: UUID <<FK>>; period_id: UUID <<FK>>; forecast_qty: numeric; recommended_purchase_qty: numeric }
+}
+package integration {
+class Device { id: UUID <<PK>>; user_id: UUID <<FK>>; device_type: varchar; last_sync_at: timestamptz }
+class SyncOperation { id: UUID <<PK>>; client_operation_id: UUID <<UQ>>; device_id: UUID <<FK>>; operation_type: varchar; payload: jsonb; status: varchar }
+class AuditLog { id: UUID <<PK>>; actor_id: UUID <<FK>>; entity_type: varchar; entity_id: UUID; action: varchar; before_data: jsonb; after_data: jsonb; created_at: timestamptz }
+class Attachment { id: UUID <<PK>>; entity_type: varchar; entity_id: UUID; storage_key: varchar; file_name: varchar; mime_type: varchar }
+class ImportBatch { id: UUID <<PK>>; source_type: varchar; file_name: varchar; status: varchar }
+class ExportBatch { id: UUID <<PK>>; target_type: varchar; file_name: varchar; status: varchar }
+}
+
+Country "1" -- "*" Team
+Team "1" -- "*" Site
+Site "1" -- "*" StorageLocation
+StorageLocation "1" -- "*" StorageLocation
+Category "1" -- "*" Product
+Brand "1" -- "*" Product
+Product "1" -- "*" ProductUnit
+Unit "1" -- "*" ProductUnit
+Product "1" -- "*" ProductLot
+Supplier "1" -- "*" Price
+Product "1" -- "*" Price
+PurchaseRequest "1" -- "*" PurchaseRequestLine
+PurchaseRequest "1" -- "*" RFQ
+RFQ "1" -- "*" SupplierQuotation
+Supplier "1" -- "*" SupplierQuotation
+SupplierQuotation "1" -- "*" QuotationLine
+SupplierQuotation "1" -- "0..1" QuotationEvaluation
+PurchaseOrder "1" -- "*" PurchaseOrderLine
+Supplier "1" -- "*" PurchaseOrder
+PurchaseOrder "1" -- "0..1" SupplierQuotation
+PurchaseOrder "1" -- "*" PaymentRequest
+StockRequest "1" -- "*" StockRequestLine
+Product "1" -- "*" StockMovement
+ProductLot "0..1" -- "*" StockMovement
+Donor "0..1" -- "*" StockMovement
+StorageLocation "1" -- "*" StockMovement
+StockMovement "1" -- "*" StockLedger
+Product "1" -- "*" InventoryBalance
+StorageLocation "1" -- "*" InventoryBalance
+ProductLot "0..1" -- "*" InventoryBalance
+Donor "0..1" -- "*" InventoryBalance
+Transfer "1" -- "*" TransferLine
+Product "1" -- "*" TransferLine
+InventorySession "1" -- "*" InventoryCount
+WorkflowDefinition "1" -- "*" WorkflowStep
+WorkflowDefinition "1" -- "*" WorkflowInstance
+WorkflowInstance "1" -- "*" WorkflowTask
+WorkflowTask "1" -- "*" WorkflowAction
+WorkflowInstance "1" -- "*" WorkflowComment
+User "1" -- "*" WorkflowAction
+User "1" -- "*" Device
+Device "1" -- "*" SyncOperation
+User "1" -- "*" AuditLog
+ReportingPeriod "1" -- "*" ConsumptionReport
+ReportingPeriod "1" -- "*" ServiceReport
+ReportingPeriod "1" -- "*" RevenueReport
+ReportingPeriod "1" -- "*" TriangulationResult
+ReportingPeriod "1" -- "*" Forecast
+@enduml

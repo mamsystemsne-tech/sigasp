@@ -1,0 +1,40 @@
+{
+  "name": "template-gull-next-nest",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Reusable migration of Gull sidebar-large to Next.js/React + Tailwind + Material Design + NestJS + Knex",
+  "scripts": {
+    "dev": "concurrently \"npm:dev:web\" \"npm:dev:api\"",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:api": "npm --prefix apps/api run start:dev",
+    "build": "npm run build:web && npm run build:api",
+    "build:web": "npm --prefix apps/web run build",
+    "build:api": "npm --prefix apps/api run build",
+    "test": "npm --prefix apps/web run test && npm --prefix apps/api run test",
+    "test:web": "npm --prefix apps/web run test",
+    "test:api": "npm --prefix apps/api run test",
+    "test:integration": "npm --prefix apps/api run test:integration",
+    "lint": "npm --prefix apps/web run lint && npm --prefix apps/api run lint",
+    "typecheck": "npm run typecheck:web",
+    "typecheck:web": "node -e \"console.log('JS/JSX project: typecheck is covered by build')\"",
+    "test:e2e": "npm --prefix apps/web run test:e2e",
+    "audit:assets": "node scripts/check-assets.mjs",
+    "audit:package": "node scripts/audit-package.mjs TEMPLATE-v1.0.0-FINAL.zip",
+    "package:final": "node scripts/package-template.mjs TEMPLATE-v1.0.0-FINAL.zip",
+    "audit:final": "node scripts/final-audit.mjs",
+    "db:up": "docker compose up -d postgres",
+    "db:ps": "docker compose ps",
+    "db:down": "docker compose down",
+    "db:migrate": "npm --prefix apps/api run db:migrate",
+    "db:seed": "npm --prefix apps/api run db:seed",
+    "db:rollback": "npm --prefix apps/api run db:rollback"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "concurrently": "^9.2.1"
+  },
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": "0.41.1",
+  "phase": "V041.1 — COHERENCE & NORMALISATION",
+  "status": "NO-GO / NORMALIZATION IN PROGRESS",
+  "canonical_db_schemas": [
+    "ref",
+    "org",
+    "sec",
+    "procurement",
+    "inventory",
+    "finance",
+    "audit"
+  ],
+  "canonical_api_base": "/api/v1",
+  "historical_quarantine": "archive/historical",
+  "next_phase": "V042 — VALIDATION DYNAMIQUE"
+}

@@ -1,0 +1,44 @@
+{
+  "name": "sigasp-workspace",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SIGASP ERP SaaS workspace",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "ai-service"
+  ],
+  "scripts": {
+    "api:start": "npm --prefix backend run api:start",
+    "api:dev": "npm --prefix backend run api:dev",
+    "start": "npm run api:start",
+    "dev": "npm run api:dev",
+    "test": "npm --prefix backend test",
+    "test:integration": "npm --prefix backend run test:integration",
+    "quality:api": "npm --prefix backend run quality:api",
+    "quality:frontend": "npm --prefix frontend run build",
+    "quality": "npm run quality:api && npm run quality:frontend",
+    "db:init": "npm --prefix backend run db:init",
+    "db:up": "docker compose -f infra/docker-compose.yml up -d db",
+    "db:down": "docker compose -f infra/docker-compose.yml stop db",
+    "docker:up": "docker compose -f infra/docker-compose.yml up --build",
+    "docker:up:detached": "docker compose -f infra/docker-compose.yml up --build -d",
+    "docker:down": "docker compose -f infra/docker-compose.yml down",
+    "frontend:install": "npm --prefix frontend install",
+    "setup": "npm --prefix backend install && npm --prefix frontend install",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "frontend:preview": "npm --prefix frontend run preview",
+    "frontend:start": "npm run frontend:build && npm run frontend:preview",
+    "frontend:e2e": "npm --prefix frontend run e2e",
+    "frontend:e2e:headed": "npm --prefix frontend run e2e:headed"
+  },
+  "keywords": [
+    "sigasp",
+    "fastify",
+    "postgres",
+    "erp",
+    "saas"
+  ],
+  "license": "ISC"
+}

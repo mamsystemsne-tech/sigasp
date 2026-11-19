@@ -1,0 +1,43 @@
+{
+  "campaign": "V042.4",
+  "test": "AT07",
+  "name": "CUMP",
+  "status": "PASS",
+  "captured_at": "2026-10-08T16:12:11.015Z",
+  "runtime": {
+    "base_url": "http://127.0.0.1:8129",
+    "database": "PostgreSQL service postgres, database sigasp"
+  },
+  "sku": "SKU-AT07-CUMP-20261008",
+  "receipts": [
+    {
+      "route": "POST /api/v1/inventory/receive",
+      "http_status": 201,
+      "layer_id": 11,
+      "quantity": 2,
+      "unit_cost": 10
+    },
+    {
+      "route": "POST /api/v1/inventory/receive",
+      "http_status": 201,
+      "layer_id": 12,
+      "quantity": 3,
+      "unit_cost": 20
+    }
+  ],
+  "cump": {
+    "route": "GET /api/v1/inventory/SKU-AT07-CUMP-20261008/cump",
+    "http_status": 200,
+    "response": {
+      "sku": "SKU-AT07-CUMP-20261008",
+      "quantity": 5,
+      "value": 80,
+      "cump": 16
+    },
+    "calculation": "(2 * 10 + 3 * 20) / 5 = 16"
+  },
+  "database_layers": [
+    { "id": 11, "quantity_remaining": 2, "unit_cost": 10 },
+    { "id": 12, "quantity_remaining": 3, "unit_cost": 20 }
+  ]
+}

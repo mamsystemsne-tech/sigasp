@@ -1,0 +1,3 @@
+import { PageHeader } from '@/components/ui/PageHeader';
+const rows=[['BC-2026-014','FOURN-001','En cours','1 250 000 XOF'],['BC-2026-015','FOURN-004','Partiellement reçue','780 000 XOF']];
+export default function Commandes(){return <div className="space-y-6"><PageHeader title="Commandes fournisseurs" subtitle="Suivi des commandes et de leur exécution." /><div className="grid gap-4 md:grid-cols-2">{rows.map(r=><div key={r[0]} className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex justify-between"><strong>{r[0]}</strong><span className="text-xs">{r[2]}</span></div><p className="mt-2 text-sm text-slate-600">Fournisseur {r[1]}</p><p className="mt-4 text-lg font-semibold">{r[3]}</p></div>)}</div></div>}

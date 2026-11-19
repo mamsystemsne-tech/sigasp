@@ -1,0 +1,7 @@
+{
+  "source": "assets.zip",
+  "target": "apps/web/public/gull-assets",
+  "policy": "Keep source assets traceable; do not load legacy scripts as runtime dependencies.",
+  "status": "COPIED_TO_PROJECT",
+  "release_audit": "Assets remain traceable references only; legacy browser scripts are not imported by the Next.js runtime."
+}

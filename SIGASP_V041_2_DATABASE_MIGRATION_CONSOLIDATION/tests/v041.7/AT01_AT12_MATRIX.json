@@ -1,0 +1,77 @@
+{
+  "phase": "V041.7",
+  "tests": [
+    {
+      "id": "AT01",
+      "name": "AT01 Demande d'achat",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT02",
+      "name": "AT02 Approbation",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT03",
+      "name": "AT03 Création commande",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT04",
+      "name": "AT04 Réception",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT05",
+      "name": "AT05 Mouvement stock",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT06",
+      "name": "AT06 FIFO/FEFO",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT07",
+      "name": "AT07 CUMP",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT08",
+      "name": "AT08 Comptabilisation SYSCOHADA",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT09",
+      "name": "AT09 Audit trail",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT10",
+      "name": "AT10 Rollback",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT11",
+      "name": "AT11 Concurrence",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "AT12",
+      "name": "AT12 Offline/retry",
+      "expected": "PASS",
+      "status": "NOT_EXECUTED"
+    }
+  ]
+}

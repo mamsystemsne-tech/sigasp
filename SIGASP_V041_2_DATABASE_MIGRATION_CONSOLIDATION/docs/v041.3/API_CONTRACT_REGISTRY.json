@@ -1,0 +1,39 @@
+{
+  "version": "041.3",
+  "status": "CANONICAL CONTRACT ALIGNMENT",
+  "base_path": "/api/v1",
+  "ports": {
+    "api": 8000,
+    "web": 3000,
+    "postgres": 5432
+  },
+  "health": {
+    "live": "/health/live",
+    "ready": "/health/ready"
+  },
+  "domains": {
+    "auth": [
+      "/auth/login",
+      "/auth/logout",
+      "/users/me"
+    ],
+    "procurement": [
+      "/purchase-requests",
+      "/purchase-orders",
+      "/goods-receipts"
+    ],
+    "inventory": [
+      "/inventory/stock",
+      "/inventory/movements",
+      "/inventory/cump"
+    ],
+    "finance": [
+      "/finance/journals",
+      "/finance/journal-entries"
+    ],
+    "audit": [
+      "/audit/events"
+    ]
+  },
+  "rule": "All frontend calls MUST use the single API client and the /api/v1 contract. Endpoint implementations must map to canonical DB schemas only after live DDL validation."
+}

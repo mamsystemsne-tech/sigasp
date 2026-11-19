@@ -1,0 +1,20 @@
+{
+  "required_fields": [
+    "id",
+    "status",
+    "started_at",
+    "finished_at",
+    "preconditions",
+    "action",
+    "expected",
+    "observed",
+    "evidence"
+  ],
+  "allowed_status": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "NOT_EXECUTED"
+  ],
+  "evidence_rule": "PASS requires concrete runtime evidence"
+}

@@ -1,0 +1,66 @@
+{
+  "phase": "V041.4",
+  "source": "SIGASP_PROJECT_V041_3_API_REPOSITORY_FRONTEND_ALIGNMENT.zip",
+  "canonical_sql_files": [
+    "10_SQL/00_extensions.sql",
+    "10_SQL/01_schemas.sql",
+    "10_SQL/02_reference_data.sql",
+    "10_SQL/03_organizations.sql",
+    "10_SQL/04_security.sql",
+    "10_SQL/05_procurement.sql",
+    "10_SQL/06_inventory.sql",
+    "10_SQL/07_finance_accounting.sql",
+    "10_SQL/08_audit.sql",
+    "10_SQL/09_indexes_constraints.sql"
+  ],
+  "migration_files": [
+    "apps/api/migrations/000_canonical_baseline.js"
+  ],
+  "api_source_files": [
+    "apps/api/src/infrastructure/audit/audit.service.js",
+    "apps/api/src/infrastructure/database/knex.js",
+    "apps/api/src/main.js",
+    "apps/api/src/middleware/auth.js",
+    "apps/api/src/modules/finance/accounting.service.js",
+    "apps/api/src/modules/finance/finance.routes.js",
+    "apps/api/src/modules/inventory/cump.service.js",
+    "apps/api/src/modules/inventory/inventory.routes.js",
+    "apps/api/src/modules/inventory/inventory.service.js",
+    "apps/api/src/modules/procurement/goods-receipt.service.js",
+    "apps/api/src/modules/procurement/procurement.routes.js",
+    "apps/api/src/modules/procurement/procurement.service.js",
+    "apps/api/src/modules/procurement/purchase-order.service.js",
+    "apps/api/src/routes/index.js"
+  ],
+  "schemas": [
+    "audit",
+    "finance",
+    "inventory",
+    "org",
+    "procurement",
+    "ref",
+    "sec"
+  ],
+  "table_names": [
+    "account",
+    "accounting_entry",
+    "accounting_line",
+    "accounting_rule",
+    "analytic_axis",
+    "app_user",
+    "currency",
+    "entity",
+    "event",
+    "inventory_policy",
+    "item",
+    "journal",
+    "purchase_order",
+    "purchase_request",
+    "role",
+    "site",
+    "stock_movement",
+    "uom",
+    "user_role"
+  ],
+  "live_validation_executed": false
+}

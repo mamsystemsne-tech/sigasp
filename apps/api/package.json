@@ -1,0 +1,39 @@
+{
+  "name": "@sigasp/api",
+  "version": "2.0.0",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "dev": "node --watch src/main.js",
+    "start": "node src/main.js",
+    "build": "node scripts/check-js.js",
+    "test": "vitest run",
+    "test:unit": "vitest run test/config.environment.spec.js test/domain-modules.spec.js test/http-protection.spec.js test/transaction.service.spec.js test/stock.service.spec.js test/transfers.service.spec.js test/workflow.service.spec.js test/procurement.service.spec.js test/lots.service.spec.js test/finance.service.spec.js test/offline.service.spec.js test/auth.service.spec.js",
+    "test:integration": "vitest run test/database.integration.spec.js test/stock.integration.spec.js test/transfers.integration.spec.js test/workflow.integration.spec.js test/procurement.integration.spec.js test/lots.integration.spec.js test/finance.integration.spec.js test/offline.integration.spec.js test/auth.integration.spec.js test/throttler-storage.integration.spec.js --maxWorkers=1",
+    "db:migrate": "knex --knexfile knexfile.js migrate:latest",
+    "db:rollback": "knex --knexfile knexfile.js migrate:rollback",
+    "db:status": "knex --knexfile knexfile.js migrate:list",
+    "db:seed": "knex --knexfile knexfile.js seed:run",
+    "auth:bootstrap": "node scripts/bootstrap-admin.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.2.10",
+    "@nestjs/swagger": "^11.0.0",
+    "@nestjs/throttler": "^6.4.0",
+    "dotenv": "^16.4.7",
+    "knex": "^3.1.0",
+    "pg": "^8.13.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11.0.0",
+    "@vitest/coverage-v8": "^5.1.1",
+    "supertest": "^7.0.0",
+    "vitest": "^5.1.0"
+  }
+}

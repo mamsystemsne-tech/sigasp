@@ -1,0 +1,14 @@
+{
+  "version": "V038",
+  "name": "GENERATED EXECUTABLE PROJECT",
+  "file_count": 2202,
+  "source": "V037 complete final delivery",
+  "entry_points": [
+    "PROJECT_README.md",
+    "START_HERE_V038.md",
+    "package.json",
+    "apps/api/src/main.js",
+    "apps/web/app/page.js",
+    "docker-compose.yml"
+  ]
+}

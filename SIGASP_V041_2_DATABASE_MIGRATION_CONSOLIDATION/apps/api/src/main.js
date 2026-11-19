@@ -1,0 +1,14 @@
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, "../../.env"), override: true });
+const express=require("express"),helmet=require("helmet"),cors=require("cors");
+const app=express();app.use(helmet());app.use(cors({origin:process.env.CORS_ORIGIN||true}));app.use(express.json());
+const healthHandler=(_,r)=>r.json({status:"ok",service:"sigasp-api"});
+const apiV1 = express.Router();
+apiV1.get("/health",healthHandler);
+apiV1.get("/health/ready",healthHandler);
+app.get("/health/live",healthHandler);
+app.get("/health/ready",healthHandler);
+app.use("/api/v1", apiV1);
+app.use("/api/v1",require("./routes"));
+app.use((e,_,r,n)=>{console.error(e);r.status(e.status||500).json({error:e.message||"Internal error"});});
+if(require.main===module)app.listen(process.env.PORT||8000,()=>console.log("SIGASP API running"));module.exports=app;

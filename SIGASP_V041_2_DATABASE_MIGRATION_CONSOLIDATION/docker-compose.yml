@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sigasp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sigasp}
+      POSTGRES_DB: ${POSTGRES_DB:-sigasp}
+    ports: ["5432:5432"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  api:
+    build: ./apps/api
+    environment:
+      DATABASE_URL: postgresql://sigasp:sigasp@postgres:5432/sigasp
+      JWT_SECRET: ${JWT_SECRET:-DEV_ONLY_CHANGE_ME}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["8000:8000"]
+  web:
+    build: ./apps/web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes:
+  postgres_data:

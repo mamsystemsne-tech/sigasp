@@ -1,0 +1,51 @@
+# Inventaire des modules source
+
+- `accounting` — écritures double-entry et plan comptable minimal livrés dans Finance; périodes comptables, journaux spécialisés, clôtures et reports historiques restent à mapper.
+- `alerts` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `analytics` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `api-keys` — contrat V2 indépendant livré (`api_keys`, scopes explicites, bearer secret hashé, révocation); parité fonctionnelle avec le module source non présumée.
+- `audit` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `audit-logs` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `auth` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `budgets` — budgets de charge/période livrés dans Finance; budgets Procurement et autres périmètres historiques restent à mapper.
+- `cash` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `compliance` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `dashboard` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `data-export` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `documents` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `donors` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `finance` — module Finance V2 livré pour comptes, budgets, journaux équilibrés et paiements; FX, clôtures, rapprochements et couverture des rapports historiques restent à mapper.
+- `grants` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `integrations` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `internal-transfers` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `inventory` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `invoicing` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `notifications` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `organizations` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `payments` — cycle paiement entrant/sortant et contre-écriture livré dans Finance; intégrations fournisseurs, factures et rapprochement bancaire restent à mapper.
+- `pharmacy` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `procurement` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `products` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `program-activities` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `programs` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `projects` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `purchase-requests` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `purchases` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `quote-analysis` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `receivings` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `reports` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `rules` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `sales` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `search` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `security` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `stock` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `stock-disposal` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `subscriptions` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `suppliers` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `supply-chain` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `sync` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `users` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `warehouse-transfers` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `warehouses` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `webhooks` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.
+- `workflow` — à mapper vers un module cible ou un module transverse; portage fonctionnel non présumé.

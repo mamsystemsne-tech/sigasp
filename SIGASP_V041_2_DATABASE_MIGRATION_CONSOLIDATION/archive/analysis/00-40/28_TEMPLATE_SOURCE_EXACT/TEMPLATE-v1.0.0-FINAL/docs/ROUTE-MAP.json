@@ -1,0 +1,12 @@
+{
+  "source_layout": "Gull-layout-sidebar-large",
+  "target_framework": "Next.js App Router",
+  "routes": [
+    "/dashboard/v1", "/dashboard/v2", "/dashboard/v3", "/dashboard/v4",
+    "/uikits/buttons", "/uikits/cards", "/uikits/alerts", "/uikits/accordions",
+    "/forms/basic", "/forms/layouts", "/forms/wizard", "/forms/input-groups", "/forms/tags",
+    "/invoice", "/invoice/[id]", "/inbox", "/calendar", "/chat", "/tables",
+    "/pages/profile", "/icons", "/sessions/signin", "/sessions/signup", "/sessions/forgot", "/others/404"
+  ],
+  "status": "MIGRATION_TRACKED_BY_TASKS"
+}

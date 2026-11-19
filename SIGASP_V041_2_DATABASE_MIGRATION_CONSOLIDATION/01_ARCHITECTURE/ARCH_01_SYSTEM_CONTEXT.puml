@@ -1,0 +1,31 @@
+@startuml
+title SIGASP — System Context
+left to right direction
+actor Demandeur
+actor Autorisateur
+actor Acheteur
+actor Magasinier
+actor Finance
+actor Administrateur
+actor Auditeur
+actor "Système externe" as EXT
+
+rectangle SIGASP {
+  usecase "Achats / Procurement" as A
+  usecase "Stock & logistique" as S
+  usecase "Workflow & validation" as W
+  usecase "Finance / paiements" as F
+  usecase "Reporting / triangulation" as R
+  usecase "Offline / synchronisation" as O
+  usecase "API / Import / Export" as I
+}
+Demandeur --> A
+Demandeur --> S
+Autorisateur --> W
+Acheteur --> A
+Magasinier --> S
+Finance --> F
+Administrateur --> W
+Auditeur --> R
+EXT --> I
+@enduml

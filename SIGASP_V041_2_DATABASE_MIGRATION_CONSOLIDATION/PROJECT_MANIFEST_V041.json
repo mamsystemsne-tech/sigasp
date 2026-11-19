@@ -1,0 +1,21 @@
+{
+  "version": "0.41.0",
+  "name": "SIGASP_V041_TEMPLATE_CLEANING_FRONTEND_INTEGRATION",
+  "status": "INTEGRATION_READY_DYNAMIC_VALIDATION_REQUIRED",
+  "source_template": "TEMPLATE.zip",
+  "source_project": "SIGASP_PROJECT_V040_INTEGRATION_COMPLETE_EXECUTION_READY.zip",
+  "frontend": "apps/web (TEMPLATE integrated)",
+  "backend": "apps/api (V040 retained)",
+  "removed": [
+    "apps/web/.env",
+    "apps/web/debug.log",
+    "apps/web/TEMPLATE-v1.0.0-FINAL.zip",
+    "legacy Gull JS assets",
+    "nested FontAwesome zip"
+  ],
+  "added": [
+    "apps/web/app/sigasp",
+    "docs/v041",
+    "sources/gull-reference"
+  ]
+}

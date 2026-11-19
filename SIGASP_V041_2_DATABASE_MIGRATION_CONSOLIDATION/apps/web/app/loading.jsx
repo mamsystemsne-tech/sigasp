@@ -1,0 +1,1 @@
+export default function Loading(){return <div className="grid min-h-[50vh] place-items-center" aria-live="polite" aria-busy="true"><div className="rounded-full border-4 border-purple-100 border-t-[#663399] size-12 animate-spin"/><span className="sr-only">Loading</span></div>}

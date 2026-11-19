@@ -1,0 +1,59 @@
+{
+  "campaign": "V042.4",
+  "test": "AT04",
+  "name": "Réception",
+  "status": "PASS",
+  "captured_at": "2026-10-08T14:24:37.931Z",
+  "runtime": {
+    "base_url": "http://127.0.0.1:8129",
+    "health_status": 200,
+    "ready_status": 200
+  },
+  "purchase_order": {
+    "route": "POST /api/v1/procurement/purchase-orders",
+    "http_status": 201,
+    "request": {
+      "reference": "PO-AT04-1791469477601",
+      "supplierCode": "SUP-001",
+      "lines": [
+        {
+          "sku": "SKU-AT04",
+          "quantity": 12,
+          "unitPrice": 10
+        }
+      ]
+    },
+    "response": {
+      "id": 3,
+      "reference": "PO-AT04-1791469477601",
+      "supplier_code": "SUP-001",
+      "status": "DRAFT",
+      "created_at": "2026-10-08T14:24:37.765Z",
+      "updated_at": "2026-10-08T14:24:37.765Z"
+    }
+  },
+  "goods_receipt": {
+    "route": "POST /api/v1/procurement/goods-receipts",
+    "http_status": 201,
+    "request": {
+      "reference": "GR-AT04-1791469477901",
+      "purchaseOrderId": 3,
+      "lines": [
+        {
+          "sku": "SKU-AT04",
+          "quantity": 12,
+          "unitCost": 10,
+          "expiresAt": null
+        }
+      ]
+    },
+    "response": {
+      "id": 1,
+      "reference": "GR-AT04-1791469477901",
+      "purchase_order_id": 3,
+      "status": "POSTED",
+      "created_at": "2026-10-08T14:24:37.931Z",
+      "updated_at": "2026-10-08T14:24:37.931Z"
+    }
+  }
+}

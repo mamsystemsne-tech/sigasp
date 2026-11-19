@@ -1,0 +1,17 @@
+@startuml ACT_07_STOCK_REQUEST
+start
+:Créer demande stock;
+:Soumettre;
+:Validation;
+:Vérifier disponibilité;
+if (Suffisant ?) then (oui)
+:Réserver;
+:Préparer sortie;
+:Créer mouvement + ledger;
+:Décrémenter stock;
+:Notifier;
+else (non)
+:Mettre en attente / alternative;
+endif
+stop
+@enduml

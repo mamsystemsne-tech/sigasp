@@ -1,0 +1,24 @@
+{
+  "name": "sigasp",
+  "version": "0.41.1",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "db:up": "docker compose -f docker-compose.yml up -d postgres",
+    "db:down": "docker compose -f docker-compose.yml down",
+    "db:migrate": "npm --workspace @sigasp/api run migrate",
+    "db:seed": "npm --workspace @sigasp/api run seed",
+    "quality": "npm run build && npm test",
+    "audit:v041": "node scripts/audit-v041.mjs",
+    "package:v041": "node scripts/package-v041.mjs",
+    "audit:api-contract": "node scripts/api-contract-audit.mjs"
+  },
+  "description": "SIGASP — TEMPLATE Gull nettoyé et intégré"
+}

@@ -1,0 +1,17 @@
+@startuml ACT_10_INVENTORY_ADJUSTMENT
+start
+:Planifier inventaire;
+:Compter;
+:Comparer théorique / réel;
+if (Écart ?) then (oui)
+:Justifier;
+:Demander ajustement;
+:Valider;
+:Créer mouvement;
+:Ledger;
+:Recalcul CUMP;
+else (non)
+:Clôturer sans écart;
+endif
+stop
+@enduml

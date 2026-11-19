@@ -1,0 +1,34 @@
+@startuml UC_03_INVENTORY
+actor Demandeur
+actor Magasinier
+actor Validateur
+rectangle Inventory {
+usecase "Consulter stock" as V
+usecase "Demande de stock" as SR
+usecase "Sortie" as OUT
+usecase "Entrée / réception" as IN
+usecase "Transfert" as TR
+usecase "Inventaire / écart" as CNT
+usecase "Ajustement" as ADJ
+usecase "Lots / expiration" as LOT
+usecase "Quarantaine / élimination" as Q
+usecase "CUMP" as C
+}
+Demandeur --> V
+Demandeur --> SR
+Magasinier --> V
+Magasinier --> OUT
+Magasinier --> IN
+Magasinier --> TR
+Magasinier --> CNT
+Magasinier --> LOT
+Magasinier --> Q
+Validateur --> SR
+Validateur --> TR
+Validateur --> ADJ
+SR --> OUT : <<include>>
+CNT --> ADJ : <<extend>>
+IN --> C : <<include>>
+OUT --> C : <<include>>
+ADJ --> C : <<include>>
+@enduml
