@@ -6,15 +6,28 @@
     "apps/*",
     "packages/*"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mamsystemsne-tech/sigasp.git"
+  },
   "engines": {
     "node": ">=22 <27",
     "npm": ">=10"
   },
   "scripts": {
-    "dev": "npm run dev --workspace @sigasp/api",
+    "dev": "concurrently --kill-others-on-fail --names api,web \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "npm run dev --workspace @sigasp/api",
+    "dev:web": "npm run dev --workspace @sigasp/web",
     "start": "npm run start --workspace @sigasp/api",
-    "build": "npm run build --workspace @sigasp/api",
+    "start:api": "npm run start --workspace @sigasp/api",
+    "start:web": "npm run start --workspace @sigasp/web",
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "npm run build --workspace @sigasp/api",
+    "build:web": "npm run build --workspace @sigasp/web",
     "test": "npm run test --workspace @sigasp/api",
+    "test:web": "npm test --workspace @sigasp/web",
+    "test:e2e:web": "npm run test:e2e --workspace @sigasp/web",
+    "test:e2e:web:real": "npm run test:e2e:real --workspace @sigasp/web",
     "test:unit": "npm run test:unit --workspace @sigasp/api",
     "test:integration": "npm run test:integration --workspace @sigasp/api",
     "db:status": "npm run db:status --workspace @sigasp/api",
@@ -25,7 +38,12 @@
     "check:js": "npm run build --workspace @sigasp/api",
     "check:no-ts": "node scripts/check-no-typescript.js",
     "package:zip": "node scripts/package-zip.js",
+    "docker:build": "docker compose build api migrate web",
     "docker:up": "docker compose up -d --build",
+    "docker:migrate": "docker compose --profile tools run --rm migrate",
     "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
   }
 }

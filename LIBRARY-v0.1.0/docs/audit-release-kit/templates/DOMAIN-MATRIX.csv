@@ -1,0 +1,1 @@
+domain,user_journey,ui_route,api_route,method,authn,authz_object,role_check,input_validation,prisma_models,external_dependencies,tests,source_gull,target_library,visual_status,behavior_status,owner,notes

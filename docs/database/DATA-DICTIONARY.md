@@ -112,7 +112,7 @@ tenant-scoped des tâches échues; les anciennes affectations restent sans date.
 | `purchase_orders` | Commande attribuée; demande, offre, fournisseur, numéro, devise, total `NUMERIC(18,2)`, clé d'idempotence | RLS forcée; une commande par demande; immuable; contrôle différé contre l'offre gagnante |
 | `purchase_order_lines` | Copie des lignes et prix retenus; demande, produit, quantité `NUMERIC(18,3)`, prix `NUMERIC(18,4)` | RLS forcée; immuable; cardinalité et données contrôlées contre l'offre attribuée avant commit |
 | `purchase_receipts` | Réception; commande, numéro, date, clé d'idempotence, auteur | RLS forcée; numéro et clé uniques tenant; audit transactionnel |
-| `purchase_receipt_lines` | Quantité reçue `NUMERIC(18,3)` par ligne de commande | RLS forcée; append-only; verrou et trigger PostgreSQL interdisent la sur-réception |
+| `purchase_receipt_lines` | Quantité reçue `NUMERIC(18,3)` par ligne de commande; `stock_entry_id` nullable vers l'entrée Stock correspondante | RLS forcée; append-only; verrou et trigger PostgreSQL interdisent la sur-réception et vérifient le lien tenant/produit/quantité; lignes produit atomiques avec le ledger; lignes sans produit sans mouvement |
 | `supplier_invoices` | Facture; commande, fournisseur, date, devise, total `NUMERIC(18,2)`, statut, workflow d'exception | RLS forcée; idempotence; état terminal accepté seulement après approbation Workflow |
 | `supplier_invoice_lines` | Quantité `NUMERIC(18,3)`, prix `NUMERIC(18,4)`, montant arrondi `NUMERIC(18,2)` | RLS forcée; append-only; trigger de somme, devise, rattachement et rapprochement exact |
 
@@ -190,11 +190,13 @@ gagnante dans une commande; les quantités reçues sont plafonnées à la comman
 Les factures rapprochées exactement doivent conserver devise et prix de la
 commande et ne pas dépasser les quantités reçues non encore facturées. Les
 écarts restent en attente jusqu'à l'approbation d'un workflow de type
-`SUPPLIER_INVOICE`; l'acceptation est auditée. Cette tranche ne crée ni
-mouvement de stock ni paiement Finance. L'écart entre la réception source et
-le ledger Stock/Lots cible, ainsi que les décisions manquantes de localisation,
-lot et précision, est documenté dans
-[l'analyse V23 Stock](../roadmap/V23-STOCK-SOURCE-ANALYSIS.md).
+`SUPPLIER_INVOICE`; l'acceptation est auditée. Cette tranche ne crée pas de
+paiement Finance. Le delta forward-only
+`202611190001_procurement_stock_receipts.js` lie maintenant les lignes
+stockables au ledger selon le périmètre borné par
+[ADR-0015](../architecture/ADR-0015-procurement-stock-receipt.md); les
+conversions, réceptions fractionnaires Stock et anciennes réceptions restent
+hors périmètre.
 
 La migration `202611140008_offline_sync.js` ajoute le registre des appareils,
 l'inbox idempotente et ordonnée, les lots, l'outbox de résultats et les

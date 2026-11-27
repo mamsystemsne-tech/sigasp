@@ -10,37 +10,16 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e
-        env:
-          POSTGRES_DB: sigasp
-          POSTGRES_USER: sigasp_bootstrap
-          POSTGRES_PASSWORD: sigasp_ci_bootstrap_password
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U sigasp_bootstrap -d sigasp"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 20
-          --read-only
-          --tmpfs /tmp:rw,noexec,nosuid,size=64m
-          --tmpfs /var/run/postgresql:rw,noexec,nosuid,size=16m
-          --security-opt no-new-privileges:true
-          --user postgres
     env:
       NODE_ENV: test
       DATABASE_HOST: 127.0.0.1
       DATABASE_PORT: 5432
       DATABASE_NAME: sigasp
       DATABASE_USER: sigasp_app
-      DATABASE_PASSWORD: sigasp_ci_runtime_password
       MIGRATION_DATABASE_USER: sigasp_migrator
-      MIGRATION_DATABASE_PASSWORD: sigasp_ci_migration_password
       POSTGRES_BOOTSTRAP_USER: sigasp_bootstrap
-      POSTGRES_BOOTSTRAP_PASSWORD: sigasp_ci_bootstrap_password
       DATABASE_SSL: 'false'
+      NEXT_PUBLIC_SIGASP_API_URL: http://localhost:3000/api/v1
       RUN_PG_INTEGRATION: 'true'
     steps:
       - name: Check out repository
@@ -52,6 +31,22 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Generate ephemeral database credentials
+        shell: bash
+        run: |
+          runtime_password="$(openssl rand -hex 32)"
+          migration_password="$(openssl rand -hex 32)"
+          bootstrap_password="$(openssl rand -hex 32)"
+          printf '::add-mask::%s\n' "$runtime_password" "$migration_password" "$bootstrap_password"
+          {
+            printf 'DATABASE_PASSWORD=%s\n' "$runtime_password"
+            printf 'MIGRATION_DATABASE_PASSWORD=%s\n' "$migration_password"
+            printf 'POSTGRES_BOOTSTRAP_PASSWORD=%s\n' "$bootstrap_password"
+          } >> "$GITHUB_ENV"
+      - name: Build hardened PostgreSQL image
+        run: docker buildx build --pull --sbom=true --load --file docker/postgres/Dockerfile --tag sigasp-postgres:ci .
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps --only-shell chromium
       - name: Audit locked dependencies
         run: npm audit --audit-level=low
       - name: Build production API image
@@ -63,34 +58,76 @@ jobs:
           docker run --rm --entrypoint /nodejs/bin/node sigasp-api:ci -e "const fs = require('node:fs'); if (process.getuid() === 0) process.exit(1); if (fs.existsSync('/usr/local/bin/npm') || fs.existsSync('/usr/local/bin/corepack')) process.exit(1); console.log(process.version); require('knex'); require('pg'); require('@nestjs/core');"
       - name: Build migration job image
         run: docker buildx build --pull --sbom=true --target migrate --load --file apps/api/Dockerfile --tag sigasp-api-migrate:ci .
+      - name: Build production web image
+        run: docker buildx build --pull --sbom=true --load --file apps/web/Dockerfile --build-arg NEXT_PUBLIC_SIGASP_API_URL --tag sigasp-web:ci .
       - name: Verify migration job image
         run: |
           test "$(docker image inspect --format='{{.Config.User}}' sigasp-api-migrate:ci)" = "65532"
           docker run --rm --entrypoint /nodejs/bin/node sigasp-api-migrate:ci -e "const fs = require('node:fs'); if (process.getuid() === 0 || fs.existsSync('/usr/local/bin/npm') || fs.existsSync('/usr/local/bin/corepack')) process.exit(1); try { require.resolve('vitest'); process.exit(1); } catch (error) { if (error.code !== 'MODULE_NOT_FOUND') throw error; } require('knex');"
           docker run --rm --entrypoint /nodejs/bin/node sigasp-api-migrate:ci ../../node_modules/knex/bin/cli.js --version
+      - name: Verify and smoke-test production web image
+        run: |
+          test "$(docker image inspect --format='{{.Config.User}}' sigasp-web:ci)" = "65532"
+          docker run --rm --entrypoint /nodejs/bin/node sigasp-web:ci -e "const fs = require('node:fs'); if (process.getuid() === 0 || !fs.existsSync('/workspace/apps/web/server.js') || fs.existsSync('/usr/local/bin/npm')) process.exit(1); console.log(process.version);"
+          container=sigasp-web-ci
+          trap 'docker rm --force "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --detach --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m --tmpfs /workspace/apps/web/.next/cache:rw,noexec,nosuid,size=64m --security-opt no-new-privileges --cap-drop ALL --publish 127.0.0.1:3102:3000 --name "$container" sigasp-web:ci
+          for _ in $(seq 1 30); do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:3102/ >/dev/null; then
+              curl --fail --silent --max-time 5 'http://127.0.0.1:3102/_next/image?url=%2Fgull-assets%2Fimages%2Flogo.png&w=64&q=75' >/dev/null
+              echo "Web standalone image and image optimizer are healthy"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs "$container"
+          exit 1
       - name: Export production images for vulnerability scan
         run: |
           mkdir -p "$RUNNER_TEMP/trivy-cache"
           docker save sigasp-api:ci --output "$RUNNER_TEMP/sigasp-api.tar"
           docker save sigasp-api-migrate:ci --output "$RUNNER_TEMP/sigasp-api-migrate.tar"
-          docker save postgres:16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e --output "$RUNNER_TEMP/postgres.tar"
+          docker save sigasp-web:ci --output "$RUNNER_TEMP/sigasp-web.tar"
+          docker save sigasp-postgres:ci --output "$RUNNER_TEMP/postgres.tar"
       - name: Scan production images for high and critical vulnerabilities
         timeout-minutes: 30
         run: |
           scanner=aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
           docker run --rm --volume "$RUNNER_TEMP:/scan:ro" --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" "$scanner" image --input /scan/sigasp-api.tar --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --timeout 15m --disable-telemetry
           docker run --rm --volume "$RUNNER_TEMP:/scan:ro" --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" "$scanner" image --input /scan/sigasp-api-migrate.tar --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --timeout 15m --skip-db-update --disable-telemetry
+          docker run --rm --volume "$RUNNER_TEMP:/scan:ro" --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" "$scanner" image --input /scan/sigasp-web.tar --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --timeout 15m --skip-db-update --disable-telemetry
           docker run --rm --volume "$RUNNER_TEMP:/scan:ro" --volume "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" "$scanner" image --input /scan/postgres.tar --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --timeout 15m --skip-db-update --disable-telemetry
-      - name: Remove temporary API image archive
+      - name: Remove temporary image archives
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/sigasp-api.tar" "$RUNNER_TEMP/sigasp-api-migrate.tar" "$RUNNER_TEMP/postgres.tar"
+          rm -f "$RUNNER_TEMP/sigasp-api.tar" "$RUNNER_TEMP/sigasp-api-migrate.tar" "$RUNNER_TEMP/sigasp-web.tar" "$RUNNER_TEMP/postgres.tar"
           rm -rf "$RUNNER_TEMP/trivy-cache"
+      - name: Start hardened PostgreSQL service
+        run: |
+          container=sigasp-postgres-ci
+          docker run --detach --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /var/run/postgresql:rw,noexec,nosuid,size=16m --security-opt no-new-privileges --user postgres --publish 127.0.0.1:5432:5432 --env "POSTGRES_DB=$DATABASE_NAME" --env "POSTGRES_USER=$POSTGRES_BOOTSTRAP_USER" --env "POSTGRES_PASSWORD=$POSTGRES_BOOTSTRAP_PASSWORD" --name "$container" sigasp-postgres:ci
+          ready=false
+          for _ in $(seq 1 30); do
+            if docker exec "$container" psql -U "$POSTGRES_BOOTSTRAP_USER" -d "$DATABASE_NAME" -Atqc 'SELECT 1' >/dev/null 2>&1; then
+              # The official image briefly runs a temporary postmaster during initdb.
+              sleep 5
+              if docker exec "$container" psql -U "$POSTGRES_BOOTSTRAP_USER" -d "$DATABASE_NAME" -Atqc 'SELECT 1' >/dev/null 2>&1; then
+                ready=true
+                break
+              fi
+            fi
+            sleep 2
+          done
+          if [ "$ready" = true ]; then
+            echo "PostgreSQL final server is SQL-ready"
+            exit 0
+          fi
+          docker logs "$container"
+          exit 1
       - name: Provision restricted PostgreSQL roles
-        env:
-          PGPASSWORD: ${{ env.POSTGRES_BOOTSTRAP_PASSWORD }}
         run: >-
-          psql --host 127.0.0.1 --port 5432 --username "$POSTGRES_BOOTSTRAP_USER" --dbname "$DATABASE_NAME"
+          PGPASSWORD="$POSTGRES_BOOTSTRAP_PASSWORD" psql --host 127.0.0.1 --port 5432 --username "$POSTGRES_BOOTSTRAP_USER" --dbname "$DATABASE_NAME"
+          --set=ON_ERROR_STOP=1
           --set=database_name="$DATABASE_NAME"
           --set=runtime_user="$DATABASE_USER"
           --set=runtime_password="$DATABASE_PASSWORD"
@@ -103,6 +140,10 @@ jobs:
         run: npm run build
       - name: Run unit tests
         run: npm run test:unit
+      - name: Run web unit tests
+        run: npm run test:web
+      - name: Run web Playwright tests
+        run: npm run test:e2e:web
       - name: Apply database migrations
         run: >-
           docker run --rm --network host
@@ -125,7 +166,7 @@ jobs:
           docker run --detach --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --security-opt no-new-privileges --cap-drop ALL --network host --name "$container" \
             --env NODE_ENV --env DATABASE_HOST --env DATABASE_PORT --env DATABASE_NAME --env DATABASE_USER --env DATABASE_PASSWORD --env DATABASE_SSL \
             --env PORT=3000 --env "JWT_ACCESS_SECRET=$jwt_access_secret" --env "MFA_ENCRYPTION_KEY=$mfa_encryption_key" sigasp-api:ci
-          for attempt in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl --fail --silent --max-time 2 http://127.0.0.1:3000/api/v1/health >/dev/null; then
               echo "API container is healthy"
               exit 0
@@ -136,16 +177,17 @@ jobs:
           exit 1
       - name: Run PostgreSQL integration tests
         run: npm run test:integration
-      - name: Back up migrated PostgreSQL test database
+      - name: Run real-browser PostgreSQL E2E
         env:
-          PGPASSWORD: ${{ env.POSTGRES_BOOTSTRAP_PASSWORD }}
+          WEB_E2E_DISPOSABLE_DB: 'true'
+        run: npm run test:e2e:web:real
+      - name: Back up migrated PostgreSQL test database
         run: >-
-          pg_dump --host 127.0.0.1 --port 5432 --username "$POSTGRES_BOOTSTRAP_USER" --dbname "$DATABASE_NAME"
+          PGPASSWORD="$POSTGRES_BOOTSTRAP_PASSWORD" pg_dump --host 127.0.0.1 --port 5432 --username "$POSTGRES_BOOTSTRAP_USER" --dbname "$DATABASE_NAME"
           --format=custom --no-owner --file="$RUNNER_TEMP/sigasp-postgres.dump"
       - name: Restore backup into an isolated PostgreSQL database
-        env:
-          PGPASSWORD: ${{ env.POSTGRES_BOOTSTRAP_PASSWORD }}
         run: |
+          export PGPASSWORD="$POSTGRES_BOOTSTRAP_PASSWORD"
           createdb --host 127.0.0.1 --port 5432 --username "$POSTGRES_BOOTSTRAP_USER" sigasp_restore
           pg_restore --host 127.0.0.1 --port 5432 --username "$POSTGRES_BOOTSTRAP_USER" --dbname sigasp_restore --no-owner --exit-on-error "$RUNNER_TEMP/sigasp-postgres.dump"
           restored_migrations="$(psql --host 127.0.0.1 --port 5432 --username "$POSTGRES_BOOTSTRAP_USER" --dbname sigasp_restore --tuples-only --no-align --command "SELECT count(*) FROM knex_migrations WHERE name IN ('202611140009_restrict_runtime_catalog_privileges.js', '202611140010_audit_append_only.js')")"
@@ -155,9 +197,8 @@ jobs:
           restored_audit_triggers="$(psql --host 127.0.0.1 --port 5432 --username "$POSTGRES_BOOTSTRAP_USER" --dbname sigasp_restore --tuples-only --no-align --command "SELECT count(*) FROM pg_trigger WHERE tgname IN ('audit_logs_reject_update_delete', 'audit_logs_reject_truncate') AND NOT tgisinternal")"
           test "$restored_audit_triggers" -eq 2
       - name: Verify restored runtime privileges
-        env:
-          PGPASSWORD: ${{ env.DATABASE_PASSWORD }}
         run: |
+          export PGPASSWORD="$DATABASE_PASSWORD"
           psql --host 127.0.0.1 --port 5432 --username "$DATABASE_USER" --dbname sigasp_restore --command "SELECT 1 FROM tenants LIMIT 1" > /dev/null
           if psql --host 127.0.0.1 --port 5432 --username "$DATABASE_USER" --dbname sigasp_restore --command "SELECT * FROM knex_migrations" > /dev/null 2>&1; then
             echo "Runtime role unexpectedly read migration state" >&2
@@ -170,3 +211,6 @@ jobs:
       - name: Remove temporary PostgreSQL backup
         if: always()
         run: rm -f "$RUNNER_TEMP/sigasp-postgres.dump"
+      - name: Stop hardened PostgreSQL service
+        if: always()
+        run: docker rm --force sigasp-postgres-ci >/dev/null 2>&1 || true

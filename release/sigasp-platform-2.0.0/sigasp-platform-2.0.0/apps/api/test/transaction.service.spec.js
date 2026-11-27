@@ -1,2 +1,0 @@
-const {TransactionService}=require('../src/database/transaction.service');
-describe('TransactionService',()=>{it('refuse une transaction tenant sans tenantId',async()=>{const s=new TransactionService({});await expect(s.runForTenant(null,async()=>{})).rejects.toThrow('tenantId requis');});it('délègue le callback à Knex transaction',async()=>{const trx={};const db={transaction:vi.fn(async cb=>cb(trx))};const s=new TransactionService(db);const result=await s.run(async t=>t);expect(result).toBe(trx);});});

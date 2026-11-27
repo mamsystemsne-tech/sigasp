@@ -40,6 +40,7 @@ describe.skipIf(!enabled)('PostgreSQL Offline synchronization integration', () =
       new ProcurementRepository(runtimeDb),
       transactionService,
       workflowService,
+      stockService,
     );
     const financeService = new FinanceService(
       new FinanceRepository(runtimeDb),

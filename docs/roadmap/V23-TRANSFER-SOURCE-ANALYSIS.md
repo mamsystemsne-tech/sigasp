@@ -34,7 +34,7 @@ Cette approbation ne tranche pas les comportements de transfert différé.
   fiable de transfert avec réception différée.
 - Le [cahier des charges historique](../../SIGASP/docs/CAHIER_DES_CHARGES.md)
   exige des entrées/sorties de stock, le refus des sorties insuffisantes et
-  la réception partielle des commandes d'achat. Il ne spécifie pas les
+  la réception partielle des commandes d'achat. Il a ommis de spécifier les
   transitions d'expédition/réception d'un transfert entre entrepôts.
   [WORKFLOWS.md](../../SIGASP/docs/WORKFLOWS.md) et
   [DOMAIN_MODEL.md](../../SIGASP/docs/DOMAIN_MODEL.md) sont des placeholders.

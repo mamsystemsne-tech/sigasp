@@ -1,0 +1,118 @@
+# SIGASP — suivi de qualification de production
+
+Date : 26 novembre 2026  
+Décision : **NO-GO release et production maintenu**
+
+## Portée de cette reprise
+
+Cette passe vérifie le checkout de travail existant et les gates techniques
+accessibles localement. Elle ne déploie rien et n'altère ni base persistante,
+ni secrets de l'environnement local. Le checkout contient déjà un grand nombre
+de modifications staged/unstaged; elles ont été préservées. Il ne possède aucun
+remote Git configuré.
+
+Le MVP métier demeure celui du statut exécutif : API NestJS/Knex/PostgreSQL et
+web Next.js pour connexion/MFA, consultation des commandes Procurement et
+création de réceptions partielles sur les contrats existants. Cela ne prouve
+pas la parité avec les 49 modules historiques.
+
+## Résultats exécutés
+
+| Contrôle | Résultat observé | Limite |
+|---|---|---|
+| `npm.cmd run check:no-ts` | Réussi, aucun TypeScript/TSX | Checkout local |
+| `npm.cmd run build` | Réussi, 96 fichiers JavaScript; build Next dynamique | Checkout local, pas de build image de release |
+| `npm.cmd run test:unit` | 83/83 passés, 12 fichiers | Unitaire seulement |
+| `npm.cmd run test:web` | 7/7 passés | N'inclut pas le navigateur |
+| `npm.cmd audit --audit-level=low` | 0 vulnérabilité signalée | Ne couvre pas les images conteneur |
+| `npm.cmd run test:e2e:web` | Les deux scénarios affichent `ok` | Le runner ne rend pas la main après les scénarios sur cet hôte Windows; interruption manuelle, code 1. Gate non réussie |
+| Trivy sur PostgreSQL 16.16 | Le téléchargement de la DB Trivy a fini et l'analyse s'est exécutée; code retour 1 avec au moins un finding High/Critical | Résumé détaillé non conservé par l'exécution; aucun nombre de CVE n'est revendiqué |
+
+Commande Trivy utilisée : scanner épinglé par digest du workflow CI, mode
+`vuln`, sévérités `CRITICAL,HIGH`, `--ignore-unfixed`, sur l'archive locale de
+l'image officielle PostgreSQL 16.16 Alpine. Le digest observé est
+`sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d`.
+L'exécution directe dans l'image confirme `gosu 1.20 (go1.24.6 on linux/amd64)`.
+Ce digest n'est pas un correctif démontré; le digest Compose/CI n'a pas été
+changé et le gate reste fermé.
+
+Les intégrations PostgreSQL et l'E2E web réel n'ont pas été relancés durant
+cette passe. Le rapport V2.8 contient leurs derniers résultats documentés,
+datés, qui ne sont pas de nouvelles exécutions du 26 novembre.
+
+## Modifications de cette reprise
+
+Aucun code applicatif, migration, table, endpoint, contrat OpenAPI, dictionnaire,
+ERD ou décision métier n'a été modifié. Les fichiers de référence déjà
+modifiés dans l'arbre de travail ont été laissés intacts. Ce rapport et les
+ajouts au statut/backlog consignent les preuves fraîches et les limites.
+
+## Gates restantes avant production
+
+1. Obtenir une image PostgreSQL dont la provenance est contrôlée et dont le
+   scan Trivy complet passe; rejouer ensuite les migrations et tests
+   PostgreSQL sur une base jetable avant de modifier le digest.
+2. Qualifier l'E2E mock avec un arrêt propre et un code retour 0 sur la chaîne
+   locale; obtenir une exécution CI distante réussie des tests, images et scans.
+3. Rendre accessible le dépôt distant non vide/les workflows CI et définir le
+   mode de revue et de promotion des images.
+4. Déclarer l'environnement cible, les comptes et les responsables; exercer le
+   déploiement, la restauration et le rollback dans cet environnement.
+5. Faire approuver le chiffrement/rétention des sauvegardes, RPO/RTO, secrets et
+   rotations, origines CORS/TLS, CSP/XSS, observabilité et alertes.
+6. Confirmer le périmètre métier du MVP et les règles encore ouvertes avant
+   d'ajouter les fonctionnalités V23–V27 hors de ce périmètre.
+
+Le statut reste **socle local partiellement revalidé — release non qualifiée —
+production NO-GO**.
+
+## Requalification après correction — 26 novembre 2026
+
+Les résultats E2E mock cités plus haut sont supersédés : la commande standard `npm.cmd run test:e2e:web` s'est terminée avec code 0 et 2/2 scénarios réussis. Le candidat PostgreSQL construit depuis le digest officiel épinglé retire `gosu` (aucun binaire Go résiduel dans l'image) et installe explicitement `libxml2=2.13.9-r5`.
+
+| Contrôle | Résultat |
+|---|---|
+| Trivy, digest officiel initial, `CRITICAL,HIGH --ignore-unfixed` | Échec, 27 findings : 1 CRITICAL + 26 HIGH |
+| Trivy, candidat après suppression `gosu` | 1 HIGH restante : `libxml2 2.13.9-r2`, CVE-2026-86144 (corrigée en `2.13.9-r3`) |
+| Trivy, image finale `libxml2=2.13.9-r5` | 0 finding CRITICAL/HIGH; rapport JSON conservé temporairement hors Git |
+| Qualification de l'image finale épinglée | 48/48 tests PostgreSQL d'intégration et 2/2 E2E API/PostgreSQL réels passés; conteneur supprimé après essai |
+| Revalidation locale | `check:no-ts` réussi (96 fichiers JS); build réussi; unitaires 83/83; web 7/7; `docker compose config --quiet` réussi avec variables jetables |
+
+Une configuration de production de travail a été ajoutée : `docker/postgres/Dockerfile`, Compose construit `sigasp-postgres:local`, et CI construit/scanne `sigasp-postgres:ci` avant de démarrer la base durcie. Le service CI est lancé comme conteneur après le scan, attend une requête SQL réussie avant de provisionner les rôles, puis est supprimé en fin de job. L'image finale construite depuis le Dockerfile du dépôt a été scannée (0 HIGH/CRITICAL), fonctionne sous UID 70, ne contient ni `gosu` ni `su-exec`, et installe explicitement `libxml2=2.13.9-r5`. Les 48 tests d'intégration PostgreSQL et 2 E2E réels ont passé sur cette image finale.
+
+Le code de retour global CI distante n'est pas disponible dans ce checkout (aucun remote Git); la modification du workflow doit être exécutée par une vraie CI avant promotion. Les gates d'environnement cible, sauvegarde/RPO/RTO, TLS/CORS/CSP, secrets/rotation, observabilité et approbations métier restent ouvertes. Statut : **candidat local qualifié, release et production encore NO-GO**.
+
+## Qualification finale des images et migrations — 26 novembre 2026
+
+Les quatre images CI finales reconstruites et scannées avec Trivy passent le filtre `CRITICAL,HIGH --ignore-unfixed` à zéro finding. Une qualification intégrée sur un réseau Docker isolé et une base PostgreSQL jetable a ensuite démarré l'image PostgreSQL durcie, appliqué les 24 migrations avec l'image migrator, puis démarré l'image API sous restrictions et reçu HTTP 200 sur `/api/v1/health`. Les conteneurs et le réseau temporaires ont été supprimés. Aucun environnement ou volume de données préexistant n'a été utilisé.
+
+Un premier essai du script d'audit avait fourni `DATABASE_USER=sigasp_migrator` à la migration; la migration 009 a alors révoqué les droits de ce même rôle sur la table de suivi Knex et l'application s'est arrêtée. Le script a été corrigé pour fournir le rôle applicatif via `DATABASE_USER` et le rôle de connexion via `MIGRATION_DATABASE_USER`, comme le fait le workflow CI. La reprise complète a passé. Ce défaut était dans le harnais temporaire d'audit, pas dans le code applicatif ni le workflow.
+
+`git diff --check` passe (avertissements de conversion LF/CRLF seulement). Actionlint passe sans findings après correction SC2034. Le résultat reste **production NO-GO** jusqu'à une exécution CI distante réussie et la fermeture des gates d'environnement, opérations et approbations métier décrites ci-dessus.
+
+## Correction de la readiness CI PostgreSQL — 27 novembre 2026
+
+La revue du workflow a identifié une course dans le health gate DB : un `SELECT 1` unique pouvait répondre sur le postmaster temporaire lancé par l'entrypoint officiel pendant `initdb`, avant l'arrêt de ce serveur et le démarrage du postmaster final. Le workflow attend maintenant une première réponse SQL, laisse 5 secondes à l'initialisation pour se stabiliser et exige une seconde réponse réussie; l'étape de provisioning ajoute `ON_ERROR_STOP=1` afin qu'une erreur SQL ne soit pas masquée. Les mots de passe fixes de test ont aussi été remplacés par des credentials aléatoires distincts par run, masqués dans les logs et propagés par `GITHUB_ENV`.
+
+Contrôles de la correction : actionlint `1.7.12` sur `.github/workflows/ci.yml` (code 0, aucun finding); replay local du démarrage DB isolé avec les mêmes restrictions Docker (PostgreSQL 16.16 SQL-ready après deux probes); replay de l'ordre CI complet (base fraîche, provisioning des rôles par `create-application-roles.sql`, 24 migrations avec l'image migrator finale, API finale HTTP 200). Conteneurs, réseau et volume anonyme jetables supprimés. `git diff --check` passe avec les avertissements LF/CRLF du checkout.
+
+L'URL déclarée dans `package.json` est `https://github.com/mamsystemsne-tech/sigasp.git`; `git ls-remote ... HEAD` retourne code 0 sans référence, ce qui confirme un dépôt distant sans HEAD visible, et `git remote -v` reste vide. Cette URL n'a pas été configurée ni utilisée pour pousser. Le détail du dépôt cible doit être confirmé avant d'attendre un run CI. Environnement cible renseigné : Docker/VM; hôte/OS, domaine, certificats, réseau et responsables opérationnels restent à préciser. La production reste **NO-GO**.
+
+## Requalification des images de production — 26 novembre 2026
+
+Une première analyse Trivy des images CI a trouvé une HIGH corrigeable dans chacune des images API, migration et web : `libzstd1 1.5.7+dfsg-1`, CVE-2026-124851; PostgreSQL personnalisé n'en avait pas. La version corrigée disponible était `1.5.7+dfsg-1+deb13u1`. Le digest Distroless épinglé jusque-là (`sha256:39c66687298417dbf3ff2fb8b6012c20554494e16414ef7afd07b9abbb45b501`) datait de Debian 13.7. Le digest officiel actuel de `nodejs22-debian13:nonroot` (`sha256:c73ddeb03e1dc2d579aa111c83d6699c6b8b487e35c0c631d4a3a20229fc25ee`) utilise Debian 13.8 et passe le filtre Trivy. La disponibilité de la variante Node.js 22 Debian 13 nonroot est documentée par le [projet Distroless](https://github.com/GoogleContainerTools/distroless#what-images-are-available).
+
+Les Dockerfiles API et web ont été mis à jour vers ce digest. Résultats sur les images finales reconstruites avec `--pull --sbom=true --load` :
+
+| Image | Résultat Trivy `CRITICAL,HIGH --ignore-unfixed` |
+|---|---|
+| `sigasp-api:ci` | 0 |
+| `sigasp-api-migrate:ci` | 0 |
+| `sigasp-web:ci` | 0 |
+| `sigasp-postgres:ci` | 0 |
+
+Les smokes finaux confirment les UID nonroot `65532` pour API, migration et web; les modules Knex/pg/Nest chargent; Vitest est absent des images runtime; la CLI Knex répond; le web standalone et son optimiseur d'images répondent HTTP 200 sous conteneur read-only, sans capabilities et avec `no-new-privileges`.
+
+Les contrôles réexécutés sur le checkout courant passent : `check:no-ts` (96 fichiers JS), build Next/API, unitaires 83/83, web 7/7, E2E mock 2/2, intégration PostgreSQL 48/48, E2E PostgreSQL réels 2/2, audit npm 0 vulnérabilité, `docker compose config --quiet`, parsing YAML CI et actionlint 0 erreur. Actionlint a d'abord exposé trois avertissements ShellCheck SC2034 sur les variables de boucle de readiness; elles ont été remplacées par `_`, puis actionlint est passé.
+
+La CI distante demeure non vérifiable : `git remote -v` est vide. La release reste **NO-GO** tant que le workflow modifié n'a pas tourné sur le dépôt distant et que l'environnement de production, les sauvegardes/restaurations et RPO/RTO, la gestion des secrets, les domaines/CORS/TLS, la validation CSP/XSS, l'observabilité et les décisions métier de périmètre n'ont pas été définis et approuvés. Aucun changement de migration, schéma, route API ou contrat OpenAPI n'a été effectué par cette passe.

@@ -84,7 +84,9 @@ migrations cibles actives.
    visibles et les règles de fichiers avant toute API ou permission externe.
 5. **Intégrations inter-domaines** : arbitrer séparément les paiements de
    factures, la réception vers Stock/Lots et la triangulation; les dépendances
-   Stock/Lots sont également bloquées dans l'analyse V23.
+   Stock/Lots identifiées dans l'analyse V23 sont désormais couvertes par le
+   contrat limité d'ADR-0015. Cela ne tranche ni la triangulation ni les autres
+   intégrations hors de ce périmètre.
 
 Les contrats et migrations ne doivent pas être étendus à partir des seuils
 historiques ou du seul modèle Finance. Ces choix influencent les permissions,

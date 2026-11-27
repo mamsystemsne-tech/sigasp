@@ -2,10 +2,10 @@
 
 ## Statut et périmètre
 
-Analyse documentaire et de code en lecture seule. La baseline V22 approuvée
-ne couvre pas ces comportements; aucune modification de code, d'API ou de
-schéma n'est proposée ici. Les migrations historiques et fichiers source sont
-des éléments d'analyse uniquement et n'ont pas été exécutés.
+Analyse documentaire et de code. La réception Procurement vers Stock/Lots est
+maintenant livrée dans le périmètre borné par [ADR-0015](../architecture/ADR-0015-procurement-stock-receipt.md).
+Les migrations historiques et fichiers source restent des éléments d'analyse
+uniquement et n'ont pas été exécutés.
 
 ## Constats prouvés
 
@@ -90,17 +90,19 @@ des éléments d'analyse uniquement et n'ont pas été exécutés.
 - [`createReceipt`](../../apps/api/src/modules/procurement/procurement.service.js)
   verrouille la commande et ses lignes, applique une réception partielle,
   refuse le dépassement cumulé, gère l'idempotence et inscrit l'audit dans la
-  même transaction tenant-scoped.
+  même transaction tenant-scoped. Les lignes produit créent aussi un mouvement
+  Stock `IN` dans ce même `trx`; une clé étrangère composite et un trigger
+  vérifient le lien produit/tenant/quantité.
 - Le schéma de requête et le
   [contrat OpenAPI](../../apps/api/src/modules/procurement/procurement.openapi.js)
-  ne demandent que numéro/date de réception, clé d'idempotence, lignes de
-  commande et quantités reçues. Le service crée les enregistrements
-  `purchase_receipts`/`purchase_receipt_lines`; il ne crée pas d'entrée Stock
-  ni de lot.
+  accepte un emplacement et un lot existant par ligne stockable. L'unité doit
+  correspondre exactement à l'unité du produit; les quantités fractionnaires
+  sont refusées sans conversion. Les lignes sans produit restent Procurement
+  uniquement.
 - Les tests PostgreSQL de
   [`procurement.integration.spec.js`](../../apps/api/test/procurement.integration.spec.js)
-  couvrent le replay, le plafond de quantité, la concurrence et l'audit de la
-  réception. Ils ne valident pas d'effet sur les soldes Stock.
+  couvrent l'approbation, l'attribution, la réception vers Stock/Lots, le
+  rejeu, la sur-réception et le rollback d'une entrée invalide.
 - Une ligne de demande peut avoir `product_id` nul et sa quantité est
   `NUMERIC(18,3)` dans
   [`202611140004_procurement_core.js`](../../apps/api/src/database/migrations/202611140004_procurement_core.js).
@@ -142,7 +144,29 @@ des éléments d'analyse uniquement et n'ont pas été exécutés.
 - La cible V2 ne contient pas de module/migration d'élimination ou d'ajustement
   parmi les objets canoniques audités.
 
-## Décisions ouvertes
+## Décisions déléguées pour la réception Procurement→Stock/Lots
+
+Sous délégation explicite, le contrat livré est limité ainsi :
+
+1. Une ligne avec `productId` est stockable; une ligne sans produit ne crée
+   aucun mouvement.
+2. L'unité de la commande et celle du produit doivent être égales; aucune
+   conversion n'est faite.
+3. La quantité Stock doit être entière et compatible PostgreSQL `INTEGER`;
+   toute fraction ou valeur hors plage est rejetée.
+4. Chaque ligne stockable requiert un emplacement actif non virtuel. Les
+   produits suivis par lot requièrent un lot existant, actif et valide.
+5. Une ligne de réception peut représenter un seul lot. La ventilation entre
+   plusieurs lots, la création du lot à la réception et les backfills des
+   anciennes réceptions sont exclus.
+6. La réception, les mouvements, les lignes append-only et leurs audits sont
+   committés ou annulés ensemble. Le rejeu compare également emplacement et
+   lot et ne duplique pas le mouvement.
+
+Les preuves et la migration forward-only sont documentées dans ADR-0015,
+`202611190001_procurement_stock_receipts.js` et les tests PostgreSQL.
+
+## Décisions encore ouvertes
 
 1. **Catalogue et unités** : préciser les référentiels autorisés pour les
    unités, catégories, capacités et canaux, la relation entre `unit` et
@@ -151,31 +175,18 @@ des éléments d'analyse uniquement et n'ont pas été exécutés.
 2. **Inventaire physique et ajustements** : définir l'autorité du comptage,
    les rôles d'approbation, la validation d'un écart, l'écriture du mouvement
    correctif, son idempotence et son traitement par emplacement/lot.
-3. **Réception vers Stock/Lots** : définir quelles lignes Procurement sont des
-   biens stockables (les produits sont facultatifs), choisir l'entrepôt et
-   l'emplacement de destination, ainsi que la création/identification des lots,
-   les dates d'expiration et la répartition d'une ligne entre lots.
-4. **Précision des quantités** : choisir comment traiter les quantités
-   Procurement à trois décimales face au ledger Stock entier, sans arrondi ni
-   perte silencieuse.
-5. **Atomicité et rejeu** : confirmer que l'enregistrement de réception et
-   chaque mouvement Stock/Lot doivent réussir ou échouer ensemble, et définir
-   l'identité idempotente des mouvements produits lors d'une réception
-   rejouée ou ventilée.
-6. **Élimination** : approuver les motifs, effets sur les lots et soldes,
+3. **Élimination** : approuver les motifs, effets sur les lots et soldes,
    états/transitions, rôle d'autorisation, moment de sortie du stock, coût
    financier et exigences d'audit.
 
-Ces décisions sont préalables à une migration ou à une extension OpenAPI.
-Réutiliser directement le code historique introduirait des choix implicites :
-unités et conversions, seuils, traitement des écarts, destination/lot,
-quantités entières et schémas d'élimination distincts sans service unifié.
+Ces sujets restent préalables à toute migration ou extension OpenAPI hors du
+périmètre réception borné. Les autres choix historiques ne sont pas réputés
+approuvés.
 
 ## Suite sûre
 
-Conserver les réceptions Procurement V2 comme enregistrements de réception
-sans mouvement de Stock tant que les décisions ci-dessus ne sont pas
-approuvées. Après approbation, définir le contrat, la migration forward-only,
-la propagation de `trx` jusqu'aux repositories Stock/Lots, l'audit et les
-tests PostgreSQL positifs/négatifs (tenant, lot, précision, rejeu, concurrence
-et rollback transactionnel). Aucune migration historique ne doit être lancée.
+Maintenir le périmètre réception dans ADR-0015. Ajouter des scénarios
+PostgreSQL positifs/négatifs tenant, unité, emplacement, lot, quantité,
+concurrence et rollback si le contrat évolue. L'E2E HTTP/RBAC et la
+réconciliation des anciennes réceptions restent à traiter séparément. Aucune
+migration historique ne doit être lancée.

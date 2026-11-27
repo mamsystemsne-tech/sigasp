@@ -301,6 +301,8 @@ pas encore livrée. Les tests Auth/RBAC, Stock, transferts,
 Workflow, Procurement, Lots, Finance et Offline ainsi que leurs migrations
 ont été validés sur PostgreSQL de test; les migrations Auth sont aussi
 appliquées au volume local. Un administrateur de développement est déjà actif
-dans le tenant local `SIGASP-DEV`; les environnements nouveaux doivent
-effectuer leur propre bootstrap avec des valeurs temporaires propres à
-l'environnement.
+dans le tenant local `SIGASP-DEV`. Cette mention correspond à un état local
+antérieur et ne préprovisionne pas les volumes Compose isolés neufs. Le projet
+`sigasp-mvp-local` initialise seulement ce tenant par le seed de développement
+idempotent; il ne contient encore aucun utilisateur. Effectuer le bootstrap
+administrateur avec une identité et des valeurs propres à chaque environnement.

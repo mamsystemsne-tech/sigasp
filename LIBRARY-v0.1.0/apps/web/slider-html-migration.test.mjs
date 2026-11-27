@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const project = path.resolve(root, "../..");
+
+test("Gull slider screen uses local native range controls on a protected route", async () => {
+  const source = await readFile(path.join(project, "TEMPLATE/gull/html/src/nouislider.html"), "utf8");
+  const sourceScript = await readFile(path.join(project, "TEMPLATE/gull/html/src/assets/js/nuslider.script.js"), "utf8");
+  const sourceTheme = await readFile(path.join(project, "TEMPLATE/gull/html/src/assets/styles/css/themes/lite-purple.css"), "utf8");
+  const page = await readFile(path.join(root, "app/(protected)/uikits/sliders/page.js"), "utf8");
+  const component = await readFile(path.join(root, "components/uikit/SliderShowcase.jsx"), "utf8");
+  const shell = await readFile(path.join(root, "components/layout/AppShell.jsx"), "utf8");
+  const layout = await readFile(path.join(root, "app/(protected)/layout.js"), "utf8");
+  const matrix = JSON.parse(await readFile(path.join(project, "docs/migration/route-matrix.json"), "utf8"));
+  const route = matrix.routes.find((entry) => entry.source_route === "/uikits/sliders");
+
+  assert.match(source, /<h1>No ui SLider<\/h1>/i);
+  assert.equal((component.match(/type="range"/g) ?? []).length >= 3, true);
+  assert.match(component, /aria-valuetext/);
+  assert.match(component, /onChange=/);
+  assert.match(component, /library-range-vertical/);
+  assert.match(component, /NonLinearExamples/);
+  assert.match(component, /ConstrainedRangePair/);
+  assert.match(component, /Slider Behaviour/);
+  assert.match(component, /Scale \/ Pips/);
+  assert.match(component, /Slider Colors - Handles/);
+  assert.match(component, /Slider Sizing/);
+  assert.match(component, /Vertical Sliders/);
+  assert.match(component, /Le déplacement natif de la plage entière/);
+  assert.match(sourceScript, /slider-handles4/);
+  assert.match(sourceScript, /pips-positions-stepped/);
+  assert.match(sourceScript, /pips-values-stepped/);
+  assert.match(sourceScript, /verticalSlider_tooltip5/);
+  assert.match(source, /CIRCLE FILLED HANDLE/);
+  assert.match(source, /square FILLED HANDLE/i);
+  assert.match(sourceTheme, /\.slider-custom \.noUi-connect\s*\{\s*background: #3FB8AF;/);
+  assert.match(sourceTheme, /\.slider-extra-large\s*\{\s*height: 14px/);
+  assert.match(component, /color: "#3FB8AF"/);
+  assert.match(component, /track: 14, thumb: 28/);
+  assert.doesNotMatch(component, /import[^\n]*(?:noUiSlider|jquery)/i);
+  assert.match(page, /SliderShowcase/);
+  assert.match(shell, /href: "\/uikits\/sliders"/);
+  assert.match(layout, /getRequestSessionUser/);
+  assert.equal(route?.target_reference, "apps/web/app/(protected)/uikits/sliders/page.js");
+  assert.equal(route?.status, "migrated-partial-native-slider-interaction-variants-pending");
+});

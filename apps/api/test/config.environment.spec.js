@@ -36,11 +36,13 @@ describe('environment configuration', () => {
 
   it('requires distinct runtime, migration, and JWT secrets in production', () => {
     const sharedSecret = 's'.repeat(40);
+    const mfaKey = randomBytes(32).toString('base64url');
 
     expect(() => parseEnvironment({
       NODE_ENV: 'production',
       DATABASE_PASSWORD: sharedSecret,
       JWT_ACCESS_SECRET: sharedSecret,
+      MFA_ENCRYPTION_KEY: mfaKey,
     })).toThrow(/distincts/);
 
     expect(() => createKnexEnvironments({
@@ -64,6 +66,7 @@ describe('environment configuration', () => {
       NODE_ENV: 'production',
       DATABASE_PASSWORD: 'é'.repeat(16),
       JWT_ACCESS_SECRET: 'j'.repeat(32),
+      MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64url'),
     }).DATABASE_PASSWORD).toBe('é'.repeat(16));
   });
 
@@ -136,6 +139,18 @@ describe('environment configuration', () => {
     expect(createKnexEnvironments(env, 'runtime').production.connection.user).toBe('sigasp_app');
   });
 
+  it('allows the migration job to omit runtime JWT and MFA secrets', () => {
+    const env = parseEnvironment({
+      NODE_ENV: 'production',
+      DATABASE_USER: 'sigasp_app',
+      DATABASE_PASSWORD: 'r'.repeat(40),
+      MIGRATION_DATABASE_USER: 'sigasp_migrator',
+      MIGRATION_DATABASE_PASSWORD: 'm'.repeat(40),
+    }, 'migration');
+
+    expect(env.MIGRATION_DATABASE_PASSWORD).toBe('m'.repeat(40));
+  });
+
   it('requires an independent 32-byte MFA encryption key for production runtime', () => {
     const env = parseEnvironment({
       NODE_ENV: 'production',
@@ -143,9 +158,10 @@ describe('environment configuration', () => {
       MIGRATION_DATABASE_USER: 'sigasp_migrator',
       MIGRATION_DATABASE_PASSWORD: 'm'.repeat(40),
       JWT_ACCESS_SECRET: 'j'.repeat(40),
+      MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64url'),
     });
 
-    expect(() => createKnexEnvironments(env, 'runtime')).toThrow(/MFA_ENCRYPTION_KEY/);
+    expect(createKnexEnvironments(env, 'runtime').production.connection.user).toBe('sigasp_app');
     expect(() => parseEnvironment({
       NODE_ENV: 'production',
       DATABASE_PASSWORD: 'r'.repeat(40),

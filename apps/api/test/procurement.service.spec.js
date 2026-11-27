@@ -49,11 +49,21 @@ function createService(overrides = {}) {
     getInstanceInTransaction: vi.fn(),
     ...overrides.workflowService,
   };
+  const stockService = {
+    recordMovementInTransaction: vi.fn(),
+    ...overrides.stockService,
+  };
   return {
-    service: new ProcurementService(procurementRepository, transactionService, workflowService),
+    service: new ProcurementService(
+      procurementRepository,
+      transactionService,
+      workflowService,
+      stockService,
+    ),
     procurementRepository,
     transactionService,
     workflowService,
+    stockService,
   };
 }
 

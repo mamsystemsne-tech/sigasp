@@ -538,7 +538,14 @@ class ProcurementRepository {
 
   lockPurchaseOrderLines(tenantId, orderId, lineIds, trx) {
     return trx('purchase_order_lines')
-      .select('id', 'quantity', 'unit_price', 'request_line_id')
+      .select(
+        'id',
+        'quantity',
+        'unit_price',
+        'request_line_id',
+        'product_id as productId',
+        'unit',
+      )
       .where({ tenant_id: tenantId, purchase_order_id: orderId })
       .whereIn('id', lineIds)
       .orderBy('id')
@@ -560,14 +567,18 @@ class ProcurementRepository {
       .ignore()
       .returning(['id']);
     if (!receipt) return null;
-    await trx('purchase_receipt_lines').insert(payload.lines.map((line) => ({
+    return this.getReceipt(payload.tenantId, receipt.id, trx);
+  }
+
+  createReceiptLines(payload, trx) {
+    return trx('purchase_receipt_lines').insert(payload.lines.map((line) => ({
       tenant_id: payload.tenantId,
-      receipt_id: receipt.id,
+      receipt_id: payload.receiptId,
       purchase_order_id: payload.purchaseOrderId,
       purchase_order_line_id: line.purchaseOrderLineId,
       quantity_received: line.quantityReceived,
+      stock_entry_id: line.stockEntryId,
     })));
-    return this.getReceipt(payload.tenantId, receipt.id, trx);
   }
 
   findReceiptByIdempotencyKey(tenantId, idempotencyKey, trx) {
@@ -592,13 +603,24 @@ class ProcurementRepository {
       .where({ tenant_id: tenantId, id: receiptId })
       .first();
     if (!receipt) return null;
-    receipt.lines = await trx('purchase_receipt_lines')
+    receipt.lines = await trx('purchase_receipt_lines as receipt_line')
+      .leftJoin('stock_entries as stock_entry', function joinStockEntry() {
+        this.on('stock_entry.tenant_id', '=', 'receipt_line.tenant_id')
+          .andOn('stock_entry.id', '=', 'receipt_line.stock_entry_id');
+      })
       .select(
-        'id',
-        'purchase_order_line_id as purchaseOrderLineId',
-        'quantity_received as quantityReceived',
+        'receipt_line.id',
+        'receipt_line.purchase_order_line_id as purchaseOrderLineId',
+        'receipt_line.quantity_received as quantityReceived',
+        'receipt_line.stock_entry_id as stockEntryId',
+        'stock_entry.location_id as locationId',
+        'stock_entry.lot_id as lotId',
       )
-      .where({ tenant_id: tenantId, receipt_id: receiptId });
+      .where({
+        'receipt_line.tenant_id': tenantId,
+        'receipt_line.receipt_id': receiptId,
+      })
+      .orderBy('receipt_line.purchase_order_line_id');
     return receipt;
   }
 

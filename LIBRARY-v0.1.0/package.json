@@ -1,0 +1,47 @@
+{
+  "name": "library",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Migration et consolidation du template Gull vers Next.js LIBRARY.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mamsystemsne-tech/library.git"
+  },
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @library/web run dev",
+    "build": "npm --workspace @library/web run build",
+    "start": "npm --workspace @library/web run start",
+    "lint": "npm --workspace @library/web run lint",
+    "test": "npm --workspace @library/web run test",
+    "test:auth-integration": "npm --workspace @library/web run test:auth-integration",
+    "test:calendar-integration": "npm --workspace @library/web run test:calendar-integration",
+    "test:chat-integration": "npm --workspace @library/web run test:chat-integration",
+    "test:inbox-integration": "npm --workspace @library/web run test:inbox-integration",
+    "test:invoice-integration": "npm --workspace @library/web run test:invoice-integration",
+    "test:contacts-integration": "npm --workspace @library/web run test:contacts-integration",
+    "package:final": "node scripts/package-library.mjs",
+    "db:generate": "npm --workspace @library/web run db:generate",
+    "db:migrate": "npm --workspace @library/web run db:migrate",
+    "db:studio": "npm --workspace @library/web run db:studio",
+    "user:create-admin": "npm --workspace @library/web run user:create-admin",
+    "db:deploy": "npm --workspace @library/web run db:deploy"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prisma": "^6.19.0"
+  },
+  "allowScripts": {
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/client@6.19.3": true
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.2"
+  }
+}

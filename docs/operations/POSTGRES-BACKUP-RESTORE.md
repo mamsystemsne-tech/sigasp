@@ -79,3 +79,14 @@ PostgreSQL 16 épinglé par Compose, avec un volume jetable :
 Le conteneur et le volume de l'exercice ont été supprimés. Ce résultat valide
 le cycle sur une base vierge jetable uniquement; il ne teste pas une sauvegarde
 de production, son chiffrement, sa rétention, ni un objectif RPO/RTO.
+
+Le 25 novembre 2026, le cycle a été répété sur la base du projet Compose
+isolé `sigasp-mvp-local`, restaurée sous un nom temporaire dans la même
+instance PostgreSQL 16. Les 24 migrations, les 43 tables tenant-scoped avec
+RLS forcée et les deux triggers append-only d'audit étaient présents après
+restauration. Le rôle runtime pouvait lire `tenants`, mais ne pouvait ni lire
+`knex_migrations` ni mettre à jour le catalogue. La base de restauration et
+le dump custom dans le `tmpfs` ont été supprimés après vérification; le volume
+applicatif et l'ancien volume préexistant sont restés intacts. Cet exercice
+local ne constitue toujours pas une sauvegarde hors hôte, chiffrée, rétentée,
+ni une restauration de production; RPO/RTO restent non définis.

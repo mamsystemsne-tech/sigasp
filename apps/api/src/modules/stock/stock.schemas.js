@@ -18,6 +18,10 @@ const codeSchema = z.string()
   .regex(/^[A-Za-z0-9._-]+$/)
   .transform((value) => value.toUpperCase());
 const nameSchema = z.string().trim().min(1).max(180);
+const isActiveSchema = z.union([
+  z.boolean(),
+  z.enum(['true', 'false']).transform((value) => value === 'true'),
+]);
 
 const createWarehouseSchema = z.object({
   code: codeSchema,
@@ -66,16 +70,16 @@ const paginationSchema = z.object({
 
 const listProductsSchema = paginationSchema.extend({
   search: z.string().trim().min(1).max(100).optional(),
-  isActive: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+  isActive: isActiveSchema.optional(),
 });
 
 const listWarehousesSchema = paginationSchema.extend({
-  isActive: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+  isActive: isActiveSchema.optional(),
 });
 
 const listLocationsSchema = paginationSchema.extend({
   warehouseId: uuidSchema.optional(),
-  isActive: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+  isActive: isActiveSchema.optional(),
 });
 
 const balanceQuerySchema = z.object({

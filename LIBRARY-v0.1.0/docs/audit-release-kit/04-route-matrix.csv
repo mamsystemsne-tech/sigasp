@@ -1,0 +1,21 @@
+source_gull,target_library,route_status,viewports,behavior_status,accessibility_status,visual_status,evidence,owner,notes
+/dashboard.v1.html,/dashboard/v1,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,route-matrix.json;dashboard-v1-sales.test.mjs,Frontend owner,real invoice sales and placeholders coexist
+/dashboard.v2.html,/dashboard/v2,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,route-matrix.json,Frontend owner,visual sign-off pending
+/dashboard.v3.html,/dashboard/v3,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,route-matrix.json,Frontend owner,owner-scoped data and placeholders
+/dashboard.v4.html,/dashboard/v4,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,route-matrix.json,Frontend owner,ADMIN user directory plus placeholders
+/calendar.html,/calendar,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,CalendarPage.jsx;calendar-migration.test.mjs,Frontend owner,dialog keyboard and live interaction pending
+/chat.html,/chat,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,ChatPage.jsx;chat-migration.test.mjs,Frontend owner,live browser pending
+/inbox.html,/inbox,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,InboxPage.jsx;inbox-migration.test.mjs,Frontend owner,live browser pending
+/invoice.html,/invoice; /invoice/[id]; /invoice/new; /invoice/edit/[id],PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,InvoiceListPage.jsx;InvoiceCreatePage.jsx,Frontend owner,no visual sign-off
+/contacts.html,/contacts; /contacts/grid; /contacts/[id],PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,ContactsPage.jsx,Frontend owner,route-specific browser pending
+/task-manager*.html,/tasks/list; /tasks/board,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,TaskListPage.jsx;TaskBoardPage.jsx,Frontend owner,team assignment missing
+/toDo.html;/todo-list.html,/todo,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,TodoPage.jsx,Frontend owner,localStorage not Prisma
+/search-result.html,/search,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,SearchResultsPage.jsx,Frontend owner,static destinations only
+/profile.html,/pages/profile,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,ProfilePage.jsx,Frontend owner,profile actions disabled
+/products*.html,/products; /product/[id],PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,ProductCatalogPage.jsx,Frontend owner,cart behavior pending
+/cart*.html,/cart; /checkout,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,BLOCKED,BLOCKED,ProductCartPanel.jsx;CheckoutReview.jsx,Frontend owner,no checkout data model
+/forms/*.html,/forms/*,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,forms components,Frontend owner,static/local interactions
+/tables/*.html,/tables/*,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,table components,Frontend owner,table keyboard/overflow pending
+/charts/*.html,/charts/*,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,charts components,Frontend owner,several live panels and placeholders
+/uikits/*.html;/bootstrap*.html,/uikits/*,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,uikit components,Frontend owner,dialogs/dropdowns/focus pending
+/widgets/*.html,/widgets/*,PARTIAL,"360;390;768;1024;1440;1920",PARTIAL,PARTIAL,BLOCKED,widget components,Frontend owner,visual sign-off pending

@@ -4,6 +4,10 @@ const { randomUUID } = require('node:crypto');
 const migrationConfig = require('../knexfile');
 const { createKnexEnvironments, parseEnvironment } = require('../src/config/environment');
 const { TransactionService } = require('../src/database/transaction.service');
+const { StockRepository } = require('../src/modules/stock/stock.repository');
+const { StockService } = require('../src/modules/stock/stock.service');
+const { LotsRepository } = require('../src/modules/lots/lots.repository');
+const { LotsService } = require('../src/modules/lots/lots.service');
 const { ProcurementRepository } = require('../src/modules/procurement/procurement.repository');
 const { ProcurementService } = require('../src/modules/procurement/procurement.service');
 const { WorkflowRepository } = require('../src/modules/workflow/workflow.repository');
@@ -14,6 +18,8 @@ describe.skipIf(!enabled)('PostgreSQL Procurement integration', () => {
   let migrationDb;
   let runtimeDb;
   let procurementService;
+  let stockService;
+  let lotsService;
   let workflowService;
   let tenantId;
   let requesterId;
@@ -27,26 +33,47 @@ describe.skipIf(!enabled)('PostgreSQL Procurement integration', () => {
   let firstRequestLineId;
   let secondRequestLineId;
   let approvalDefinitionId;
+  let locationId;
 
   beforeAll(async () => {
     migrationDb = knexFactory(migrationConfig.test);
     const env = parseEnvironment(process.env);
     runtimeDb = knexFactory(createKnexEnvironments(env, 'runtime').test);
     await migrationDb.migrate.latest();
+    const transactionService = new TransactionService(runtimeDb);
+    stockService = new StockService(
+      new StockRepository(runtimeDb),
+      transactionService,
+    );
+    lotsService = new LotsService(
+      new LotsRepository(runtimeDb),
+      transactionService,
+    );
     workflowService = new WorkflowService(
       new WorkflowRepository(runtimeDb),
-      new TransactionService(runtimeDb),
+      transactionService,
     );
     procurementService = new ProcurementService(
       new ProcurementRepository(runtimeDb),
-      new TransactionService(runtimeDb),
+      transactionService,
       workflowService,
+      stockService,
     );
 
     const [tenant] = await migrationDb('tenants')
       .insert({ code: `PROCUREMENT-${randomUUID()}`, name: 'Procurement integration test' })
       .returning(['id']);
     tenantId = tenant.id;
+    const warehouse = await stockService.createWarehouse(tenantId, null, {
+      code: 'main',
+      name: 'Dépôt principal',
+    });
+    const location = await stockService.createLocation(tenantId, null, {
+      warehouseId: warehouse.id,
+      code: 'receiving',
+      name: 'Réception',
+    });
+    locationId = location.id;
 
     const users = await migrationDb.transaction(async (trx) => {
       await trx.raw("select set_config('app.tenant_id', ?, true)", [tenantId]);
@@ -95,7 +122,7 @@ describe.skipIf(!enabled)('PostgreSQL Procurement integration', () => {
     if (migrationDb) await migrationDb.destroy();
   });
 
-  it('creates, compares and awards quotes only after independent workflow approval', async () => {
+  it('approves, awards, receives into stock, and matches an invoice end to end', async () => {
     const definition = await workflowService.createDefinition(tenantId, requesterId, {
       code: `PROC-APPROVAL-${randomUUID()}`,
       name: 'Approbation demande achat',
@@ -297,7 +324,11 @@ describe.skipIf(!enabled)('PostgreSQL Procurement integration', () => {
       receivedOn: '2026-11-14',
       idempotencyKey: randomUUID(),
       lines: [
-        { purchaseOrderLineId: firstOrderLine.id, quantityReceived: '1' },
+        {
+          purchaseOrderLineId: firstOrderLine.id,
+          quantityReceived: '1',
+          locationId,
+        },
         { purchaseOrderLineId: secondOrderLine.id, quantityReceived: '1.5' },
       ],
     };
@@ -313,6 +344,133 @@ describe.skipIf(!enabled)('PostgreSQL Procurement integration', () => {
       purchaseOrderId,
       firstReceiptPayload,
     )).id).toBe(firstReceipt.id);
+    expect(firstReceipt.lines).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        purchaseOrderLineId: firstOrderLine.id,
+        stockEntryId: expect.any(String),
+        locationId,
+        lotId: null,
+      }),
+      expect.objectContaining({
+        purchaseOrderLineId: secondOrderLine.id,
+        stockEntryId: null,
+        locationId: null,
+        lotId: null,
+      }),
+    ]));
+    expect(await stockService.getCurrentStock(
+      tenantId,
+      productId,
+      locationId,
+    )).toBe(1);
+    await expect(procurementService.createReceipt(
+      tenantId,
+      requesterId,
+      purchaseOrderId,
+      {
+        ...firstReceiptPayload,
+        lines: firstReceiptPayload.lines.map((line) => (
+          line.purchaseOrderLineId === firstOrderLine.id
+            ? { ...line, locationId: randomUUID() }
+            : line
+        )),
+      },
+    )).rejects.toMatchObject({
+      response: { code: 'IDEMPOTENCY_KEY_REUSED' },
+    });
+    await migrationDb.transaction(async (trx) => {
+      await trx.raw("select set_config('app.tenant_id', ?, true)", [tenantId]);
+      await trx('products').where({ tenant_id: tenantId, id: productId })
+        .update({ unit: 'box' });
+    });
+    try {
+      await expect(procurementService.createReceipt(
+        tenantId,
+        requesterId,
+        purchaseOrderId,
+        {
+          receiptNumber: `REC-UNIT-${randomUUID()}`,
+          receivedOn: '2026-11-14',
+          idempotencyKey: randomUUID(),
+          lines: [{
+            purchaseOrderLineId: firstOrderLine.id,
+            quantityReceived: '1',
+            locationId,
+          }],
+        },
+      )).rejects.toMatchObject({
+        response: { code: 'PRODUCT_UNIT_MISMATCH' },
+      });
+    } finally {
+      await migrationDb.transaction(async (trx) => {
+        await trx.raw("select set_config('app.tenant_id', ?, true)", [tenantId]);
+        await trx('products').where({ tenant_id: tenantId, id: productId })
+          .update({ unit: 'unit' });
+      });
+    }
+    const virtualLocation = await runtimeDb.transaction(async (trx) => {
+      await trx.raw("select set_config('app.tenant_id', ?, true)", [tenantId]);
+      return new StockRepository(runtimeDb).ensureUnallocatedLocation(tenantId, trx);
+    });
+    await expect(procurementService.createReceipt(
+      tenantId,
+      requesterId,
+      purchaseOrderId,
+      {
+        receiptNumber: `REC-VIRTUAL-${randomUUID()}`,
+        receivedOn: '2026-11-14',
+        idempotencyKey: randomUUID(),
+        lines: [{
+          purchaseOrderLineId: firstOrderLine.id,
+          quantityReceived: '1',
+          locationId: virtualLocation.id,
+        }],
+      },
+    )).rejects.toMatchObject({
+      response: { code: 'PHYSICAL_LOCATION_REQUIRED' },
+    });
+    await expect(procurementService.createReceipt(
+      tenantId,
+      requesterId,
+      purchaseOrderId,
+      {
+        receiptNumber: `REC-FRACTIONAL-${randomUUID()}`,
+        receivedOn: '2026-11-14',
+        idempotencyKey: randomUUID(),
+        lines: [{
+          purchaseOrderLineId: firstOrderLine.id,
+          quantityReceived: '0.001',
+          locationId,
+        }],
+      },
+    )).rejects.toMatchObject({
+      response: { code: 'PROCUREMENT_STOCK_QUANTITY_NOT_INTEGER' },
+    });
+    await expect(procurementService.createReceipt(
+      tenantId,
+      requesterId,
+      purchaseOrderId,
+      {
+        receiptNumber: `REC-ROLLBACK-${randomUUID()}`,
+        receivedOn: '2026-11-14',
+        idempotencyKey: randomUUID(),
+        lines: [{
+          purchaseOrderLineId: firstOrderLine.id,
+          quantityReceived: '1',
+          locationId: randomUUID(),
+        }],
+      },
+    )).rejects.toMatchObject({
+      response: { code: 'LOCATION_NOT_FOUND' },
+    });
+    expect((await procurementService.listReceipts(tenantId, {
+      purchaseOrderId,
+    })).totalItems).toBe(1);
+    expect(await stockService.getCurrentStock(
+      tenantId,
+      productId,
+      locationId,
+    )).toBe(1);
     expect((await procurementService.listReceipts(tenantId)).totalItems).toBe(1);
     await expect(procurementService.createReceipt(
       tenantId,
@@ -352,7 +510,11 @@ describe.skipIf(!enabled)('PostgreSQL Procurement integration', () => {
         receiptNumber: `REC-${randomUUID()}`,
         receivedOn: '2026-11-14',
         idempotencyKey: randomUUID(),
-        lines: [{ purchaseOrderLineId: firstOrderLine.id, quantityReceived: '1' }],
+        lines: [{
+          purchaseOrderLineId: firstOrderLine.id,
+          quantityReceived: '1',
+          locationId,
+        }],
       })
     )));
     const successfulReceipts = competingReceipts.filter((result) => result.status === 'fulfilled');
@@ -595,5 +757,122 @@ describe.skipIf(!enabled)('PostgreSQL Procurement integration', () => {
       return trx('purchase_requests').where({ tenant_id: tenantId, code }).first();
     });
     expect(found).toBeUndefined();
+  });
+
+  it('links a lot-tracked Procurement receipt to its Stock movement atomically', async () => {
+    const product = await stockService.createProduct(tenantId, requesterId, {
+      sku: `PROC-LOT-${randomUUID()}`,
+      name: 'Produit suivi par lot',
+      unit: 'unit',
+      lotTrackingEnabled: true,
+      expiryTrackingEnabled: true,
+    });
+    const supplier = await procurementService.createSupplier(tenantId, requesterId, {
+      code: `SUP-LOT-${randomUUID()}`,
+      name: 'Fournisseur lots',
+    });
+    const request = await procurementService.createRequest(tenantId, requesterId, {
+      code: `PR-LOT-${randomUUID()}`,
+      title: 'Approvisionnement suivi par lot',
+      currency: 'EUR',
+      idempotencyKey: randomUUID(),
+      lines: [{
+        productId: product.id,
+        description: 'Produit suivi par lot',
+        quantity: '2',
+        unit: 'unit',
+      }],
+    });
+    const quote = await procurementService.createQuote(
+      tenantId,
+      requesterId,
+      request.id,
+      {
+        supplierId: supplier.id,
+        quoteReference: `OFFRE-LOT-${randomUUID()}`,
+        currency: 'EUR',
+        deliveryDays: 4,
+        idempotencyKey: randomUUID(),
+        lines: [{
+          requestLineId: request.lines[0].id,
+          unitPrice: '10',
+        }],
+      },
+    );
+    await procurementService.awardQuote(
+      tenantId,
+      requesterId,
+      request.id,
+      { quoteId: quote.id, idempotencyKey: randomUUID() },
+    );
+    const awardedRequest = await procurementService.getRequest(tenantId, request.id);
+    const order = await procurementService.getPurchaseOrder(
+      tenantId,
+      awardedRequest.purchaseOrderId,
+    );
+    const lot = await lotsService.createLot(tenantId, requesterId, {
+      productId: product.id,
+      lotNumber: `LOT-${randomUUID()}`,
+      expiresOn: '2030-01-01',
+      idempotencyKey: randomUUID(),
+    });
+    const receiptPayload = {
+      receiptNumber: `REC-LOT-${randomUUID()}`,
+      receivedOn: '2026-11-19',
+      idempotencyKey: randomUUID(),
+      lines: [{
+        purchaseOrderLineId: order.lines[0].id,
+        quantityReceived: '1',
+        locationId,
+        lotId: lot.id,
+      }],
+    };
+    const receipt = await procurementService.createReceipt(
+      tenantId,
+      requesterId,
+      order.id,
+      receiptPayload,
+    );
+
+    expect(receipt.lines[0]).toMatchObject({
+      stockEntryId: expect.any(String),
+      locationId,
+      lotId: lot.id,
+      quantityReceived: '1.000',
+    });
+    expect(await lotsService.getLotBalance(tenantId, lot.id, locationId))
+      .toMatchObject({ balance: 1 });
+    const replay = await procurementService.createReceipt(
+      tenantId,
+      requesterId,
+      order.id,
+      receiptPayload,
+    );
+    expect(replay.lines[0].stockEntryId).toBe(receipt.lines[0].stockEntryId);
+    expect(await stockService.getCurrentStock(tenantId, product.id, locationId, lot.id))
+      .toBe(1);
+
+    await expect(procurementService.createReceipt(
+      tenantId,
+      requesterId,
+      order.id,
+      {
+        receiptNumber: `REC-LOT-MISSING-${randomUUID()}`,
+        receivedOn: '2026-11-19',
+        idempotencyKey: randomUUID(),
+        lines: [{
+          purchaseOrderLineId: order.lines[0].id,
+          quantityReceived: '1',
+          locationId,
+        }],
+      },
+    )).rejects.toMatchObject({
+      response: { code: 'LOT_REQUIRED' },
+    });
+    expect((await procurementService.listReceipts(tenantId, {
+      purchaseOrderId: order.id,
+    })).totalItems).toBe(1);
+    expect(await stockService.getCurrentStock(tenantId, product.id, locationId, lot.id))
+      .toBe(1);
   });
 });

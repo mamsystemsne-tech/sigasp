@@ -162,3 +162,11 @@ les index anti-branchement, la RLS forcée et l'immutabilité append-only.
 optionnelle aux affectations, préservée lors d'une délégation, et l'index
 partiel pour la liste tenant-scoped des affectations échues. Les données
 antérieures restent sans échéance; aucun SLA par défaut n'est introduit.
+
+`202611190001_procurement_stock_receipts.js` lie les lignes de réception aux
+mouvements Stock `IN` par une FK tenant-composite et une unicité de mouvement.
+Un trigger vérifie le produit, le sens et l'égalité de quantité; les lignes de
+commande sans produit ne portent pas de mouvement. La migration ne backfill
+pas les anciennes réceptions, faute de destination/lot démontrable. Son
+`down` est réservé aux bases jetables; le cycle ciblé `down/up` a été exécuté
+sur PostgreSQL 16 jetable le 19 novembre 2026.

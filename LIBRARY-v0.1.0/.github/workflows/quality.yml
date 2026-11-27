@@ -1,0 +1,70 @@
+name: Quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://library:ci-only-not-a-secret@127.0.0.1:5432/library?schema=public
+      AUTH_SECRET: ci-only-secret-value-never-used-outside-builds
+      APP_URL: http://localhost:3000
+      TRUSTED_CLIENT_IP_HEADER: x-real-ip
+      ADMIN_NAME: CI
+      ADMIN_EMAIL: ci@example.invalid
+      ADMIN_PASSWORD: ci-only-password-not-used-for-login
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: library
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: library
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U library -d library"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run lint
+      - run: npm test
+      - run: npm run db:deploy
+      - run: npm run build
+      - name: Start production server and run PostgreSQL integration
+        run: |
+          npm run start > /tmp/library-next.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent "$APP_URL/api/health" >/dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail --silent "$APP_URL/api/health" >/dev/null
+          npm run test:auth-integration
+          npm run test:calendar-integration
+          npm run test:chat-integration
+          npm run test:inbox-integration
+          npm run test:invoice-integration
+          npm run test:contacts-integration
+      - run: npm audit --audit-level=high
+      - run: docker build --tag library-web:ci .

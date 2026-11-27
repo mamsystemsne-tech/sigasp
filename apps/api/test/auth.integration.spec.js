@@ -150,6 +150,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
       .expect(200);
     await request(app.getHttpServer())
       .get('/api/v1/stock/locations')
+      .query({ page: 1, pageSize: 100, isActive: 'true' })
       .set('Authorization', `Bearer ${viewer.accessToken}`)
       .expect(200);
     await request(app.getHttpServer())

@@ -3,7 +3,9 @@
 ## Décision
 Reconstruction indépendante de l'API source Fastify vers NestJS, en JavaScript CommonJS. Knex/PostgreSQL sont l'unique couche de persistance. Les huit domaines demandés restent le périmètre fonctionnel de référence.
 
-**Gate de certification V2.8 : NO-GO.** Les contrôles locaux réussis ne prouvent pas la préparation production; CI distante, scan courant des images, restauration de sauvegarde production, objectifs RPO/RTO et arbitrages métier restent non vérifiés ou non approuvés. Voir le [rapport V2.8](roadmap/V28-CERTIFICATION-REPORT.md).
+**Portée du MVP :** l'API NestJS reste le socle métier. `apps/web` livre connexion/MFA, consultation des commandes Procurement et création append-only de réceptions sur les contrats existants. Le shell et le cadre d'accès Gull sont adaptés avec l'autorisation explicite du demandeur pour copier, transférer et modifier ses assets. L'adaptation n'ajoute pas de PATCH/DELETE, règle métier, table ou route API, et n'importe ni Prisma ni les parcours métier LIBRARY. Elle ne signifie ni parité pixel par pixel ni parité avec les 49 modules source. Voir l'[évaluation UI/UX LIBRARY](roadmap/LIBRARY-WEB-UI-ASSESSMENT.md) et [ADR-0016](architecture/ADR-0016-web-api-session.md).
+
+**Gate de certification V2.8 : GO local du socle applicatif, NO-GO image de release et production.** Les 24 migrations actives, le build, 83 tests unitaires, 48 tests PostgreSQL/HTTP, RLS et ACL du périmètre livré passent sur PostgreSQL 16 jetable; un dump/restore local a été vérifié après les 24 migrations actives. Le parcours Procurement→Stock/Lots est testé dans le périmètre borné d'ADR-0015. L'audit npm complet ne rapporte aucune vulnérabilité. Le packaging web/API ajouté le 22 novembre passe ses builds et smokes locaux, sans modifier ce gate. Les images API et migration scannées le 19 novembre passent le filtre High/Critical; les nouvelles images construites le 21 novembre n'ont pas été scannées. Le scan PostgreSQL complet du 19 novembre échoue avec 1 Critical et 26 High dans `gosu` (Go stdlib v1.24.6). Un nouveau pull officiel `postgres:16-alpine` a réussi le 24 novembre au digest `sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d` (PostgreSQL 16.16), mais conserve `gosu` 1.20 compilé avec Go 1.24.6; aucun scan n'a abouti faute de base Trivy et le digest Compose/CI n'a pas changé. La CI distante reste invérifiable : aucun `origin` local et le dépôt GitHub configuré dans les métadonnées est vide, sans workflow ni exécution. La restauration depuis une sauvegarde production, RPO/RTO et risques opérationnels restent non vérifiés ou non approuvés. Voir le [rapport V2.8](roadmap/V28-CERTIFICATION-REPORT.md).
 
 ## Livré dans cette version
 - Monorepo npm workspaces et conventions JavaScript.
@@ -26,24 +28,36 @@ Reconstruction indépendante de l'API source Fastify vers NestJS, en JavaScript 
 - Récupération opérateur d'un facteur MFA : demande à durée courte puis approbation par un second `ORG_ADMIN` MFA distinct, mot de passe et step-up MFA à usage unique aux deux étapes, référence concordante, reset transactionnel, révocation sessions/clés et audit; la cible doit se ré-enrôler.
 - Clés API tenant-scoped : bearer secret révélé une fois et stocké sous forme de hash, scopes bornés/intersectés avec le RBAC courant, expiration, révocation, step-up mot de passe/MFA, audit et invalidation après récupération Auth.
 - RBAC tenant-scoped : rôles `ORG_ADMIN`, `STOCK_MANAGER`, `STOCK_VIEWER`, `WORKFLOW_MANAGER`, `PROCUREMENT_MANAGER`, `FINANCE_MANAGER`, `FINANCE_VIEWER`; guards globaux et contrôleurs Auth/Stock/Transferts/Workflow/Procurement/Lots/Finance/Offline protégés par permission.
+- Web MVP `apps/web` : client API Bearer à jetons volatils, connexion et enrôlement MFA, composants UI originaux réutilisables, liste/détail des commandes et formulaire de réception partielle idempotent. Aucun PATCH/DELETE, aucun code LIBRARY, aucun changement OpenAPI ou schéma.
 - Modules de domaine enregistrés : Stock, Transferts, Workflow, Procurement, Lots, Finance, Triangulation, Offline.
-- Docker Compose PostgreSQL/API, tests unitaires du socle, test PostgreSQL conditionnel.
+- Docker Compose PostgreSQL/API/web; images API, migration et Next standalone non-root; scripts racine de démarrage/build des deux workspaces.
 - Garde-fous de configuration production : secrets runtime/migrator/JWT robustes et distincts, placeholders refusés; l'initialisation des nouveaux volumes vérifie les secrets des rôles DB.
 - Migrations PostgreSQL : les catalogues tenants/RBAC sont en lecture seule pour runtime, l'état des migrations lui est inaccessible et l'audit ne peut être modifié/supprimé par runtime.
 - Dossier de conception, inventaire source, cartographie migrations, risques, backlog et agents.
 
 ## Non livré / non certifié
-Les 49 modules source Fastify ne sont pas encore tous portés fonctionnellement. Les migrations historiques n'ont pas été rejouées. La baseline canonique V22 approuvée décrit uniquement les 48 tables réellement créées par les migrations cibles; elle ne constitue pas le modèle métier complet des 49 modules source ni une preuve de parité. La vérification d'identité hors bande prouvée, la récupération autonome (distribution automatisée et vérification opérateur), la gestion exhaustive du RBAC, la gestion centralisée des secrets/rotations des clés API, calcul automatique des échéances, escalades et notifications Workflow, budgets Procurement, RLS des domaines non livrés, interface utilisateur, extension du catalogue MSI et des unités/conversions, seuils de stock, inventaire physique, expédition/réception différée et stock en transit, intégration transactionnelle des réceptions Procurement au ledger Stock/Lots, ajustements/éliminations de stock, chaîne du froid, réplication offline générale avec versions/tombstones métier, FX, clôture comptable, rapprochement bancaire et intégration des budgets/paiements Procurement restent à porter.
+Les 49 modules source Fastify ne sont pas encore tous portés fonctionnellement. Les migrations historiques n'ont pas été rejouées. La baseline canonique V22 approuvée décrit uniquement les 48 tables réellement créées par les migrations cibles; elle ne constitue pas le modèle métier complet des 49 modules source ni une preuve de parité. Restent à livrer ou valider : vérification d'identité hors bande, récupération autonome (distribution automatisée et vérification opérateur), gestion exhaustive du RBAC, gestion centralisée des secrets/rotations des clés API, calcul automatique des échéances, escalades et notifications Workflow, budgets Procurement, RLS des domaines non livrés, couverture web des autres domaines, CORS/RBAC dans l'environnement cible, accessibilité complète, compatibilité de la CSP nonce et revue XSS dans l'environnement cible, charge SSR et politique CDN/reverse proxy, extension du catalogue MSI et des unités/conversions, seuils de stock, inventaire physique, expédition/réception différée et stock en transit, rapprochement historique des réceptions Procurement, ajustements/éliminations de stock, chaîne du froid, réplication offline générale avec versions/tombstones métier, FX, clôture comptable, rapprochement bancaire et intégration des budgets/paiements Procurement.
 
-La documentation OpenAPI couvre les 79 opérations actuellement exposées, pas les routes hypothétiques des domaines non portés. Le dictionnaire et l'ERD décrivent le schéma V22 observé, sans validation métier complète. Les procédures de transition des rôles et de sauvegarde/restauration sont documentées, mais leur exécution en production, les objectifs RPO/RTO et la stratégie de rétention restent à approuver par environnement. Les décisions déjà approuvées sont consignées dans les ADR-0001 à ADR-0013; les arbitrages métier ouverts ne doivent donner lieu à des contrats ou ADR qu'après validation.
+La documentation OpenAPI couvre les 79 opérations actuellement exposées, pas les routes hypothétiques des domaines non portés. Le dictionnaire et l'ERD décrivent le schéma V22 observé et le delta V23, sans validation métier complète; l'UI n'ajoute aucun objet de données ni contrat API. Le parcours Procurement→Stock/Lots borné par ADR-0015 est implémenté et testé sur PostgreSQL jetable; l'E2E web réel couvre maintenant le cas de réception borné, mais pas tous les contrôles HTTP/RBAC du backend ni le backfill des anciennes réceptions. Les tests web incluent deux scénarios Playwright mock et deux scénarios réels contre NestJS/PostgreSQL jetables. Les contrôles responsive ne constituent pas une certification d'accessibilité. Les procédures de transition des rôles et de sauvegarde/restauration sont documentées, mais leur exécution en production, les objectifs RPO/RTO et la stratégie de rétention restent à approuver par environnement. Les décisions d'architecture approuvées sont consignées dans les ADR-0001 à ADR-0017; les arbitrages métier ouverts ne doivent donner lieu à des contrats ou ADR qu'après validation.
 
-La mesure de couverture unit-only a passé 82 tests sur 12 fichiers : 32,30 % des statements, 33,22 % des lignes, 33,54 % des branches et 21,57 % des fonctions. La suite PostgreSQL a également repassé 47 tests sur 10 fichiers après application des 23 migrations actives à un PostgreSQL 16 épinglé et jetable, supprimé ensuite. Aucun seuil d'acceptation de couverture n'est défini; la mesure unit-only n'inclut pas les intégrations PostgreSQL ni les tests E2E et ne vaut pas gate de release.
+Sous délégation explicite, l'ADR-0014 fixe un environnement de qualification local jetable (PostgreSQL 16 et conteneurs isolés, sans données de production) et un plancher unit-only anti-régression de 32 % statements, 33 % lignes, 33 % branches et 21 % fonctions. Après l'ajout du parcours V23, 83 tests sur 12 fichiers mesurent 32,18 %, 33,08 %, 33,44 % et 21,42 % respectivement; les quatre planchers passent. Cette garde n'est ni un objectif de qualité métier ni un gate de production. La suite PostgreSQL a aussi passé 48 tests sur 10 fichiers après application des 24 migrations actives à un PostgreSQL 16 jetable.
 
-Un dump custom PostgreSQL a aussi été restauré sur une base isolée après les 23 migrations actives : 43 policies RLS, deux triggers d'audit et les refus runtime d'accès à `knex_migrations` et d'écriture sur `tenants` ont été vérifiés. Conteneur et volume supprimés; aucune sauvegarde ou restauration de production n'a été exercée.
+Un dump custom a été restauré le 21 novembre sur PostgreSQL 16 jetable après les 24 migrations actives, dans `sigasp_restore` : 43 tables tenant-scoped avec RLS forcée, deux triggers d'audit et ACL runtime vérifiés (lecture `tenants` permise, lecture `knex_migrations` et écriture `tenants` refusées). Le conteneur sans volume persistant a été supprimé. Aucune sauvegarde ou restauration de production, chiffrement, rétention ni RPO/RTO n'a été exercé ou approuvé.
 
-Voir le [rapport V2.8 de certification](roadmap/V28-CERTIFICATION-REPORT.md) pour la matrice de preuves, la décision NO-GO et les critères restants.
+Le même jour, les images de production API et migration ont été reconstruites avec SBOM BuildKit depuis le checkout courant (digests locaux `sha256:2184d259…` et `sha256:ab684d7f…`, UID 65532). L'image migration a appliqué les 24 migrations au PostgreSQL jetable; l'API read-only/capacités retirées a répondu 200 au healthcheck (`database: up`). Le scan Trivy de ces deux nouvelles images n'a pas été réalisé, le téléchargement de la base échouant via les sources officielles testées.
+
+Voir le [rapport V2.8 de certification](roadmap/V28-CERTIFICATION-REPORT.md) pour la matrice de preuves, le GO local/socle vérifié, le NO-GO production et les critères restants.
 
 ## Validation locale récente
+Le 25 novembre 2026, le MVP a été lancé dans le projet Compose isolé `sigasp-mvp-local` : PostgreSQL est sain, les 24 migrations actives sont appliquées, API et web répondent HTTP 200, et le nonce CSP correspond au HTML rendu. Le volume neuf `sigasp-mvp-local_sigasp_pgdata` est distinct; l'ancien volume `sigasp_nestjs_complete_v2_sigasp_pgdata` reste intact. Le seed de développement a créé le tenant documenté `SIGASP-DEV`; son rejeu confirme l'idempotence et l'absence d'utilisateur. Un dump custom restauré dans une base locale temporaire conserve les 43 tables tenant-scoped avec RLS forcée, les 2 triggers d'audit et les ACL runtime attendues; seul le fichier tmpfs et la base de restauration ont été supprimés. Sur PostgreSQL 16 sans volume, `npm run test:integration` passe 48/48 et `npm run test:e2e:web:real` passe 2/2. Le build, `check:no-ts`, les 83 unitaires, 7 tests web, 2 E2E mock et `npm audit --audit-level=low` (0 vulnérabilité) passent aussi. Aucun administrateur n'a été créé; le bootstrap initial reste nécessaire avant connexion.
+Une tentative Trivy supplémentaire sur le candidat officiel PostgreSQL `sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d` n'a transféré que 15,26 KiB sur 136,93 MiB en 331 secondes. Elle a été arrêtée avant analyse; aucun nouveau verdict CVE n'est revendiqué et la gate release reste NO-GO.
+Le scan Trivy du nouveau web, tenté le 24 novembre avec le digest de la CI, a échoué avant analyse : la DB s'est arrêtée à 2,54 MiB/136,70 MiB (`unexpected EOF`). Deux nouvelles tentatives avec le scanner CI épinglé (0.76.2) sont restées sans DB exploitable : miroir GCR bloqué à 0 octet après 11 minutes, puis miroir public ECR sans transfert/cache après 5 minutes. Le 25 novembre, Docker Desktop a été relancé; le candidat web `sigasp-web:gate-20261125` est construit au digest `sha256:843667b1605c4c6cdb79c4770a2e18317f3eb9b206ae84b01f944a43dc2bec3a`, l'API au digest `sha256:32836d41d5f5967900dc5fadd262d98766c4fe656d615789d2887e87f7da34ee` et la migration au digest `sha256:f9fc055e4ced1649b8f184d97098fc0ea7888b3137f8c6f56a7388d5fffc6370`; les trois utilisent UID 65532. Le smoke web restreint répond HTTP 200. L'image migration applique les 24 migrations sur PostgreSQL 16.16 jetable, puis l'API démarre avec les routes attendues sur le même chemin de qualification. Les nouvelles tentatives Trivy via GHCR/ECR sont restées sans téléchargement exploitable de DB après 10 minutes et ont été arrêtées. Aucun verdict CVE web/API/migration/PostgreSQL n'est revendiqué; la gate image de release reste NO-GO.
+Le tag canonique `sigasp-web:local` a depuis été reconstruit avec l'URL API locale documentée et testé en conteneur restreint : HTTP 200, nonce renouvelé et propagé, CSP sans `unsafe-*`; ce digest n'a pas de résultat Trivy.
+La revue statique locale des parcours Auth/Procurement n'a trouvé aucun sink HTML brut, exécution dynamique ou URL de navigation API-driven; les données dynamiques vues sont rendues comme texte React. Cette revue partielle ne ferme pas la gate XSS exhaustive ni les contrôles de l'environnement cible.
+Le 24 novembre, `npm run build` passe (96 fichiers JavaScript contrôlés; Next confirme `/` et `/_not-found` en rendu dynamique), `npm run test:unit` (83/83), `npm run test:web` (7/7), `npm run test:e2e:web` (2/2), `npm run check:no-ts`, `npm audit --audit-level=low` (0 vulnérabilité) et `git diff --check` passent. Les E2E vérifient les nonces uniques et propagés aux scripts, `connect-src` limité à l'origine API mock, absence de directives `unsafe-*` en production et zéro violation CSP navigateur. Le contrôle de contraste parcourt les nœuds texte rendus, champs et placeholders des états visités, et échoue sur les ratios mesurables inférieurs à 4,5:1 (texte courant) ou 3:1 (grand texte); les fonds image et opacités de groupe non mesurables sont exclus. L'image Docker web a aussi été reconstruite puis testée sous UID 65532, racine read-only, capacités retirées et sans URL API au runtime : page et login mock HTTP 200, aucune violation CSP. Un smoke Chromium manuel de `next dev` renvoie 200 sans violation (exceptions locales style/eval pour Next/Turbopack). La suite PostgreSQL (48/48) et les E2E réels (2/2) ont aussi été relancés avec succès sur une base PostgreSQL 16.16 jetable (digest `sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d`), sans volume persistant ni migration historique. La configuration Compose a été parsée avec une clé MFA éphémère fournie au processus; le `.env` local ne contient pas `MFA_ENCRYPTION_KEY`, donc aucun service Compose n'a été démarré et aucun secret existant n'a été modifié. La revue WCAG complète, les contrastes non mesurables, le lecteur d'écran, la revue XSS complète, CORS/TLS et charge/cache en environnement cible ne sont pas revendiqués.
+
+Le 22 novembre 2026, l'adaptation du shell Gull et des fonds d'authentification a été complétée avec l'autorisation du demandeur. Les deux E2E mock continuent de couvrir MFA et shell. La suite réelle, sur base PostgreSQL 16 jetable après migration explicite, a révélé puis corrigé un défaut : le filtre `isActive` transformé par le contrôleur était reparsé comme chaîne par le service, ce qui faisait échouer le chargement des emplacements. Une régression HTTP PostgreSQL couvre maintenant ce filtre. Les 48 tests PostgreSQL et les deux E2E réels passent. Le parcours réel vérifie aussi le CORS local, le refus RBAC d'un rôle viewer, la réception persistée et son rejeu sans double mouvement Stock. Il ne valide pas les origines/CORS/TLS, comptes ou secrets de production, CSP/XSS ni l'accessibilité complète.
+
 La validation générale antérieure pour Stock/Auth/RBAC/transferts/Workflow/Procurement/Lots/Finance/Offline a passé `npm run check:no-ts`, `npm run build` (76 fichiers JavaScript), 66 tests unitaires et 42 tests d'intégration PostgreSQL/HTTP avec Vitest 5.1.0. Les intégrations ont été exécutées sur un PostgreSQL 16 éphémère; elles couvrent le 429 login, le stockage partagé des limites entre instances, l'incrément concurrent, l'expiration glissante et le nettoyage. Les 14 migrations cibles de cette validation ont passé un cycle complet `up/down/up` sur PostgreSQL éphémère vide; aucune migration historique n'a été exécutée. `npm audit` et `npm audit --omit=dev` ne signalent aucune vulnérabilité; la CI bloque aussi sur les vulnérabilités de dépendances verrouillées. Les images API et migration ont été reconstruites depuis le lockfile avec `npm ci --omit=dev`; elles s'exécutent sous UID 65532, sans Vitest, npm ni Corepack. BuildKit génère une attestation SBOM pour chaque image et la CI vérifie la construction et les propriétés des deux images. Compose est valide. PostgreSQL a été initialisé sous l'utilisateur `postgres` avec filesystem read-only, `tmpfs` dédiés et `no-new-privileges`, puis a passé `pg_isready`; la référence officielle PostgreSQL 16 Alpine est maintenant épinglée à un digest, sans validation locale de ce nouveau digest. Les scénarios couvrent l'isolation tenant/RLS, l'idempotence, la concurrence/atomicité métier, les modules Procurement/Offline, la Finance, la configuration des secrets, les permissions HTTP, les ACL runtime et l'audit append-only. La migration Auth est appliquée au volume local de développement et le premier administrateur du tenant `SIGASP-DEV` a été créé et vérifié actif. L'API n'est pas démarrée dans l'environnement de travail. Ces validations ne certifient pas les autres domaines ni la production.
 
 Lors des lots MFA précédents, les 16 migrations actives ont été appliquées dans une base PostgreSQL 16 jetable; les migrations MFA et politique MFA ont ensuite passé `down/up` et les contrôles RLS forcée sur leurs tables. Le runner d'intégration est séquentiel car les fichiers partagent la base et appliquent leurs migrations. Aucune migration historique n'a été exécutée.
@@ -162,6 +176,37 @@ endpoints ni la préparation production.
 
 La séparation des rôles runtime/migration est mise en œuvre pour les volumes neufs et CI; la transition d'un ancien volume persistant reste à exécuter sur un clone puis par environnement. La CI teste aussi le cycle dump/restauration sur une base isolée et vérifie policies RLS, triggers d'audit et ACL runtime. Les images API et migration utilisent maintenant une base Node 22 distroless épinglée, s'exécutent sous UID 65532 et n'embarquent ni npm ni Corepack; l'image API est également en lecture seule avec `/tmp` isolé, capacités supprimées et escalade désactivée. Compose utilise une image PostgreSQL épinglée et configure ce conteneur sous l'utilisateur `postgres`, en lecture seule avec `tmpfs` dédiés et `no-new-privileges`. BuildKit génère une SBOM pour les deux images applicatives. Localement, les builds et contrôles des deux images passent, l'image migration a appliqué les 13 migrations cibles sur PostgreSQL jetable et l'API a répondu au healthcheck avec le filesystem en lecture seule sur cette base; PostgreSQL a aussi été initialisé sous `postgres` avec racine read-only. La CI vérifie ces propriétés et bloque sur les CVE critiques/hautes corrigibles des images API, migration et PostgreSQL. Les tentatives de scan Trivy local n'ont pas produit de résultat : le premier téléchargement de base a échoué (`INTERNAL_ERROR`) et la seconde analyse a dépassé son délai de 15 minutes; le nouveau digest PostgreSQL et la gate CI distante restent à valider. Sauvegarde chiffrée, rétention, RPO/RTO et répétition depuis une sauvegarde de production restent à mettre en place. Voir [ADR-0004](architecture/ADR-0004-postgresql-role-separation.md), la [procédure de transition](operations/POSTGRES-ROLE-TRANSITION.md) et la [procédure de sauvegarde/restauration](operations/POSTGRES-BACKUP-RESTORE.md).
 
+Le 19 novembre 2026, la validation locale complète a ajouté 83 tests unitaires
+passants (32,37 % statements, 33,27 % lignes, 33,74 % branches, 21,57 %
+fonctions) et 47 tests PostgreSQL/HTTP passants sur PostgreSQL 16 jetable. Après
+séparation des validations runtime/migration, l'image migration a appliqué les
+23 migrations actives; l'image API read-only a répondu 200 au healthcheck.
+La base Trivy (134,84 MiB) a fini son téléchargement. Avec le scanner épinglé
+de la CI, les scans locaux de l'image API et de l'image migration terminent
+sans finding High/Critical; celui de l'image PostgreSQL échoue avec 1 Critical
+et 26 High sur `usr/local/bin/gosu` (Go stdlib v1.24.6, versions corrigées
+disponibles). GitHub Actions ne retourne aucun workflow ni run pour le dépôt
+`mamsystemsne-tech/sigasp`, dont l'API GitHub indique qu'il est vide; aucun
+remote n'est configuré dans ce checkout.
+
+Les 20 et 21 novembre, le candidat PostgreSQL 16.16 n'a pas pu être téléchargé;
+la tentative Docker Hub du 21 novembre a reçu seulement 13 409 648 octets sur
+111 464 354 pour une couche (`unexpected EOF`). L'analyse Trivy précédente a
+aussi échoué au téléchargement de sa base. La source officielle de cette image
+utilise `gosu` 1.20, publié avec Go 1.24.6, donc ce digest n'est pas un correctif
+démontré. Aucun changement de référence ou résultat de scan n'est revendiqué
+pour le candidat; le NO-GO release demeure.
+
+Revalidation locale du 21 novembre : `npm run check:no-ts` et `npm run build`
+passent (96 fichiers JavaScript); `npm run test:unit` passe 83/83 tests;
+`npm run test:integration` passe 48/48 tests dans 10 fichiers sur un PostgreSQL
+16 jetable sans volume persistant. Le GO local du socle est confirmé; cela ne
+lève ni la gate Trivy PostgreSQL ni les blocages de CI/environnement production.
+Le rescannage PostgreSQL le même jour n'a pas atteint l'analyse : le miroir GCR
+est resté à 0,73 %, GHCR a renvoyé `PROTOCOL_ERROR`, ECR et Docker Hub
+`unexpected EOF`. Le résultat complet du 19 novembre (1 Critical, 26 High)
+reste donc la dernière preuve disponible et conserve le NO-GO release.
+
 ## Limites de validation
 ### Baseline V21 vérifiée le 18 novembre 2026
 
@@ -192,3 +237,68 @@ repassent après cette correction documentaire. Voir le
 [catalogue PostgreSQL](database/POSTGRES-SCHEMA-CATALOG-V22.md).
 
 Les migrations historiques n'ont pas été rejouées. Le schéma métier complet doit être reconstruit et validé par domaines; les tables de l'inventaire sont des objets repérés dans les sources, pas une preuve de schéma final cohérent. Récupération autonome de compte, preuve de vérification d'identité hors bande, RBAC exhaustif, RLS complète, SLA automatiques/escalades/notifications Workflow, budgets Procurement, intégration réceptions/chaîne du froid Lots, versions et tombstones offline métier, FX/clôtures, paiement de factures et rapprochement comptable restent à porter. Les écarts documentés sont détaillés dans les [analyses V23](roadmap/V23-STOCK-SOURCE-ANALYSIS.md), [V24](roadmap/V24-WORKFLOW-PROCUREMENT-SOURCE-ANALYSIS.md) et [V25–V27](roadmap/V25-V27-DOMAIN-GAP-ANALYSIS.md). Le statut reste « socle validé localement — non certifié production ».
+
+### Packaging MVP web/API — 22 novembre 2026
+
+`npm run dev` lance les deux workspaces (API `3000`, web `3001`); `npm run build`
+construit l'API et Next standalone. Le build API contrôle 96 fichiers JS sans
+erreur; les tests passent à 83/83 API unitaires, 7/7 web unitaires et 2/2
+Playwright contre mock API. `npm run check:no-ts` passe et `npm audit
+--audit-level=low` rapporte zéro vulnérabilité. Les versions React/React DOM
+19.3.1, Playwright 1.65.1 et dépendances Nest compatibles ont été verrouillées;
+Nest 12, dotenv 18 et Lucide 1 restent hors des plages majeures retenues.
+
+`npm run docker:build` construit localement `sigasp-api:local`,
+`sigasp-api-migrate:local` et `sigasp-web:local`. Le conteneur web distroless
+UID 65532, filesystem read-only, sert la page HTTP 200 et le logo optimisé
+HTTP 200. Un projet Compose jetable a appliqué les 24 migrations Knex actives
+sur PostgreSQL 16; l'API a répondu HTTP 200 avec `database: up`, le web et son
+optimiseur HTTP 200. Le volume de validation a été supprimé; les volumes
+préexistants, dont `sigasp_nestjs_complete_v2_sigasp_pgdata`, n'ont pas été
+modifiés. Les ports 3000/3001/5432 restent les valeurs par défaut; l'E2E
+conserve 3100/3101. Le CSS Gull a été repris sélectivement; les assets
+inutilisés, Tailwind non requis et polices distantes ne sont pas inclus.
+
+La CI locale inclut maintenant tests web mock/réels, build et smoke de l'image
+web, SBOM et scan Trivy. L'API GitHub Actions a retourné 0 workflow et 0
+exécution pour le dépôt déclaré; aucune exécution distante ni scan Trivy du
+nouveau web n'est attesté. Les E2E réels utilisent seulement des comptes
+synthétiques et un CORS local; les origines/certificats de production,
+l'accessibilité complète, la validation CSP/XSS en cible, la mesure de charge
+SSR/cache CDN, restauration/RPO/RTO et exposition TLS restent hors gate.
+Le `.env` local ne fournit pas actuellement `MFA_ENCRYPTION_KEY`; les tests
+Compose ont utilisé des variables factices ou jetables, sans lire ni modifier
+ce fichier. Aucun schéma, dictionnaire/ERD, route API ou contrat OpenAPI n'a
+changé.
+
+### Qualification de production complémentaire — 26 novembre 2026
+
+L'audit complémentaire relance `npm.cmd run check:no-ts`, `npm.cmd run build`
+(96 fichiers JavaScript), `npm.cmd run test:unit` (83/83), `npm.cmd run test:web`
+(7/7) et `npm.cmd audit --audit-level=low` (0 vulnérabilité signalée) : tous
+passent. Le scénario Playwright mock affiche 2/2 résultats réussis, mais le
+processus ne se termine pas sur cet hôte Windows; interruption manuelle, code
+1, donc la commande E2E n'est pas qualifiée comme passée.
+
+Le scan Trivy épinglé a analysé le digest PostgreSQL officiel
+`sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d`
+(16.16) et échoue avec au moins un finding High/Critical; la version de
+`gosu` observée est toujours 1.20 compilée avec Go 1.24.6. Le compte exact des
+findings n'a pas été conservé, aucun total n'est revendiqué et le digest CI
+reste inchangé. Aucun changement de table, migration, contrat API, dictionnaire,
+ERD ou OpenAPI n'a été effectué. Le GO local antérieur reste limité au socle
+déjà vérifié; le NO-GO release/production demeure. Voir le [suivi de
+qualification du 26 novembre](roadmap/PRODUCTION-READINESS-2026-11-26.md).
+
+### Mise à jour de requalification — 26 novembre 2026
+
+La note de production courante remplace les constats locaux précédents : E2E mock 2/2 avec code 0; base officielle initiale 27 vulnérabilités High/Critical; image personnalisée corrigeant `gosu` et `libxml2` qualifiée avec 0 High/Critical dans Trivy. Les tests PostgreSQL réels passent (48 intégration, 2 E2E réels), build, `check:no-ts`, unitaires (83) et web (7) réussissent. Le travail sur l'image est décrit dans `docs/roadmap/PRODUCTION-READINESS-2026-11-26.md`. Le GO production reste refusé jusqu'à CI distante, vérification du workflow modifié et gates d'environnement/d'exploitation/métier.
+### Requalification des images CI — 26 novembre 2026
+
+Les derniers scans Trivy complets des images API, migration, web et PostgreSQL reconstruites avec SBOM passent à zéro finding High/Critical après mise à jour du digest Distroless (Debian 13.8) dans les Dockerfiles API/web et durcissement PostgreSQL. Les smokes runtime sont passés. Contrôles checkout courant : build, `check:no-ts`, 83 tests unitaires, 7 web, 2 E2E mock, 48 intégrations PostgreSQL, 2 E2E réels, audit npm à zéro et actionlint propre. Détails et preuves : `docs/roadmap/PRODUCTION-READINESS-2026-11-26.md`. Les modifications du workflow CI n'ont pas de résultat distant attesté, car aucun remote Git n'est configuré; le GO production reste refusé jusqu'à validation CI et définition/approbation des gates d'environnement et d'exploitation.
+
+Qualification locale complémentaire : sur un réseau Docker et une base jetables, l'image migrator finale a appliqué les 24 migrations; l'image API finale, sous restrictions, a répondu HTTP 200 sur `/api/v1/health`. Les quatre images finales ont zéro finding CRITICAL/HIGH Trivy. `git diff --check` et actionlint passent. Production reste NO-GO jusqu'à la CI distante et aux gates d'environnement et d'exploitation.
+
+### Readiness CI PostgreSQL — 27 novembre 2026
+
+La readiness du service PostgreSQL dans le workflow exige désormais deux réponses SQL séparées de 5 secondes pour éviter le postmaster temporaire d'`initdb`; le provisioning des rôles active `ON_ERROR_STOP`. Les credentials DB CI sont aléatoires et propres à chaque run. Actionlint et le replay local du flux CI complet passent : provisioning, 24 migrations et health API 200. URL de dépôt référencée dans `package.json` : `https://github.com/mamsystemsne-tech/sigasp.git`; vérification distante sans HEAD/référence, aucun remote Git local. Environnement visé indiqué : Docker/VM. CI distante et paramètres opérationnels de la VM restent à confirmer; production NO-GO.

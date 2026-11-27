@@ -1,2 +1,0 @@
-node_modules/ .env .env.*.local coverage/ dist/ release/ test-results/ *.log .DS_Store
-node_modules

@@ -1,0 +1,45 @@
+{
+  "name": "@library/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/with-root-env.js ../../node_modules/next/dist/bin/next dev",
+    "build": "node scripts/with-root-env.js ../../node_modules/next/dist/bin/next build && node scripts/prepare-standalone.js",
+    "start": "node scripts/with-root-env.js .next/standalone/apps/web/server.js",
+    "lint": "eslint .",
+    "test": "node --test *.test.mjs",
+    "test:e2e": "npm run build && playwright test --config=playwright.config.js",
+    "test:auth-integration": "node scripts/with-root-env.js scripts/test-auth-integration.js",
+    "test:calendar-integration": "node scripts/with-root-env.js scripts/test-calendar-integration.js",
+    "test:chat-integration": "node scripts/with-root-env.js scripts/test-chat-integration.js",
+    "test:inbox-integration": "node scripts/with-root-env.js scripts/test-inbox-integration.js",
+    "test:invoice-integration": "node scripts/with-root-env.js scripts/test-invoice-integration.js",
+    "test:contacts-integration": "node scripts/with-root-env.js scripts/test-contacts-integration.js",
+    "db:generate": "node scripts/with-root-env.js ../../node_modules/prisma/build/index.js generate",
+    "db:migrate": "node scripts/with-root-env.js ../../node_modules/prisma/build/index.js migrate dev",
+    "db:deploy": "node scripts/with-root-env.js ../../node_modules/prisma/build/index.js migrate deploy",
+    "db:studio": "node scripts/with-root-env.js ../../node_modules/prisma/build/index.js studio",
+    "user:create-admin": "node scripts/with-root-env.js scripts/create-admin.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "dotenv": "^16.6.1",
+    "lucide-react": "^0.468.0",
+    "next": "^16.4.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.3.1",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@next/eslint-plugin-next": "^16.4.2",
+    "@playwright/test": "^1.65.0",
+    "@tailwindcss/postcss": "^4.1.12",
+    "eslint": "^9.35.0",
+    "globals": "^16.4.0",
+    "tailwindcss": "^4.1.12"
+  }
+}

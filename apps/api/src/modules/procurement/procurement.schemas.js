@@ -96,6 +96,8 @@ const createReceiptSchema = z.object({
   lines: z.array(z.object({
     purchaseOrderLineId: uuidSchema,
     quantityReceived: quantitySchema,
+    locationId: uuidSchema.optional(),
+    lotId: uuidSchema.optional(),
   })).min(1).max(100),
 }).superRefine((receipt, context) => {
   const lineIds = receipt.lines.map((line) => line.purchaseOrderLineId);

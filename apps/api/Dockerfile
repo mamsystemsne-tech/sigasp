@@ -4,7 +4,7 @@ COPY package.json package-lock.json ./
 COPY apps/api/package.json ./apps/api/package.json
 RUN npm ci --workspace @sigasp/api --include-workspace-root=false --omit=dev
 
-FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:39c66687298417dbf3ff2fb8b6012c20554494e16414ef7afd07b9abbb45b501 AS base-runtime
+FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:c73ddeb03e1dc2d579aa111c83d6699c6b8b487e35c0c631d4a3a20229fc25ee AS base-runtime
 ENV NODE_ENV=production
 WORKDIR /workspace
 COPY --from=deps /workspace/node_modules ./node_modules

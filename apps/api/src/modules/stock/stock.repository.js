@@ -298,6 +298,7 @@ class StockRepository {
       .select(
         'id',
         'is_active',
+        'unit',
         'lot_tracking_enabled',
         'expiry_tracking_enabled',
       )

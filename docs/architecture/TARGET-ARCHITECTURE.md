@@ -9,6 +9,14 @@ HTTP / Controller -> validation entrée -> use case/service -> transaction manag
 ## Modules transverses
 Config, Database, Identity/Auth, Authorization/RBAC, Tenancy/RLS, Audit, Observability, Documents, Notifications, Integrations, Sync.
 
+## Web et déploiement MVP
+- Le workspace Next.js appelle l'API NestJS; il n'accède pas directement à PostgreSQL.
+- Ports locaux : API `3000`, web `3001`, PostgreSQL `5432`; Playwright réserve `3100/3101`.
+- `npm run dev` démarre les workspaces API et web; `npm run build` construit les deux.
+- Compose publie les trois services sur `127.0.0.1`, avec images API/migration et web standalone non-root. `NEXT_PUBLIC_SIGASP_API_URL` est intégrée au build; elle doit pointer vers une origine accessible depuis le navigateur, et celle-ci doit figurer dans `CORS_ORIGINS`.
+- Les migrations sont un job explicite exécutant uniquement l'historique Knex actif. Le démarrage applicatif ne lance pas de migration automatiquement et le volume PostgreSQL n'est pas renommé.
+- Le CSS Gull est adapté sélectivement aux composants présents. Les plugins, polices distantes, feuilles de composants inutilisés et assets non référencés ne sont pas inclus.
+
 ## Règles
 - Un seul propriétaire de migration : Knex.
 - Les repositories acceptent `trx` en argument obligatoire pour les cas transactionnels.

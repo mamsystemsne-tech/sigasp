@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+node_modules
+**/node_modules
+.next
+**/.next
+TEMPLATE
+docs
+*.zip
+*.log
+.release-artifact-check*

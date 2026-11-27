@@ -1,0 +1,1 @@
+id,severity,confidence,status,domain,title,description,evidence,file_line,scenario,impact,root_cause,recommendation,owner,dependencies,acceptance_criteria,test,rollback,waiver_owner,waiver_expiry

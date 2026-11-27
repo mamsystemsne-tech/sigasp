@@ -58,15 +58,22 @@
 - [ ] Tests négatifs inter-tenant exhaustifs par domaine, exhaustivité/corrélation de l'audit, secrets management et certification production.
 
 ## Phase 6 — Docker
+- [x] Revue statique XSS bornée au workspace web MVP (Auth/Procurement) le 24 novembre : aucun sink HTML brut, exécution dynamique ou URL de navigation API-driven trouvé; revue exhaustive et validation cible toujours ouvertes. Voir [ADR-0016](../architecture/ADR-0016-web-api-session.md) et le [rapport V28](V28-CERTIFICATION-REPORT.md).
+- [x] Reconstruire `sigasp-web:local` depuis le checkout avec l'URL API locale documentée; smoke HTTP/CSP en conteneur non-root, read-only et sans capacités : 200, nonces distincts/propagés, aucun `unsafe-*`.
+- [ ] Gate d'image Trivy : les tentatives des 24-25 novembre n'ont pas obtenu de DB exploitable via GCR/ECR/GHCR. Les candidats du 25 novembre sont construits avec SBOM/UID 65532 : web `sha256:843667b1605c4c6cdb79c4770a2e18317f3eb9b206ae84b01f944a43dc2bec3a`, API `sha256:32836d41d5f5967900dc5fadd262d98766c4fe656d615789d2887e87f7da34ee`, migration `sha256:f9fc055e4ced1649b8f184d97098fc0ea7888b3137f8c6f56a7388d5fffc6370`. Migration/API/PostgreSQL jetable ont passé leur smoke local; les scans restent bloqués avant analyse. PostgreSQL 16.16 est disponible au digest `sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d`, mais conserve `gosu` 1.20/Go 1.24.6. Aucun verdict n'est revendiqué; obtenir une DB Trivy puis scanner les digests de release.
 - [x] API image non-root + PostgreSQL Compose + healthchecks.
+- [x] Aligner les ports locaux API/web/PostgreSQL, ajouter le service web Next standalone non-root, ses assets réellement utilisés et les scripts de build/démarrage des workspaces; conserver le volume PostgreSQL et garder le job de migration explicite. Voir [ADR-0017](../architecture/ADR-0017-deployable-mvp-packaging.md).
+- [x] Valider les builds et smokes de l'image web, la configuration Compose, API/web/PostgreSQL 16 et les 24 migrations actives sur un volume jetable; aucun volume persistant préexistant n'a été touché.
 - [x] Runtime API sans privilèges d'élévation, capacités supprimées, système de fichiers en lecture seule et `/tmp` isolé.
 - [x] Image PostgreSQL 16 Alpine épinglée par digest; conteneur explicitement exécuté sous `postgres` et testé avec racine read-only, tmpfs dédiés et `no-new-privileges`.
 - [x] Construire les images API et migration avec `npm ci`/lockfile et dépendances runtime seules; bases Node 22 distroless épinglées, UID 65532, npm/Corepack absents, SBOM attestées, migration exercée sur PostgreSQL jetable et contrôles CI configurés.
 - [x] rôles init DB distincts et job de migration Compose dédié.
 - [x] Générer une attestation SBOM BuildKit pour les images API et migration.
 - [x] Configurer une gate Trivy CI pour les CVE critiques/hautes corrigibles des images API, migration et PostgreSQL; exécution distante en attente.
-- [x] Vérifier en CI et en local V28 la restauration d'un dump PostgreSQL custom dans une base isolée : 23 migrations actives, 43 policies RLS, deux triggers d'audit et refus runtime; aucune sauvegarde de production ni RPO/RTO validé. Voir le [rapport V28](V28-CERTIFICATION-REPORT.md).
-- [ ] profils dev/test/prod, sauvegarde/restauration de production chiffrée avec rétention, RPO/RTO et répétition par environnement. PostgreSQL est épinglé et son conteneur est non-root/read-only; la gate Trivy CI bloque les CVE critiques/hautes corrigibles sur les trois images. Les scans locaux sont restés incomplets (erreur de registre puis timeout d'analyse) et la première exécution CI distante ainsi que le nouveau digest PostgreSQL restent à confirmer.
+- [x] Exercices locaux de dump/restauration PostgreSQL (21 et 25 novembre) : après 24 migrations actives, vérifier 43 tables tenant avec RLS forcée, deux triggers append-only et les ACL runtime; le 25 novembre, répéter sur `sigasp-mvp-local` et supprimer la base de restauration ainsi que le dump temporaire. Le workflow CI contient aussi cette gate mais son exécution distante n'est pas vérifiable; aucune sauvegarde hors hôte/production, rétention, chiffrement ni RPO/RTO n'a été validé. Voir le [rapport V28](V28-CERTIFICATION-REPORT.md) et la [procédure](../operations/POSTGRES-BACKUP-RESTORE.md).
+- [ ] profils dev/test/prod, sauvegarde/restauration de production chiffrée avec rétention, RPO/RTO et répétition par environnement. Le GO local backend V28 est confirmé; l'audit statique de `C:\LIBRARY` est terminé et un atelier UI original, sans API ni données métier, a été initialisé. Cela ne vaut ni validation de licence ni intégration aux contrats API. Voir [l'évaluation UI/UX](LIBRARY-WEB-UI-ASSESSMENT.md); ne pas présumer de parité avec les 49 modules source. Les images API/migration reconstruites le 21 novembre ont SBOM, UID 65532 et smoke réussi (24 migrations, API health 200), mais ne sont pas rescannées Trivy. Les tentatives de DB officielles restent bloquées; le candidat PostgreSQL 16.16 téléchargé le 24 novembre conserve `gosu` compilé avec Go 1.24.6 et n'a pas de résultat scan. Le dépôt GitHub déclaré est vide (0 workflow/run) et aucun remote n'est configuré, donc la CI distante ne peut pas être vérifiée. La stack MVP locale est depuis lancée avec un fichier `.env.mvp.local` ignoré par Git; elle utilise un volume isolé. Le seed idempotent fournit uniquement le tenant `SIGASP-DEV`; aucun administrateur n'est créé. Rétablir les téléchargements, obtenir une gate Trivy complète qui passe, la CI et les approbations/environnements de production avant release.
+
+- [x] Lancer le MVP dans un projet Compose local isolé le 25 novembre : 24 migrations actives, API/web/PostgreSQL sains, HTTP 200 et nonce CSP vérifié; volume dédié distinct de l'ancien volume. Le bootstrap administrateur reste à faire; ce lancement ne vaut pas GO production.
 
 ## Phase 7 — Tests
 - [x] tests unitaires de contrat; intégration PostgreSQL conditionnelle.
@@ -88,8 +95,8 @@
 - [x] fournisseurs, demandes, offres, comparaison précise et attribution idempotente avec approbation Workflow, RLS, audit et tests PostgreSQL.
 - [x] Vérifier la RLS forcée et la policy tenant sur les 43 tables tenant-scoped du schéma livré (V22-03), avec des scénarios négatifs inter-tenant dans les tests PostgreSQL des domaines actuellement livrés.
 - [ ] Étendre ces tests aux domaines et tables futurs au moment de leur livraison; l'audit du catalogue ne valide pas les comportements métier des domaines absents.
-- [ ] Ajouter le parcours E2E demande d'achat -> approbation -> réception -> Stock/Lots après l'intégration V23 approuvée; ce parcours n'est pas livré.
-- [ ] Définir un objectif de couverture avant d'en faire une gate. Mesure initiale unit-only : 82 tests passés, 32,30 % statements, 33,22 % lignes, 33,54 % branches et 21,57 % fonctions; le rapport n'inclut ni intégration PostgreSQL ni E2E.
+- [x] Ajouter le parcours transversal PostgreSQL demande d'achat -> approbation -> attribution -> réception -> Stock/Lots -> facture/rapprochement; voir ADR-0015. Le test service-level ne remplace pas un E2E HTTP/RBAC.
+- [x] Définir un plancher anti-régression unit-only sous délégation le 19 novembre 2026 : 32 % statements, 33 % lignes, 33 % branches et 21 % fonctions, arrondis vers le bas de la mesure initiale sur 83 tests (32,37 %, 33,27 %, 33,74 %, 21,57 %). Après l'ajout V23, les 83 tests mesurent 32,18 %, 33,08 %, 33,44 % et 21,42 %; le plancher passe. Ce n'est pas un seuil de qualité métier; intégrations PostgreSQL et E2E restent séparés.
 
 ## Phase 8 — Documentation & gouvernance
 - [x] ADR, architecture, sécurité, transactions, inventaire, backlog.
@@ -101,8 +108,22 @@
 - [ ] Valider le dictionnaire et l'ERD métier complets après arbitrage des domaines non livrés.
 - [x] Documenter les procédures PostgreSQL de transition des rôles et de sauvegarde/restauration; voir [transition](../operations/POSTGRES-ROLE-TRANSITION.md) et [sauvegarde/restauration](../operations/POSTGRES-BACKUP-RESTORE.md).
 - [ ] Exercer ces procédures sur les environnements cibles et approuver sauvegarde chiffrée, rétention, RPO/RTO et bascule par environnement.
-- [x] Enregistrer les décisions approuvées dans les ADR-0001 à ADR-0013.
+- [x] Enregistrer les décisions approuvées dans les ADR-0001 à ADR-0017.
 - [ ] Rédiger les ADR des arbitrages métier encore ouverts après approbation; ne pas préjuger des règles.
+
+## Phase 9 — Web/UI/UX
+- [x] Auditer statiquement `C:\LIBRARY`; le demandeur confirme détenir les droits sur Gull et ses assets et autorise explicitement copie, transfert et adaptation.
+- [x] Adapter dans `apps/web` le shell Gull (navigation, recherche, menus, RTL et mobile), le cadre de connexion et les assets visuels autorisés; conserver les routes/contrats SIGASP et exclure Prisma, les routes et l'authentification LIBRARY.
+- [x] Décider une frontière navigateur→API avec jetons volatils, refresh coalescé et permissions serveur faisant autorité; documenter les risques XSS et la reconnexion après rechargement dans [ADR-0016](../architecture/ADR-0016-web-api-session.md).
+- [x] Livrer le premier parcours fondé sur les contrats existants : liste/détail commandes et création de réception Procurement→Stock/Lots; aucune mutation PATCH/DELETE inventée.
+- [x] Ajouter tests web Node sur client Bearer/rotation, receiver `fetch`, erreurs, validation et idempotence; 7 tests passent.
+- [x] Vérifier build Next, `check:no-ts`, build API, audit npm et E2E Playwright contre mock API; 2 tests passent pour login/MFA, permissions, réception idempotente, stockage volatil, recherche, modes de navigation, RTL et tiroir mobile.
+- [x] Adapter sélectivement les tokens et états CSS Gull au shell SIGASP, sans embarquer Tailwind ou les assets/styles inutilisés; documenter l'image standalone et les ports dans [ADR-0017](../architecture/ADR-0017-deployable-mvp-packaging.md).
+- [x] Valider le parcours navigateur contre NestJS/PostgreSQL 16 jetables avec CORS local et rôles/permissions réels : 2 E2E passent, dont réception et rejeu idempotent avec balance Stock vérifiée; aucune donnée persistante n'est utilisée.
+- [x] Ajouter une CSP de production par nonce avec `strict-dynamic`, `connect-src` limité à l'origine API configurée et en-têtes HTTP complémentaires; rendre les routes dynamiques et vérifier nonce par réponse, propagation aux scripts et absence de violation CSP dans les 2 E2E mock. Image web construite puis testée en UID 65532, read-only, sans capacités et sans URL API runtime; GET et login mock répondent 200 sans violation CSP. En développement seulement, les exceptions styles inline/`unsafe-eval` sont activées pour Next/Turbopack.
+- [x] Étendre l'audit de contraste Playwright aux nœuds texte, champs et placeholders des états UI visités; `npm run test:e2e:web` passe 2/2 avec seuils 4,5:1 (texte courant) et 3:1 (grand texte). Les fonds image et opacités de groupe non mesurables sont explicitement exclus; voir [ADR-0016](../architecture/ADR-0016-web-api-session.md).
+- [ ] Vérifier CORS, TLS et comptes/permissions dans l'environnement cible; le test local ne certifie pas la configuration de production.
+- [ ] Valider la CSP nonce et la revue XSS dans l'environnement cible, mesurer la charge SSR et définir le cache du reverse proxy/CDN; compléter la revue d'accessibilité et la validation visuelle responsive. Les E2E locaux vérifient noms/états requis des champs, contraste pour les contenus mesurables des états visités, focus des dialogues et menus avec Échap, hiérarchie Connexion/MFA et absence de violations CSP, sans constituer une revue WCAG complète ni une revendication d'équivalence pixel par pixel.
 
 ## Ordre métier obligatoire
 1. Stock -> 2. Transferts -> 3. Workflow -> 4. Procurement -> 5. Lots -> 6. Finance -> 7. Triangulation -> 8. Offline.
@@ -120,7 +141,7 @@ Chaque domaine suit : source mapping -> règles métier -> modèle données -> m
 - [x] Comparer les réceptions, mouvements Stock et formulaires historiques aux contrats V2; documenter l'écart de réception vers Stock/Lots et les schémas d'élimination divergents dans [l'analyse Stock V23](./V23-STOCK-SOURCE-ANALYSIS.md).
 - [x] Vérifier le noyau Stock cible contre les spécifications catalogue/inventaire et les tests : 14 tests unitaires et 9 tests PostgreSQL Stock/Transferts passés sur base jetable.
 - [ ] Décider le référentiel d'unités et les conversions, les champs MSI/seuils de réapprovisionnement à porter et leur comportement avant d'étendre le catalogue.
-- [ ] Décider les règles d'intégration réception-Stock/Lots, dont lignes stockables, emplacement, lots/péremption, précision des quantités et rejeu atomique, avant d'étendre l'API ou le schéma.
+- [x] Décider et implémenter le périmètre de réception Procurement→Stock/Lots (lignes produit, unité stricte, entiers, emplacement physique, lot existant, atomicité/rejeu); voir [ADR-0015](../architecture/ADR-0015-procurement-stock-receipt.md). Les conversions, fractions, création/ventilation multi-lots restent hors scope.
 - [ ] Approuver les règles d'inventaire physique, d'ajustement et d'élimination (écarts, motifs, autorisation, transitions, coût, lots et écriture de stock) avant de concevoir leur modèle V2.
 - [x] Traçabilité Lots/expiration, rappels audités, soldes par lot et transferts multi-lots atomiques.
 - [x] Audit transactionnel du cycle de vie des transferts : corrélation `requestId`, états source/destination, mouvements directionnels, instance Workflow et absence de doublons sur rejeu idempotent.
@@ -153,7 +174,7 @@ Chaque domaine suit : source mapping -> règles métier -> modèle données -> m
 - [x] Routes HTTP Procurement/RBAC, tests PostgreSQL des invariants, de la concurrence, de l'idempotence et des exceptions.
 - [x] Contrat OpenAPI des seize opérations Procurement : schémas d'entrée/sortie, filtres paginés, montants décimaux et sécurité Bearer vérifiés sur le document généré.
 - [x] Audit V24 des budgets Procurement, du portail fournisseur et des écarts entre budgets Finance existants et source historique; voir [analyse Workflow/Procurement V24](./V24-WORKFLOW-PROCUREMENT-SOURCE-ANALYSIS.md).
-- [ ] Budgets Procurement, invitations/portail fournisseurs, réception intégrée au stock/Lots et triangulation.
+- [ ] Budgets Procurement, invitations/portail fournisseurs et triangulation.
 
 ### Lots — traçabilité et rappels
 - [x] Configuration produit lot/expiration et lots tenant-scoped avec numérotation unique, idempotence et RLS forcée.
@@ -161,7 +182,7 @@ Chaque domaine suit : source mapping -> règles métier -> modèle données -> m
 - [x] Rappel irréversible, audit transactionnel, permissions RBAC, routes HTTP, tests unitaires/PostgreSQL et documentation ERD/dictionnaire.
 - [x] Contrat OpenAPI des quatre opérations Lots : filtres, dates, balance par emplacement, réponses réelles et sécurité Bearer.
 - [x] Auditer les attributs historiques de chaîne du froid et confirmer l'absence d'événements température dans la cible; voir [analyse V25–V27](./V25-V27-DOMAIN-GAP-ANALYSIS.md).
-- [ ] Administration des paramètres produit, rappels par Workflow, chaîne du froid et intégration des réceptions fournisseurs.
+- [ ] Administration des paramètres produit, rappels par Workflow, chaîne du froid et extensions de réception hors du périmètre borné par ADR-0015.
 
 ### Finance — budgets, journaux et paiements
 - [x] Plan comptable tenant-scoped et immuable avec RBAC Finance.
@@ -185,3 +206,30 @@ Chaque domaine suit : source mapping -> règles métier -> modèle données -> m
 - [x] Contrat OpenAPI des six opérations Offline : appareils, synchronisation, outbox, acquittement, schémas, séquences, erreurs et sécurité Bearer.
 - [x] Auditer l'écart V27 entre la synchronisation générique historique et les trois commandes métier Offline V2; voir [analyse V25–V27](./V25-V27-DOMAIN-GAP-ANALYSIS.md).
 - [ ] Versions optimistes par ressource, tombstones métier, stratégies de résolution explicite et réplication lecture/écriture des autres commandes.
+
+## Gate de production — mise à jour du 26 novembre 2026
+- [x] Rejouer les contrôles locaux sans PostgreSQL : `check:no-ts`, build (96 fichiers JS), unitaires (83/83), web (7/7) et audit npm (0 vulnérabilité signalée).
+- [ ] Qualifier la fin de processus Playwright sur Windows : les deux scénarios mock affichent OK, mais la commande reste suspendue et a été interrompue manuellement (code 1).
+- [ ] Lever la gate PostgreSQL par un scan Trivy complet sans finding High/Critical. Le scan du candidat officiel 16.16 `sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d` a terminé avec échec; `gosu` 1.20 / Go 1.24.6 est toujours présent. Ne pas changer le digest CI avant scan et intégrations PostgreSQL réussis.
+- [ ] Rétablir une CI distante vérifiable et qualifier les images API, migration et web courantes; aucun remote Git n'est configuré dans ce checkout.
+- [ ] Identifier l'environnement cible et ses responsables; approuver sauvegarde/restauration, chiffrement, rétention, RPO/RTO, secrets/rotations, CORS/TLS, CSP/XSS, observabilité et rollback avant le GO production.
+- [ ] Faire valider le périmètre fonctionnel MVP et les arbitrages métier nécessaires avant tout portage V23–V27 hors scope courant.
+
+Voir le [suivi de qualification du 26 novembre](./PRODUCTION-READINESS-2026-11-26.md). Aucun schéma ou contrat API n'a changé pendant cette qualification.
+
+### Supplément de qualification — 26 novembre 2026
+
+Les items locaux E2E mock suspendu et PostgreSQL vulnérable ci-dessus sont supersédés : exécution mock 2/2 code 0; base initiale 27 High/Critical; image durcie locale 0 High/Critical, avec 48/48 tests PostgreSQL d'intégration et 2/2 E2E réels réussis. L'image et son intégration au workflow sont préparées dans le suivi `PRODUCTION-READINESS-2026-11-26.md`. À faire avant release : exécuter le workflow CI réellement sur le dépôt distant, puis fermer les gates d'environnement cible, sauvegarde/restauration/RPO/RTO, TLS/CORS/CSP, rotation des secrets, observabilité et approbations du périmètre métier.
+### Supplément CI et scans des images — 26 novembre 2026
+
+Les précédents constats de vulnérabilité des images API/migration/web sont supersédés : les trois avaient chacune une HIGH dans `libzstd1` du digest Distroless Debian 13.7; après mise à jour des Dockerfiles vers l'image officielle Debian 13.8, les quatre images CI (API, migration, web, PostgreSQL) passent le filtre Trivy CRITICAL/HIGH avec zéro finding. Les images finales passent leurs smokes; actionlint est propre après correction des trois variables de boucle inutilisées. Les tests actuellement rejoués sont documentés dans `PRODUCTION-READINESS-2026-11-26.md`. Il reste à exécuter la CI sur le dépôt distant (remote absent), identifier/approuver l'environnement et les responsables, exercer sauvegarde/restauration/rollback, définir RPO/RTO, secrets/rotation, CORS/TLS/CSP/XSS et observabilité, puis confirmer les arbitrages métier.
+
+Qualification locale finale : PostgreSQL jetable démarré depuis l'image finale, 24 migrations appliquées par l'image migrator finale, puis image API finale répondant HTTP 200 sur `/api/v1/health`. Aucun remote Git n'est configuré; ne pas clôturer le gate de CI distante ni le GO production.
+
+### Correction du health gate CI PostgreSQL — 27 novembre 2026
+
+- [x] Stabiliser la détection PostgreSQL CI contre le postmaster temporaire `initdb` : deux requêtes SQL valides séparées de cinq secondes; provisioning SQL avec arrêt sur erreur.
+- [x] Remplacer les mots de passe fixes du job CI par des credentials DB aléatoires, distincts et masqués pour chaque run.
+- [x] Rejouer localement le flux CI des images finales : rôle bootstrap, provisioning runtime/migrator, 24 migrations et health API 200; actionlint sans erreur.
+- [ ] Exécuter la CI distante. `package.json` déclare `https://github.com/mamsystemsne-tech/sigasp.git`, mais `git ls-remote ... HEAD` ne retourne aucune référence et aucun remote local n'est configuré; confirmer le dépôt à utiliser.
+- [ ] Fermer les gates Docker/VM : OS/hôte, domaine/TLS, réseau/proxy, secrets, sauvegardes/RPO-RTO, supervision et responsables d'exploitation.

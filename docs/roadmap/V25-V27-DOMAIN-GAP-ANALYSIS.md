@@ -44,12 +44,13 @@ historique n'a été exécutée. Aucun code, API ou schéma n'est modifié.
   [`invoicing/routes.js`](../../SIGASP/backend/src/modules/invoicing/routes.js)
   énumère des ressources facture et états génériques, mais ne spécifie pas les
   tolérances ni le traitement métier d'un rapprochement à trois voies.
-- Le test d'acceptation complet demande
-  [un parcours Procurement → Stock → facture](../testing/TEST-STRATEGY.md),
-  mais la réception Procurement V2 ne crée pas de mouvement Stock/Lot
-  ([analyse V23](./V23-STOCK-SOURCE-ANALYSIS.md)). Aucun fichier de test E2E
-  dédié n'existe dans `apps/api/test`. Ce parcours est donc un objectif futur,
-  pas une validation actuellement exécutée.
+- Le parcours transversal Procurement → Stock/Lots → facture est maintenant
+  couvert au niveau service/PostgreSQL dans
+  [`procurement.integration.spec.js`](../../apps/api/test/procurement.integration.spec.js),
+  selon le périmètre borné par
+  [ADR-0015](../architecture/ADR-0015-procurement-stock-receipt.md). Il ne
+  constitue pas un test HTTP/RBAC de bout en bout et ne valide pas les
+  politiques de rapprochement à trois voies décrites ci-dessous.
 
 Les décisions nécessaires incluent les tolérances quantitatives et financières,
 les règles d'arrondi/taxe, les réceptions partielles, les doublons, les motifs

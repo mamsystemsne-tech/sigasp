@@ -1,0 +1,51 @@
+# ADR-0017 — Packaging local du MVP web/API
+
+Statut : adopté pour le packaging MVP; ne vaut pas autorisation ni certification de production.
+
+## Contexte
+
+SIGASP livre deux workspaces exécutables (NestJS/Knex et Next.js) et un
+PostgreSQL Compose. Le web doit être disponible en développement et en image
+standalone sans modifier les contrats API, le schéma ni le volume PostgreSQL.
+
+## Décisions
+
+- Conserver les ports API `3000`, web `3001` et PostgreSQL `5432`; les tests
+  Playwright gardent leurs ports isolés `3100/3101`.
+- `npm run dev` démarre les workspaces API et web ensemble. Les scripts
+  `dev:api`, `dev:web`, `build:api`, `build:web` et les tests web restent
+  invocables séparément.
+- Construire le web avec `output: "standalone"` et tracer les dépendances
+  depuis la racine monorepo. Les images runtime API, migration et web utilisent
+  Node 22 distroless non-root; le service web est read-only et n'a qu'un `tmpfs`
+  pour le cache Next.js.
+- Utiliser les images locales `sigasp-api:local`,
+  `sigasp-api-migrate:local` et `sigasp-web:local`. Compose publie les ports
+  hôte sur `127.0.0.1` et garde le nom/projet et le volume PostgreSQL actuels.
+- Intégrer `NEXT_PUBLIC_SIGASP_API_URL` au build du web, car le navigateur doit
+  joindre l'API via une URL publique, et autoriser l'origine web dans
+  `CORS_ORIGINS`. Cette URL n'est pas un secret.
+- Garder la migration Knex comme action explicite (`docker:migrate`), avant
+  le démarrage API/web. `docker:up` ne modifie pas implicitement la base.
+- Réutiliser uniquement les éléments CSS Gull utiles au shell SIGASP
+  (palette, Nunito déjà locale, focus et sélection) et les trois images
+  effectivement référencées. Ne pas ajouter Tailwind ou recopier les styles,
+  plugins, polices distantes et assets de composants non utilisés.
+
+## Conséquences et limites
+
+- Si un port hôte est modifié, `NEXT_PUBLIC_SIGASP_API_URL` et `CORS_ORIGINS`
+  doivent être ajustés ensemble. Les ports Compose restent locaux; un reverse
+  proxy TLS est requis pour l'exposition externe.
+- Le web conserve l'image standalone, mais les pages sont maintenant rendues
+  dynamiquement pour générer un nonce CSP par réponse. Le prérendu/ISR n'est
+  plus utilisé; ne pas mettre en cache les réponses HTML nonce au CDN. Mesurer
+  la charge SSR et définir la politique du reverse proxy avant exposition.
+- Le changement ne modifie ni route, contrat OpenAPI, table, migration, rôle,
+  permission ou donnée métier. Le dictionnaire et l'ERD restent inchangés.
+- Le build local et le smoke test d'image peuvent valider le packaging, mais
+  n'attestent pas l'intégration navigateur/API réelle, la CI distante, le scan
+  Trivy, l'accessibilité complète, la restauration de production ni un GO
+  production.
+- La mise à jour des dépendances reste dans les plages majeures déjà déclarées;
+  NestJS 12, dotenv 18 et Lucide 1 restent hors de cette décision.

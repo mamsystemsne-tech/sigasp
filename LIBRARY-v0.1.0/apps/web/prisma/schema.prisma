@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum TaskPriority {
+  BLOCKER
+  HIGH
+  NORMAL
+  LOW
+}
+
+enum TaskStatus {
+  OPEN
+  ON_HOLD
+  RESOLVED
+  DUPLICATE
+  INVALID
+  WONT_FIX
+  CLOSED
+}
+
+model User {
+  id                    String          @id @default(cuid())
+  email                 String          @unique
+  name                  String
+  passwordHash          String
+  role                  Role            @default(USER)
+  isActive              Boolean         @default(true)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  sessions              Session[]
+  events                CalendarEvent[]
+  sentChatMessages      ChatMessage[]   @relation("ChatMessageSender")
+  receivedChatMessages  ChatMessage[]   @relation("ChatMessageRecipient")
+  sentInboxMessages     InboxMessage[]  @relation("InboxMessageSender")
+  receivedInboxMessages InboxMessage[]  @relation("InboxMessageRecipient")
+  invoices              Invoice[]
+  contacts              Contact[]
+  tasks                 Task[]
+  products              Product[]
+  cartItems             CartItem[]
+
+  @@index([role, isActive])
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model AuthLoginAttempt {
+  key             String   @id
+  attempts        Int      @default(0)
+  windowStartedAt DateTime @map("window_started_at")
+
+  @@index([windowStartedAt])
+  @@map("auth_login_attempts")
+}
+
+model CalendarEvent {
+  id          String   @id @default(uuid())
+  ownerId     String   @map("owner_id")
+  title       String
+  description String?
+  startsAt    DateTime @map("starts_at")
+  endsAt      DateTime @map("ends_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, startsAt])
+  @@map("calendar_events")
+}
+
+model ChatMessage {
+  id          String   @id @default(uuid())
+  senderId    String   @map("sender_id")
+  recipientId String   @map("recipient_id")
+  body        String
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  sender      User     @relation("ChatMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User     @relation("ChatMessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([senderId, recipientId, createdAt])
+  @@index([recipientId, senderId, createdAt])
+  @@map("chat_messages")
+}
+
+model InboxMessage {
+  id          String    @id @default(uuid())
+  senderId    String    @map("sender_id")
+  recipientId String    @map("recipient_id")
+  subject     String    @db.VarChar(255)
+  body        String    @db.Text
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  sender      User      @relation("InboxMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User      @relation("InboxMessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, createdAt])
+  @@index([senderId, createdAt])
+  @@map("inbox_messages")
+}
+
+model Invoice {
+  id              String   @id @default(uuid()) @db.Uuid
+  ownerId         String   @map("owner_id") @db.Text
+  number          String   @db.VarChar(64)
+  client          String   @db.VarChar(255)
+  amount          Decimal  @db.Decimal(12, 2)
+  subtotal        Decimal? @db.Decimal(12, 2)
+  taxAmount       Decimal? @map("tax_amount") @db.Decimal(12, 2)
+  lineItems       Json?    @map("line_items") @db.JsonB
+  billFromName    String?  @map("bill_from_name") @db.VarChar(255)
+  billFromEmail   String?  @map("bill_from_email") @db.VarChar(320)
+  billFromAddress String?  @map("bill_from_address") @db.Text
+  billFromPhone   String?  @map("bill_from_phone") @db.VarChar(40)
+  billToEmail     String?  @map("bill_to_email") @db.VarChar(320)
+  billToAddress   String?  @map("bill_to_address") @db.Text
+  billToPhone     String?  @map("bill_to_phone") @db.VarChar(40)
+  status          String   @default("draft") @db.VarChar(32)
+  issuedOn        DateTime @map("issued_on") @db.Date
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  owner           User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, number])
+  @@index([ownerId, status, createdAt])
+  @@map("invoices")
+}
+
+model Contact {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @map("owner_id")
+  name      String   @db.VarChar(120)
+  email     String?  @db.VarChar(320)
+  status    String   @default("offline") @db.VarChar(16)
+  createdAt DateTime @default(now()) @map("created_at")
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, name, id])
+  @@map("contacts")
+}
+
+model Product {
+  id          String     @id @default(uuid()) @db.Uuid
+  ownerId     String     @map("owner_id") @db.Text
+  name        String     @db.VarChar(160)
+  category    String     @db.VarChar(80)
+  description String?    @db.Text
+  photoPath   String?    @map("photo_path") @db.VarChar(512)
+  stockStatus String     @default("in_stock") @map("stock_status") @db.VarChar(32)
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  cartItems   CartItem[]
+
+  @@index([ownerId, createdAt])
+  @@map("products")
+}
+
+model CartItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @map("owner_id") @db.Text
+  productId String   @map("product_id") @db.Uuid
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, productId])
+  @@index([ownerId, updatedAt])
+  @@map("cart_items")
+}
+
+model Task {
+  id          String       @id @default(uuid()) @db.Uuid
+  ownerId     String       @map("owner_id")
+  description String       @db.VarChar(500)
+  priority    TaskPriority @default(NORMAL)
+  status      TaskStatus   @default(OPEN)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+  owner       User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, status, updatedAt])
+  @@map("tasks")
+}

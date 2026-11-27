@@ -1,6 +1,7 @@
 'use strict';
 
 const {
+  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
@@ -10,6 +11,7 @@ const { isDeepStrictEqual } = require('node:util');
 const { randomUUID } = require('node:crypto');
 const { TransactionService } = require('../../database/transaction.service');
 const { WorkflowService } = require('../workflow/workflow.service');
+const { StockService } = require('../stock/stock.service');
 const { ProcurementRepository } = require('./procurement.repository');
 const {
   awardQuoteSchema,
@@ -39,10 +41,11 @@ function formatMinorUnits(minorUnits) {
 }
 
 class ProcurementService {
-  constructor(procurementRepository, transactionService, workflowService) {
+  constructor(procurementRepository, transactionService, workflowService, stockService) {
     this.procurementRepository = procurementRepository;
     this.transactionService = transactionService;
     this.workflowService = workflowService;
+    this.stockService = stockService;
   }
 
   async createSupplier(tenantId, userId, payload) {
@@ -653,6 +656,7 @@ class ProcurementService {
         line.id,
         decimalUnits(line.quantity),
       ]));
+      const orderLineById = new Map(orderLines.map((line) => [line.id, line]));
       for (const line of receipt.lines) {
         const received = (receivedByLine.get(line.purchaseOrderLineId) || 0n)
           + decimalUnits(line.quantityReceived);
@@ -660,6 +664,37 @@ class ProcurementService {
           throw new ConflictException({
             code: 'PROCUREMENT_RECEIPT_EXCEEDS_ORDER',
             message: 'La quantité réceptionnée dépasserait la quantité commandée.',
+          });
+        }
+      }
+      for (const line of receipt.lines) {
+        const orderLine = orderLineById.get(line.purchaseOrderLineId);
+        if (!orderLine.productId) {
+          if (line.locationId || line.lotId) {
+            throw new BadRequestException({
+              code: 'PROCUREMENT_NON_STOCK_LINE_HAS_STOCK_TARGET',
+              message: 'Une ligne sans produit ne peut cibler un emplacement ou un lot.',
+            });
+          }
+          continue;
+        }
+        if (!line.locationId) {
+          throw new BadRequestException({
+            code: 'PROCUREMENT_STOCK_LOCATION_REQUIRED',
+            message: 'Un emplacement est requis pour chaque ligne stockable.',
+          });
+        }
+        const quantityInMilliUnits = decimalUnits(line.quantityReceived);
+        if (quantityInMilliUnits % 1000n !== 0n) {
+          throw new BadRequestException({
+            code: 'PROCUREMENT_STOCK_QUANTITY_NOT_INTEGER',
+            message: 'Le stock accepte uniquement des quantités entières; aucun arrondi n’est appliqué.',
+          });
+        }
+        if (quantityInMilliUnits / 1000n > 2147483647n) {
+          throw new BadRequestException({
+            code: 'PROCUREMENT_STOCK_QUANTITY_OUT_OF_RANGE',
+            message: 'La quantité dépasse la capacité du ledger Stock.',
           });
         }
       }
@@ -689,6 +724,49 @@ class ProcurementService {
           message: 'Le numéro de réception est déjà utilisé.',
         });
       }
+      const stockEntriesByOrderLine = new Map();
+      for (const line of receipt.lines) {
+        const orderLine = orderLineById.get(line.purchaseOrderLineId);
+        if (!orderLine.productId) continue;
+
+        const quantity = Number(decimalUnits(line.quantityReceived) / 1000n);
+        const entry = await this.stockService.recordMovementInTransaction(
+          tenant,
+          actorUserId,
+          {
+            productId: orderLine.productId,
+            locationId: line.locationId,
+            lotId: line.lotId,
+            operation: 'IN',
+            quantity,
+            referenceCode: receipt.receiptNumber,
+            reason: `Réception achat ${receipt.receiptNumber}`,
+            idempotencyKey: randomUUID(),
+            metadata: {
+              source: 'procurement.receipt',
+              receiptId: created.id,
+              purchaseOrderLineId: line.purchaseOrderLineId,
+            },
+          },
+          trx,
+          { expectedUnit: orderLine.unit, requirePhysicalLocation: true },
+        );
+        stockEntriesByOrderLine.set(line.purchaseOrderLineId, entry.id);
+      }
+      await this.procurementRepository.createReceiptLines({
+        tenantId: tenant,
+        receiptId: created.id,
+        purchaseOrderId: id,
+        lines: receipt.lines.map((line) => ({
+          ...line,
+          stockEntryId: stockEntriesByOrderLine.get(line.purchaseOrderLineId) || null,
+        })),
+      }, trx);
+      const recordedReceipt = await this.procurementRepository.getReceipt(
+        tenant,
+        created.id,
+        trx,
+      );
       await this.procurementRepository.recordAudit({
         tenantId: tenant,
         actorUserId,
@@ -697,11 +775,11 @@ class ProcurementService {
         entityId: created.id,
         metadata: {
           purchaseOrderId: id,
-          lineCount: created.lines.length,
+          lineCount: recordedReceipt.lines.length,
           receiptNumber: created.receiptNumber,
         },
       }, trx);
-      return created;
+      return recordedReceipt;
     });
   }
 
@@ -982,12 +1060,16 @@ class ProcurementService {
       .map((line) => ({
         purchaseOrderLineId: line.purchaseOrderLineId,
         quantityReceived: line.quantityReceived,
+        locationId: line.locationId || null,
+        lotId: line.lotId || null,
       }))
       .sort((left, right) => left.purchaseOrderLineId.localeCompare(right.purchaseOrderLineId));
     const requestedLines = requested.lines
       .map((line) => ({
         purchaseOrderLineId: line.purchaseOrderLineId,
         quantityReceived: line.quantityReceived,
+        locationId: line.locationId || null,
+        lotId: line.lotId || null,
       }))
       .sort((left, right) => left.purchaseOrderLineId.localeCompare(right.purchaseOrderLineId));
     const matches = existing
@@ -1110,6 +1192,7 @@ class ProcurementService {
 Inject(ProcurementRepository)(ProcurementService, undefined, 0);
 Inject(TransactionService)(ProcurementService, undefined, 1);
 Inject(WorkflowService)(ProcurementService, undefined, 2);
+Inject(StockService)(ProcurementService, undefined, 3);
 Injectable()(ProcurementService);
 
 module.exports = { ProcurementService };

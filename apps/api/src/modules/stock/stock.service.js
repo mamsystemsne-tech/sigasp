@@ -148,142 +148,165 @@ class StockService {
 
   async recordMovement(tenantId, userId, payload) {
     const tenant = uuidSchema.parse(tenantId);
+    const requestedMovement = createStockEntrySchema.parse(payload);
+    return this.transactionService.runForTenant(
+      tenant,
+      (trx) => this.recordMovementInTransaction(
+        tenant,
+        userId,
+        requestedMovement,
+        trx,
+      ),
+    );
+  }
+
+  async recordMovementInTransaction(tenantId, userId, payload, trx, options = {}) {
+    const tenant = uuidSchema.parse(tenantId);
     const createdBy = userId == null ? null : uuidSchema.parse(userId);
     const requestedMovement = createStockEntrySchema.parse(payload);
+    const requestedLocation = requestedMovement.locationId
+      ? await this.stockRepository.lockLocation(tenant, requestedMovement.locationId, trx)
+      : await this.stockRepository.ensureUnallocatedLocation(tenant, trx);
+    if (!requestedLocation || !requestedLocation.is_active) {
+      throw new NotFoundException({
+        code: 'LOCATION_NOT_FOUND',
+        message: 'Emplacement introuvable ou inactif.',
+      });
+    }
+    if (options.requirePhysicalLocation && requestedLocation.is_virtual) {
+      throw new ConflictException({
+        code: 'PHYSICAL_LOCATION_REQUIRED',
+        message: 'Un emplacement physique est requis pour une réception Procurement.',
+      });
+    }
+    const movement = {
+      ...requestedMovement,
+      lotId: requestedMovement.lotId || null,
+      locationId: requestedLocation.id,
+      usesLegacyLocation: !requestedMovement.locationId,
+    };
 
-    return this.transactionService.runForTenant(tenant, async (trx) => {
-      const requestedLocation = requestedMovement.locationId
-        ? await this.stockRepository.lockLocation(tenant, requestedMovement.locationId, trx)
-        : await this.stockRepository.ensureUnallocatedLocation(tenant, trx);
-      if (!requestedLocation || !requestedLocation.is_active) {
-        throw new NotFoundException({
-          code: 'LOCATION_NOT_FOUND',
-          message: 'Emplacement introuvable ou inactif.',
-        });
-      }
-      const movement = {
-        ...requestedMovement,
-        lotId: requestedMovement.lotId || null,
-        locationId: requestedLocation.id,
-        usesLegacyLocation: !requestedMovement.locationId,
-      };
+    const existing = await this.stockRepository.findEntryByIdempotencyKey(
+      tenant,
+      movement.idempotencyKey,
+      trx,
+    );
+    if (existing) return this.resolveIdempotentReplay(existing, movement, createdBy);
 
-      const existing = await this.stockRepository.findEntryByIdempotencyKey(
-        tenant,
-        movement.idempotencyKey,
-        trx,
-      );
-      if (existing) return this.resolveIdempotentReplay(existing, movement, createdBy);
+    const product = await this.stockRepository.lockProduct(tenant, movement.productId, trx);
+    if (!product || !product.is_active) {
+      throw new NotFoundException({
+        code: 'PRODUCT_NOT_FOUND',
+        message: 'Produit introuvable ou inactif.',
+      });
+    }
+    if (options.expectedUnit !== undefined && product.unit !== options.expectedUnit) {
+      throw new ConflictException({
+        code: 'PRODUCT_UNIT_MISMATCH',
+        message: 'L’unité de la ligne de commande diffère de celle du produit.',
+      });
+    }
 
-      const product = await this.stockRepository.lockProduct(tenant, movement.productId, trx);
-      if (!product || !product.is_active) {
-        throw new NotFoundException({
-          code: 'PRODUCT_NOT_FOUND',
-          message: 'Produit introuvable ou inactif.',
-        });
-      }
+    const concurrentReplay = await this.stockRepository.findEntryByIdempotencyKey(
+      tenant,
+      movement.idempotencyKey,
+      trx,
+    );
+    if (concurrentReplay) {
+      return this.resolveIdempotentReplay(concurrentReplay, movement, createdBy);
+    }
 
-      const concurrentReplay = await this.stockRepository.findEntryByIdempotencyKey(
-        tenant,
-        movement.idempotencyKey,
-        trx,
-      );
-      if (concurrentReplay) {
-        return this.resolveIdempotentReplay(concurrentReplay, movement, createdBy);
-      }
+    const tracksLots = product.lot_tracking_enabled === true;
+    if (tracksLots && !movement.lotId) {
+      throw new ConflictException({
+        code: 'LOT_REQUIRED',
+        message: 'Un lot est requis pour ce produit.',
+      });
+    }
+    if (!tracksLots && movement.lotId) {
+      throw new ConflictException({
+        code: 'PRODUCT_NOT_LOT_TRACKED',
+        message: 'Ce produit ne suit pas les mouvements par lot.',
+      });
+    }
 
-      const tracksLots = product.lot_tracking_enabled === true;
-      if (tracksLots && !movement.lotId) {
-        throw new ConflictException({
-          code: 'LOT_REQUIRED',
-          message: 'Un lot est requis pour ce produit.',
-        });
-      }
-      if (!tracksLots && movement.lotId) {
-        throw new ConflictException({
-          code: 'PRODUCT_NOT_LOT_TRACKED',
-          message: 'Ce produit ne suit pas les mouvements par lot.',
-        });
-      }
-
-      if (movement.lotId) {
-        const lot = await this.stockRepository.lockLot(
-          tenant,
-          movement.productId,
-          movement.lotId,
-          trx,
-        );
-        if (!lot) {
-          throw new NotFoundException({
-            code: 'LOT_NOT_FOUND',
-            message: 'Lot introuvable pour ce produit.',
-          });
-        }
-        if (lot.status !== 'active') {
-          throw new ConflictException({
-            code: 'LOT_RECALLED',
-            message: 'Un lot rappelé ne peut plus être mouvementé.',
-          });
-        }
-        if (lot.isExpired) {
-          throw new ConflictException({
-            code: 'LOT_EXPIRED',
-            message: 'Un lot expiré ne peut plus être mouvementé.',
-          });
-        }
-        if (product.expiry_tracking_enabled === true && !lot.expires_on) {
-          throw new ConflictException({
-            code: 'LOT_EXPIRY_REQUIRED',
-            message: 'Une date d’expiration est requise pour ce produit.',
-          });
-        }
-      }
-
-      const currentStock = await this.stockRepository.getCurrentStock(
+    if (movement.lotId) {
+      const lot = await this.stockRepository.lockLot(
         tenant,
         movement.productId,
-        trx,
-        requestedLocation,
         movement.lotId,
+        trx,
       );
-      if (movement.operation === 'OUT' && currentStock < movement.quantity) {
-        throw new ConflictException({
-          code: 'INSUFFICIENT_STOCK',
-          currentStock,
-          requested: movement.quantity,
+      if (!lot) {
+        throw new NotFoundException({
+          code: 'LOT_NOT_FOUND',
+          message: 'Lot introuvable pour ce produit.',
         });
       }
-
-      const result = await this.stockRepository.createEntry({
-        ...movement,
-        tenantId: tenant,
-        createdBy,
-      }, trx);
-
-      if (!result.entry) {
-        throw new Error('Insertion de mouvement sans résultat après conflit idempotent.');
+      if (lot.status !== 'active') {
+        throw new ConflictException({
+          code: 'LOT_RECALLED',
+          message: 'Un lot rappelé ne peut plus être mouvementé.',
+        });
       }
-      if (!result.created) {
-        return this.resolveIdempotentReplay(result.entry, movement, createdBy);
+      if (lot.isExpired) {
+        throw new ConflictException({
+          code: 'LOT_EXPIRED',
+          message: 'Un lot expiré ne peut plus être mouvementé.',
+        });
       }
+      if (product.expiry_tracking_enabled === true && !lot.expires_on) {
+        throw new ConflictException({
+          code: 'LOT_EXPIRY_REQUIRED',
+          message: 'Une date d’expiration est requise pour ce produit.',
+        });
+      }
+    }
 
-      await this.stockRepository.recordAudit({
-        tenantId: tenant,
-        actorUserId: createdBy,
-        action: 'stock.movement.recorded',
-        entityType: 'stock_entry',
-        entityId: result.entry.id,
-        metadata: {
-          productId: movement.productId,
-          lotId: movement.lotId,
-          operation: movement.operation,
-          quantity: movement.quantity,
-          referenceCode: movement.referenceCode,
-        },
-      }, trx);
+    const currentStock = await this.stockRepository.getCurrentStock(
+      tenant,
+      movement.productId,
+      trx,
+      requestedLocation,
+      movement.lotId,
+    );
+    if (movement.operation === 'OUT' && currentStock < movement.quantity) {
+      throw new ConflictException({
+        code: 'INSUFFICIENT_STOCK',
+        currentStock,
+        requested: movement.quantity,
+      });
+    }
 
-      return result.entry;
-    });
+    const result = await this.stockRepository.createEntry({
+      ...movement,
+      tenantId: tenant,
+      createdBy,
+    }, trx);
+
+    if (!result.entry) {
+      throw new Error('Insertion de mouvement sans résultat après conflit idempotent.');
+    }
+    if (!result.created) {
+      return this.resolveIdempotentReplay(result.entry, movement, createdBy);
+    }
+
+    await this.stockRepository.recordAudit({
+      tenantId: tenant,
+      actorUserId: createdBy,
+      action: 'stock.movement.recorded',
+      entityType: 'stock_entry',
+      entityId: result.entry.id,
+      metadata: {
+        productId: movement.productId,
+        lotId: movement.lotId,
+        operation: movement.operation,
+        quantity: movement.quantity,
+        referenceCode: movement.referenceCode,
+      },
+    }, trx);
+
+    return result.entry;
   }
 
   async getCurrentStock(tenantId, productId, locationId = null, lotId = null) {

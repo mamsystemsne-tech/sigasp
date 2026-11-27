@@ -1,6 +1,7 @@
 services:
   db:
-    image: postgres:16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e
+    image: sigasp-postgres:local
+    build: { context: ., dockerfile: docker/postgres/Dockerfile }
     user: postgres
     restart: unless-stopped
     read_only: true
@@ -18,7 +19,7 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
       MIGRATION_DATABASE_USER: ${MIGRATION_DATABASE_USER:?Set MIGRATION_DATABASE_USER in .env}
       MIGRATION_DATABASE_PASSWORD: ${MIGRATION_DATABASE_PASSWORD:?Set MIGRATION_DATABASE_PASSWORD in .env}
-    ports: ["127.0.0.1:5432:5432"]
+    ports: ["127.0.0.1:${POSTGRES_PUBLISHED_PORT:-5432}:5432"]
     volumes:
       - sigasp_pgdata:/var/lib/postgresql/data
       - ./scripts/postgres/10-create-application-roles.sh:/docker-entrypoint-initdb.d/10-create-application-roles.sh:ro
@@ -29,6 +30,7 @@ services:
       timeout: 3s
       retries: 20
   api:
+    image: sigasp-api:local
     build: { context: ., dockerfile: apps/api/Dockerfile }
     restart: unless-stopped
     read_only: true
@@ -49,8 +51,8 @@ services:
       DATABASE_SSL: 'false'
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
       MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?Set MFA_ENCRYPTION_KEY in .env}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
-    ports: ["127.0.0.1:3000:3000"]
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3001}
+    ports: ["127.0.0.1:${API_PUBLISHED_PORT:-3000}:3000"]
     depends_on: { db: { condition: service_healthy } }
     healthcheck:
       test: ["CMD","/nodejs/bin/node","-e","fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -58,6 +60,7 @@ services:
       timeout: 4s
       retries: 10
   migrate:
+    image: sigasp-api-migrate:local
     build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
     profiles: ["tools"]
     environment:
@@ -71,5 +74,33 @@ services:
       MIGRATION_DATABASE_PASSWORD: ${MIGRATION_DATABASE_PASSWORD:?Set MIGRATION_DATABASE_PASSWORD in .env}
       DATABASE_SSL: 'false'
     depends_on: { db: { condition: service_healthy } }
+  web:
+    image: sigasp-web:local
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_SIGASP_API_URL: ${NEXT_PUBLIC_SIGASP_API_URL:-http://localhost:3000/api/v1}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /workspace/apps/web/.next/cache:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      NEXT_TELEMETRY_DISABLED: '1'
+    ports: ["127.0.0.1:${WEB_PUBLISHED_PORT:-3001}:3000"]
+    depends_on: { api: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD","/nodejs/bin/node","-e","fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
 volumes:
   sigasp_pgdata:

@@ -148,6 +148,14 @@ const createReceiptRequestSchema = {
         properties: {
           purchaseOrderLineId: uuid,
           quantityReceived: quantity,
+          locationId: {
+            ...uuid,
+            description: 'Required when the purchase-order line has a product.',
+          },
+          lotId: {
+            ...uuid,
+            description: 'Required for products configured for lot tracking.',
+          },
         },
       },
     },
@@ -525,11 +533,21 @@ const receiptResponseSchema = {
       type: 'array',
       items: {
         type: 'object',
-        required: ['id', 'purchaseOrderLineId', 'quantityReceived'],
+        required: [
+          'id',
+          'purchaseOrderLineId',
+          'quantityReceived',
+          'stockEntryId',
+          'locationId',
+          'lotId',
+        ],
         properties: {
           id: uuid,
           purchaseOrderLineId: uuid,
           quantityReceived: quantity,
+          stockEntryId: { ...uuid, nullable: true },
+          locationId: { ...uuid, nullable: true },
+          lotId: { ...uuid, nullable: true },
         },
       },
     },

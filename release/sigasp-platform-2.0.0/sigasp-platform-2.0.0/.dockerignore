@@ -1,7 +1,0 @@
-.git
-node_modules
-**/node_modules
-.env
-coverage
-test-results
-.gitignore

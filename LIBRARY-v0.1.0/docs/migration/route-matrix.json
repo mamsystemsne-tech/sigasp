@@ -1,0 +1,1416 @@
+{
+  "source_layout": "Gull-layout-sidebar-large",
+  "source_layout_variants": [
+    "Gull-layout-sidebar-large (layout1)",
+    "Gull-layout-sidebar-compact",
+    "Gull-layout-sidebar-compact (layout2)",
+    "Gull-layout-sidebar-large",
+    "Gull-layout-sidebar-vertical (layout4, sidebar-full; wide shell equivalent)",
+    "Gull-layout-sidebar-large RTL (blank-rtl.html)"
+  ],
+  "source_framework": "Gull Angular template + historical Next.js migration",
+  "target_framework": "Next.js App Router, JavaScript, Tailwind CSS, shadcn/ui, Lucide React",
+  "policy": "TEMPLATE is reference-only; new runtime code belongs in root apps/web. Historical target pages are not automatically accepted as migrated.",
+  "routes": [
+    {
+      "source_route": "/",
+      "target_route": "/dashboard/v1",
+      "status": "migrated-route-alias",
+      "source_reference": "TEMPLATE/apps/web/app/page.jsx",
+      "target_reference": "apps/web/app/page.js",
+      "validation": "root-redirects-to-protected-dashboard-tests-pass"
+    },
+    {
+      "source_route": "/calendar",
+      "target_route": "/calendar",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/calendar.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/calendar-two.html",
+        "TEMPLATE/gull/html/src/layout3/calendar.html",
+        "TEMPLATE/gull/html/src/layout4/calendar.html",
+        "TEMPLATE/gull/html/src/layout1/calendar.html",
+        "TEMPLATE/gull/html/src/layout2/calendar.html"
+      ],
+      "target_reference": "apps/web/app/(protected)/calendar/page.js",
+      "validation": "targeted-5-full-133-lint-pointer-move-resize-keyboard-edit-authenticated-http-patch-time-duration-multiday-render-qa-cleanup-responsive-6-widths-no-overflow-pass;postgresql-owner-isolation-range-overlap-and-exclusive-end-boundary-integration-pass;calendar-two-html-template-list-and-create-modal-structurally-covered-by-persisted-target;new-source-visual-comparison-pending;pixel-perfect-fullcalendar-parity-not-claimed;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial"
+    },
+    {
+      "source_route": "/todo",
+      "target_route": "/todo",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/toDo.html; TEMPLATE/gull/html/src/assets/js/todo.script.js",
+      "target_reference": "apps/web/app/(protected)/todo/page.js",
+      "validation": "local-browser-storage-add-toggle-remove-text-rendering-safe-empty-state-and-keyboard-controls;storage-read-write-failure-status-and-no-overwrite-on-unreadable-data;mig092-targeted-1-full-suite-174-lint-build-115-pass-2026-11-03;responsive-browser-review-pending;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/toDo.html",
+        "TEMPLATE/gull/html/src/layout3/todo-list.html",
+        "TEMPLATE/gull/html/src/layout4/todo-list.html",
+        "TEMPLATE/gull/html/src/layout4/toDo.html",
+        "TEMPLATE/gull/html/src/layout1/todo-list.html",
+        "TEMPLATE/gull/html/src/layout1/toDo.html",
+        "TEMPLATE/gull/html/src/layout2/todo-list.html",
+        "TEMPLATE/gull/html/src/layout2/toDo.html"
+      ]
+    },
+    {
+      "source_route": "/search-result",
+      "target_route": "/search",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/search-result.html",
+      "target_reference": "apps/web/app/(protected)/search/page.js",
+      "validation": "fake-vue-results-replaced-by-live-filter-over-static-known-library-destination-index;no-business-data-search-claim;covered-by-global-suite-174-lint-and-build-115-pass-2026-11-03;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/search-result.html",
+        "TEMPLATE/gull/html/src/layout4/search-result.html",
+        "TEMPLATE/gull/html/src/layout1/search-result.html",
+        "TEMPLATE/gull/html/src/layout2/search-result.html"
+      ]
+    },
+    {
+      "source_route": "/task-manager",
+      "target_route": "/tasks/board",
+      "status": "migrated-partial-owner-scoped-task-board-team-assignment-and-visual-review-pending",
+      "source_reference": "TEMPLATE/gull/html/src/task-manager-2.html; TEMPLATE/gull/html/src/assets/js/task-manager.js",
+      "target_reference": "apps/web/app/(protected)/tasks/board/page.js",
+      "validation": "MIG-182-owner-scoped-task-card-view-date-today-yesterday-week-month-year-utc-status-priority-filters-search-pagination-updates-description-edit-and-confirmed-delete;fake-gull-cards-omitted;team-assignment-not-modeled-no-team-membership-contract;targeted-6-full-suite-207-lint-pass-production-build-116-pass;responsive-visual-review-pending-browser-host-unavailable-2026-11-08",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/task-manager.html",
+        "TEMPLATE/gull/html/src/layout4/task-manager.html",
+        "TEMPLATE/gull/html/src/layout1/task-manager.html",
+        "TEMPLATE/gull/html/src/layout2/task-manager.html"
+      ]
+    },
+    {
+      "source_route": "/task-manager/list",
+      "target_route": "/tasks/list",
+      "status": "migrated-partial-owner-scoped-task-list-team-assignment-and-visual-review-pending",
+      "source_reference": "TEMPLATE/gull/html/src/task-manager-list.html; TEMPLATE/gull/html/src/assets/js/task-manager-list.js",
+      "target_reference": "apps/web/app/(protected)/tasks/list/page.js",
+      "validation": "MIG-182-owner-scoped-task-crud-search-priority-status-pagination-page-size-15-25-50-75-100-filtered-result-count-and-description-edit;fake-gull-rows-omitted;team-assignment-not-modeled-no-team-membership-contract;targeted-6-full-suite-207-lint-pass-production-build-116-pass;responsive-visual-review-pending-browser-host-unavailable-2026-11-08",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/task-manager-list.html",
+        "TEMPLATE/gull/html/src/layout4/task-manager-list.html",
+        "TEMPLATE/gull/html/src/layout1/task-manager-list.html",
+        "TEMPLATE/gull/html/src/layout2/task-manager-list.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-line",
+      "target_route": "/charts/apex-line",
+      "status": "migrated-partial-owner-scoped-invoice-sales-product-creation-brush-other-charts-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexLineCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-line/page.js",
+      "validation": "MIG-138-owner-scoped-invoice-sales-line-chart;MIG-183-owner-scoped-product-creation-trend-second-panel-UTC-monthly-counts-and-accessible-table;MIG-185-owner-scoped-product-creation-range-brush-panel-index-6;MIG-203-owner-scoped-paid-invoice-rolling-six-month-and-year-zoom-panel-index-2;targeted-9-suite-225-lint-pass-build-116-pass;four-of-eight-panels-data-backed;responsive-visual-review-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexLineCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexLineCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexLineCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexLineCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-radar",
+      "target_route": "/charts/apex-radar",
+      "status": "migrated-partial-owner-scoped-invoice-radar-layout-variants-visual-review-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexRadarCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-radar/page.js",
+      "validation": "MIG-151-owner-scoped-annual-invoice-counts-by-status-panel-0;MIG-156-owner-scoped-quarterly-status-counts-multi-series-panel-1;MIG-158-owner-scoped-quarterly-paid-invoice-amounts-panel-2;MIG-206-all-five-gull-html-editions-contain-same-three-panels;targeted-4-pass;full-suite-232-lint-pass-build-117-pass;playwright-1-authenticated-chromium-1.65-six-widths-three-accessible-tables-no-overflow-and-cleanup-pass;360-and-1440-screenshots-visually-inspected;runner-exit-partial;pixel-comparison-to-gull-pending;MIG-206-source-structure-five-editions-three-panels;radar-chart-width-corrected-tables-below-chart;unit-232-pass-lint-pass-build-117-pass;playwright-authenticated-chromium-assertions-1-ok-six-widths-three-accessible-tables-no-overflow;gull-source-and-target-captures-inspected-360-1440;fixtures-clean-zero;runner-interrupted-after-ok-exit-partial;remaining-four-layout-visual-review-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexRadarCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexRadarCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexRadarCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexRadarCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-area",
+      "target_route": "/charts/apex-area",
+      "status": "migrated-partial-invoice-backed-area-chart-other-sources-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexAreaCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-area/page.js",
+      "validation": "MIG-139-owner-scoped-invoice-sales-area-chart-panel-0;MIG-188-owner-scoped-paid-sales-spline-area-panel-1-smoothed-bezier-and-accessible-table;MIG-189-owner-scoped-paid-sales-timeline-area-panel-2-gradient-monthly-axis-source-range-buttons-were-commented;MIG-190-owner-scoped-status-stacked-area-panel-4-with-accessible-table;targeted-6-full-suite-208-lint-pass-production-build-116-pass;two-area-variants-pending;responsive-visual-review-pending-browser-host-unavailable-2026-11-08",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexAreaCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexAreaCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexAreaCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexAreaCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-bar",
+      "target_route": "/charts/apex-bar",
+      "status": "migrated-partial-owner-scoped-invoice-status-bars-one-negative-series-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexBarCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-bar/page.js",
+      "validation": "MIG-141-owner-scoped-invoice-status-chart-first-panel-stacked;MIG-186-invoice-status-monthly-panels-simple-grouped-stacked-labeled-patterned-indices-0-1-2-4-5;targeted-8-full-suite-208-lint-pass-production-build-116-pass;negative-values-panel-3-no-negative-contract;responsive-visual-review-pending-browser-host-unavailable-2026-11-08",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexBarCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexBarCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexBarCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexBarCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-bubble",
+      "target_route": "/charts/apex-bubble",
+      "status": "migrated-partial-owner-scoped-invoice-bubbles-two-panels-visual-review-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexBubbleCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-bubble/page.js",
+      "validation": "MIG-152-owner-scoped-paid-invoice-bubbles-by-issue-date;MIG-193-two-owner-scoped-invoice-bubble-panels-simple-and-gradient;targeted-3-full-suite-209-lint-build-116-pass;postgres-localhost-5432-republished-and-eight-migrations-current-2026-11-09;responsive-visual-review-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexBubbleCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexBubbleCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexBubbleCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexBubbleCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-candlestick",
+      "target_route": "/charts/apex-candlestick",
+      "status": "migrated-partial-owner-scoped-invoice-amount-candles-visual-review-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexCandleStickCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-candlestick/page.js",
+      "validation": "single-basic-candlestick-panel-across-five-html-layouts;owner-scoped-invoice-created-amounts-daily-open-high-low-close-30-day-utc-window;targeted-4-full-228-lint-pass-build-116-pass;authenticated-playwright-assertions-pass-at-360-390-768-1024-1440-1920-no-overflow;runner-cleanup-incomplete;visual-source-review-pending;stock-price-demo-values-excluded",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexCandleStickCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexCandleStickCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexCandleStickCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexCandleStickCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-column",
+      "target_route": "/charts/apex-column",
+      "status": "migrated-partial-owner-scoped-invoice-column-status-variants-negative-series-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexColumnCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-column/page.js",
+      "validation": "MIG-140-owner-scoped-paid-invoice-column-sales-panel-0;MIG-187-owner-scoped-status-label-panel-1-stacked-panel-2-distributed-panel-4;targeted-8-full-suite-208-lint-pass-production-build-116-pass;negative-panel-3-no-contract;responsive-visual-review-pending-browser-host-unavailable-2026-11-08",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexColumnCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexColumnCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexColumnCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexColumnCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-mix",
+      "target_route": "/charts/apex-mix",
+      "status": "migrated-partial-owner-scoped-invoice-mix-four-panels-visual-review-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexMixCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-mix/page.js",
+      "validation": "MIG-150-owner-scoped-invoice-sales-mix-panel;MIG-191-four-owner-scoped-mixed-panels-revenue-and-invoice-volumes-line-column-multiple-axes-line-area-line-column-area;targeted-8-full-suite-208-lint-pass-production-build-116-pass;responsive-visual-review-pending-browser-host-unavailable-2026-11-08",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexMixCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexMixCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexMixCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexMixCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-pie-donut",
+      "target_route": "/charts/apex-pie-donut",
+      "status": "migrated-partial-owner-scoped-invoice-status-and-product-category-pie-donut-other-charts-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexPieDonutCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-pie-donut/page.js",
+      "validation": "MIG-148-invoice-status-pie-panel-0;MIG-154-invoice-status-donut-panel-1;MIG-184-owner-scoped-product-category-panels-2-3-4-monochrome-gradient-pattern;targeted-6-full-suite-207-lint-pass-production-build-116-pass;image-pie-panel-pending;responsive-visual-review-pending-browser-host-unavailable-2026-11-08",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexPieDonutCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexPieDonutCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexPieDonutCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexPieDonutCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-radial-bar",
+      "target_route": "/charts/apex-radial-bar",
+      "status": "migrated-partial-owner-scoped-multi-invoice-radials-custom-angle-gradient-gauges-image-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexRadialBarCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-radial-bar/page.js",
+      "validation": "MIG-161-owner-scoped-paid-invoice-half-gauge;targeted-4-pass;full-201-pass;lint-pass;build-116-pass;responsive-visual-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexRadialBarCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexRadialBarCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexRadialBarCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexRadialBarCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-scatter",
+      "target_route": "/charts/apex-scatter",
+      "status": "migrated-partial-owner-scoped-invoice-scatter-two-panels-visual-review-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexScatterCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-scatter/page.js",
+      "validation": "MIG-153-owner-scoped-paid-invoice-scatter-datetime-panel-1;MIG-192-owner-scoped-monthly-paid-count-vs-revenue-scatter-panel-0;targeted-11-full-suite-209-lint-pass-production-build-116-pass;responsive-visual-review-pending-browser-host-unavailable-2026-11-09",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexScatterCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexScatterCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexScatterCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexScatterCharts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/apex-sparkline",
+      "target_route": "/charts/apex-sparkline",
+      "status": "migrated-partial-owner-scoped-invoice-sparkline-other-mini-charts-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.apexSparklineCharts.html",
+      "target_reference": "apps/web/app/(protected)/charts/apex-sparkline/page.js",
+      "validation": "MIG-145-owner-scoped-monthly-paid-invoice-sparkline;targeted-3-pass;full-194-pass;lint-pass;build-116-pass;responsive-visual-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.apexSparklineCharts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.apexSparklineCharts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.apexSparklineCharts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.apexSparklineCharts.html"
+      ]
+    },
+    {
+      "source_route": "/chat",
+      "target_route": "/chat",
+      "status": "migrated-persistent-direct-chat-partial",
+      "source_reference": "TEMPLATE/gull/html/src/chat.html",
+      "target_reference": "apps/web/app/(protected)/chat/page.js",
+      "validation": "106-tests-lint-build-postgresql-chat-integration-52-message-pagination-scroll-anchor-send-autoscroll-accessible-log-responsive-6-widths-pass;attachments-presence-read-receipts-realtime-out-of-scope",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/chat.html",
+        "TEMPLATE/gull/html/src/layout4/chat.html",
+        "TEMPLATE/gull/html/src/layout1/chat.html",
+        "TEMPLATE/gull/html/src/layout2/chat.html"
+      ]
+    },
+    {
+      "source_route": "/contacts",
+      "target_route": "/contacts",
+      "status": "migrated-persistent-contact-list-responsive",
+      "source_reference": "TEMPLATE/gull/html/src/contact-list.html",
+      "target_reference": "apps/web/app/(protected)/contacts/page.js",
+      "validation": "47-tests-lint-production-build-prisma-postgresql-api-isolation-browser-create-persistence-responsive-6-widths-pass",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/contact-list.html",
+        "TEMPLATE/gull/html/src/layout3/contact-list-table.html",
+        "TEMPLATE/gull/html/src/layout4/contact-list-table.html",
+        "TEMPLATE/gull/html/src/layout4/contact-list.html",
+        "TEMPLATE/gull/html/src/layout1/contact-list-table.html",
+        "TEMPLATE/gull/html/src/layout1/contact-list.html",
+        "TEMPLATE/gull/html/src/layout2/contact-list-table.html",
+        "TEMPLATE/gull/html/src/layout2/contact-list.html"
+      ]
+    },
+    {
+      "source_route": "/contact-detail",
+      "target_route": "/contacts/[id]",
+      "status": "migrated-owner-scoped-detail-partial",
+      "source_reference": "TEMPLATE/gull/html/src/contact-detail.html",
+      "target_reference": "apps/web/app/(protected)/contacts/[id]/page.js",
+      "validation": "48-tests-lint-build-postgresql-owner-scope-production-browser-owner-detail-responsive-6-widths-no-overflow-pass; demo-only-actions-excluded",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/contact-detail.html",
+        "TEMPLATE/gull/html/src/layout4/contact-detail.html",
+        "TEMPLATE/gull/html/src/layout1/contact-detail.html",
+        "TEMPLATE/gull/html/src/layout2/contact-detail.html"
+      ]
+    },
+    {
+      "source_route": "/contact-page",
+      "target_route": "/contacts/grid",
+      "status": "migrated-owner-scoped-grid-partial",
+      "source_reference": "TEMPLATE/gull/html/src/contact-page.html",
+      "target_reference": "apps/web/app/(protected)/contacts/grid/page.js",
+      "validation": "48-tests-lint-build-postgresql-contact-list-api-production-browser-create-list-grid-detail-responsive-6-widths-no-overflow-pass; demo-only-social-panels-excluded",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/contact-page.html",
+        "TEMPLATE/gull/html/src/layout4/contact-page.html",
+        "TEMPLATE/gull/html/src/layout1/contact-page.html",
+        "TEMPLATE/gull/html/src/layout2/contact-page.html"
+      ]
+    },
+    {
+      "source_route": "/dashboard/v1",
+      "target_route": "/dashboard/v1",
+      "status": "migrated-partial-invoice-backed-sales-other-sources-pending",
+      "source_reference": "TEMPLATE/gull/html/src/dashboard.v1.html",
+      "target_reference": "apps/web/app/(protected)/dashboard/v1/page.js",
+      "validation": "MIG-132-owner-scoped-paid-invoice-sales-by-issue-date-year-previous-month-previous-week-and-monthly-series;targeted-6-suite-182-lint-pass-production-build-116-pass;other-dashboard-metrics-products-countries-leads-users-lack-data-contract;visual-browser-review-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout4/dashboard1.html",
+        "TEMPLATE/gull/html/src/layout1/dashboard1.html",
+        "TEMPLATE/gull/html/src/layout2/dashboard1.html"
+      ]
+    },
+    {
+      "source_route": "/dashboard/v2",
+      "target_route": "/dashboard/v2",
+      "status": "migrated-partial-invoice-backed-sales-other-sources-pending",
+      "source_reference": "TEMPLATE/gull/html/src/dashboard.v2.html",
+      "target_reference": "apps/web/app/(protected)/dashboard/v2/page.js",
+      "validation": "MIG-134-owner-scoped-paid-invoice-sales-and-month-summary;MIG-196-admin-only-recent-user-directory-shared-with-v4-no-password-fields;MIG-197-owner-scoped-recent-paid-invoices;MIG-198-paid-invoice-item-latest-and-month-ranking;MIG-199-owner-scoped-contacts-and-api-search;MIG-200-owner-scoped-inbox-messages;playwright-login-redirect-smoke-2-projects-tests-pass-runner-cleanup-pending;other-data-sources-pending;authenticated-responsive-review-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout4/dashboard2.html",
+        "TEMPLATE/gull/html/src/layout1/dashboard2.html",
+        "TEMPLATE/gull/html/src/layout2/dashboard2.html"
+      ]
+    },
+    {
+      "source_route": "/dashboard/v3",
+      "target_route": "/dashboard/v3",
+      "status": "migrated-partial-owner-scoped-task-and-product-data-other-metrics-pending",
+      "source_reference": "TEMPLATE/gull/html/src/dashboard.v3.html",
+      "target_reference": "apps/web/app/(protected)/dashboard/v3/page.js",
+      "validation": "MIG-135-owner-scoped-task-completion-summary;MIG-147-owner-scoped-recent-products-two;targeted-7-pass;full-196-pass;lint-pass;build-116-pass;responsive-visual-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout4/dashboard3.html",
+        "TEMPLATE/gull/html/src/layout1/dashboard3.html",
+        "TEMPLATE/gull/html/src/layout2/dashboard3.html"
+      ]
+    },
+    {
+      "source_route": "/dashboard/v4",
+      "target_route": "/dashboard/v4",
+      "status": "migrated-partial-invoice-backed-sales-other-sources-pending",
+      "source_reference": "TEMPLATE/gull/html/src/dashboard.v4.html",
+      "target_reference": "apps/web/app/(protected)/dashboard/v4/page.js",
+      "validation": "MIG-136-owner-scoped-paid-invoice-sales-chart;MIG-194-income-stat-uses-owner-scoped-current-year-paid-invoice-cents;MIG-195-admin-only-recent-user-directory-session-role-guard-and-no-password-hashes;targeted-12-full-suite-211-lint-build-116-pass;other-v4-finance-sources-pending;visual-browser-review-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout4/dashboard4.html",
+        "TEMPLATE/gull/html/src/layout1/dashboard4.html",
+        "TEMPLATE/gull/html/src/layout2/dashboard4.html"
+      ]
+    },
+    {
+      "source_route": "/forms/basic",
+      "target_route": "/forms/basic",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/basic-form/basic-form.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/basic-form/basic-form.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/basic-form/basic-form.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/basic-form/basic-form.component.ts; TEMPLATE/gull/html/src/form.basic.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/default-form.html",
+        "TEMPLATE/gull/html/src/layout3/form.basic.html",
+        "TEMPLATE/gull/html/src/layout4/form.basic.html",
+        "TEMPLATE/gull/html/src/layout1/form.basic.html",
+        "TEMPLATE/gull/html/src/layout2/form.basic.html"
+      ],
+      "target_reference": "apps/web/app/(protected)/forms/basic/page.js",
+      "validation": "angular-source-pair-parity-7-control-families-card-field-omitted-local-validation-no-fake-submit-tests-lint-build-protected-browser-responsive-6-widths-pass;default-html-vertical-horizontal-section-separator-and-communication-preferences-added-local-only;new-source-visual-responsive-validation-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial"
+    },
+    {
+      "source_route": "/forms/validation",
+      "target_route": "/forms/validation",
+      "status": "migrated-ui-local-demo",
+      "source_reference": "TEMPLATE/gull/html/src/form.validation.html; TEMPLATE/gull/html/src/assets/js/form.validation.script.js",
+      "target_reference": "apps/web/app/(protected)/forms/validation/page.js",
+      "validation": "103-tests-lint-build-authenticated-browser-invalid-valid-reset-no-write-responsive-6-widths-no-overflow-pass; Angular editions have no validation route;mig104-username-at-addon-logical-leading-edge-in-rtl",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/form.validation.html",
+        "TEMPLATE/gull/html/src/layout4/form.validation.html",
+        "TEMPLATE/gull/html/src/layout1/form.validation.html",
+        "TEMPLATE/gull/html/src/layout2/form.validation.html"
+      ]
+    },
+    {
+      "source_route": "/forms/input-groups",
+      "target_route": "/forms/input-groups",
+      "status": "migrated-gull-angular-local-demo",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/input-groups/input-groups.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/input-groups/input-groups.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/input-groups/input-groups.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/input-groups/input-groups.component.ts; TEMPLATE/gull/html/src/form.input.group.html; TEMPLATE/gull/html/src/input-groups.html",
+      "target_reference": "apps/web/app/(protected)/forms/input-groups/page.js",
+      "validation": "angular-source-pair-parity-5-addon-textarea-file-controls-local-file-selection-no-upload;html-input-groups-checkbox-radio-icon-addon-button-addon-native-keyboard-disclosure-small-normal-large-sizing-icons-inside-fields-no-submit-no-upload;targeted-2-full-web-152-lint-pass;responsive-browser-validation-pending;mig102-logical-file-addon-borders",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/form.input.group.html",
+        "TEMPLATE/gull/html/src/layout3/input-groups.html",
+        "TEMPLATE/gull/html/src/layout4/form.input.group.html",
+        "TEMPLATE/gull/html/src/layout4/input-groups.html",
+        "TEMPLATE/gull/html/src/layout1/form.input.group.html",
+        "TEMPLATE/gull/html/src/layout1/input-groups.html",
+        "TEMPLATE/gull/html/src/layout2/form.input.group.html",
+        "TEMPLATE/gull/html/src/layout2/input-groups.html"
+      ]
+    },
+    {
+      "source_route": "/forms/input-group",
+      "target_route": "/forms/input-groups",
+      "status": "migrated-route-alias",
+      "source_reference": "TEMPLATE/apps/web/app/forms/input-group/page.jsx",
+      "target_reference": "apps/web/app/(protected)/forms/input-group/page.js",
+      "validation": "server-redirect-to-canonical-form-route-tests-pass"
+    },
+    {
+      "source_route": "/forms/input-mask",
+      "target_route": "/forms/input-mask",
+      "status": "migrated-gull-angular-local-demo-partial",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/input-mask/input-mask.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/input-mask/input-mask.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/input-mask/input-mask.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/input-mask/input-mask.component.ts; TEMPLATE/apps/web/app/forms/input-mask/page.jsx",
+      "target_reference": "apps/web/app/(protected)/forms/input-mask/page.js",
+      "validation": "gull-angular-source-parity-isbn-phone-date-card-omitted-local-only-french-labels-targeted-tests-6-lint-pass;authenticated-isbn-phone-date-formatting-responsive-6-widths-no-overflow-pass;calendar-date-validation-intentionally-out-of-scope"
+    },
+    {
+      "source_route": "/forms/img-cropper",
+      "target_route": "/forms/img-cropper",
+      "status": "migrated-gull-angular-local-preview-partial",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/img-cropper/img-cropper.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/img-cropper/img-cropper.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/img-cropper/img-cropper.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/img-cropper/img-cropper.component.ts; TEMPLATE/apps/web/app/forms/img-cropper/page.jsx",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/image.cropper.html",
+        "TEMPLATE/gull/html/src/layout3/image.cropper.html",
+        "TEMPLATE/gull/html/src/layout4/image.cropper.html",
+        "TEMPLATE/gull/html/src/layout1/image.cropper.html",
+        "TEMPLATE/gull/html/src/layout2/image.cropper.html"
+      ],
+      "target_reference": "apps/web/app/(protected)/forms/img-cropper/page.js",
+      "validation": "angular-source-pair-parity-ngx-cropper-local-image-zoom-rotation-position-reset-clear-url-revoked;local-square-crop-100x100-png-pointer-drag-position-controls-no-upload;targeted-7-full-131-lint-authenticated-browser-responsive-6-widths-no-overflow-pass;resizable-crop-frame-pointer-keyboard-preview-overlay-export-100x100-targeted-8-full-134-lint-authenticated-browser-responsive-6-widths-no-overflow-pass"
+    },
+    {
+      "source_route": "/forms/layouts",
+      "target_route": "/forms/layouts",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/form-layouts/form-layouts.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/form-layouts/form-layouts.component.html; TEMPLATE/gull/html/src/form.layouts.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/multi-column-forms.html",
+        "TEMPLATE/gull/html/src/basic-action-bar.html",
+        "TEMPLATE/gull/html/src/layout3/form.layouts.html",
+        "TEMPLATE/gull/html/src/layout3/basic-action-bar.html",
+        "TEMPLATE/gull/html/src/layout3/multi-column-forms.html",
+        "TEMPLATE/gull/html/src/layout4/basic-action-bar.html",
+        "TEMPLATE/gull/html/src/layout4/form.layouts.html",
+        "TEMPLATE/gull/html/src/layout4/multi-column-forms.html",
+        "TEMPLATE/gull/html/src/layout1/basic-action-bar.html",
+        "TEMPLATE/gull/html/src/layout1/form.layouts.html",
+        "TEMPLATE/gull/html/src/layout1/multi-column-forms.html",
+        "TEMPLATE/gull/html/src/layout2/basic-action-bar.html",
+        "TEMPLATE/gull/html/src/layout2/form.layouts.html",
+        "TEMPLATE/gull/html/src/layout2/multi-column-forms.html"
+      ],
+      "target_reference": "apps/web/app/(protected)/forms/layouts/page.js",
+      "validation": "angular-source-pair-parity-4-layouts-neutral-credentials-dropdown-local-actions-tests-lint-build-protected-browser-responsive-6-widths-pass;multi-column-html-added-two-and-three-column-vertical-horizontal-local-demo-targeted-test-pass;basic-action-bar-html-added-six-action-placements-local-only-no-submit;new-source-visual-responsive-browser-validation-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial"
+    },
+    {
+      "source_route": "/forms/tags",
+      "target_route": "/forms/tags",
+      "status": "migrated-gull-angular-local-suggestions-partial",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/tag-inputs/tag-inputs.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/tag-inputs/tag-inputs.component.ts; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/shared/services/data-layer.service.ts; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/shared/inmemory-db/countries.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/tag-inputs/tag-inputs.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/tag-inputs/tag-inputs.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/shared/services/data-layer.service.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/shared/inmemory-db/countries.ts; TEMPLATE/gull/html/src/tag.input.html; TEMPLATE/gull/html/src/assets/js/tagging.script.js",
+      "target_reference": "apps/web/app/(protected)/forms/tags/page.js",
+      "validation": "angular-source-pair-parity-regular-case-forbidden-tags-plus-static-country-catalog-243-name-code-pairs-exact-match-large-compact-no-country-api-targeted-tests-full-suite-lint-pass;source-SR-Suridisplay-corrected-to-Suriname-target-only;authenticated-browser-renders-243-options-correct-Suriname-label-no-source-change;authenticated-duplicate-add-remove-country-autocomplete-responsive-6-widths-no-overflow-pass;authenticated-browser-renders-243-options-adds-Zimbabwe-tag-no-country-api;long-country-tag-responsive-6-css-widths-no-overflow-pass",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/tag-input.html",
+        "TEMPLATE/gull/html/src/layout4/tag-input.html",
+        "TEMPLATE/gull/html/src/layout4/tag.input.html",
+        "TEMPLATE/gull/html/src/layout1/tag-input.html",
+        "TEMPLATE/gull/html/src/layout1/tag.input.html",
+        "TEMPLATE/gull/html/src/layout2/tag-input.html",
+        "TEMPLATE/gull/html/src/layout2/tag.input.html"
+      ]
+    },
+    {
+      "source_route": "/forms/tag-input",
+      "target_route": "/forms/tags",
+      "status": "migrated-route-alias",
+      "source_reference": "TEMPLATE/apps/web/app/forms/tag-input/page.jsx",
+      "target_reference": "apps/web/app/(protected)/forms/tag-input/page.js",
+      "validation": "server-redirect-to-canonical-tag-route-tests-pass"
+    },
+    {
+      "source_route": "/forms/wizard",
+      "target_route": "/forms/wizard",
+      "status": "migrated-gull-angular-local-demo-partial",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/wizard/wizard.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/forms/wizard/wizard.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/wizard/wizard.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/forms/wizard/wizard.component.ts; TEMPLATE/gull/html/src/smart.wizard.html; TEMPLATE/gull/html/src/assets/js/smart.wizard.script.js",
+      "target_reference": "apps/web/app/(protected)/forms/wizard/page.js",
+      "validation": "angular-source-pair-parity-four-step-company-controls-theme-navigation-reset-personal-and-payment-fields-omitted-local-only-tests-lint-build-pass;authenticated-theme-navigation-finish-reset-responsive-6-widths-no-overflow-pass;mig103-wizard-step-directional-border-and-text-logical",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/smart-wizard.html",
+        "TEMPLATE/gull/html/src/layout4/smart-wizard.html",
+        "TEMPLATE/gull/html/src/layout4/smart.wizard.html",
+        "TEMPLATE/gull/html/src/layout1/smart-wizard.html",
+        "TEMPLATE/gull/html/src/layout1/smart.wizard.html",
+        "TEMPLATE/gull/html/src/layout2/smart-wizard.html",
+        "TEMPLATE/gull/html/src/layout2/smart.wizard.html"
+      ]
+    },
+    {
+      "source_route": "/finance",
+      "target_route": "/finance",
+      "status": "migrated-partial-invoice-backed-finance-ledger-pending",
+      "source_reference": "TEMPLATE/apps/web/app/finance/page.jsx; TEMPLATE/apps/web/features/finance/FinanceDashboard.jsx",
+      "target_reference": "apps/web/app/(protected)/finance/page.js",
+      "validation": "MIG-137-owner-scoped-invoice-finance-summary;targeted-6-suite-188-lint-pass-production-build-116-pass;ledger-balances-and-expenses-pending;visual-browser-review-pending"
+    },
+    {
+      "source_route": "/icons",
+      "target_route": "/icons",
+      "status": "migrated-ui-lucide-catalog",
+      "source_reference": "TEMPLATE/gull/html/src/icons.html; TEMPLATE/gull/html/src/icon.feather-icon.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/icon.fontawesome.html",
+        "TEMPLATE/gull/html/src/layout3/icon.feather-icon.html",
+        "TEMPLATE/gull/html/src/layout3/icon.fontawesome.html",
+        "TEMPLATE/gull/html/src/layout4/icon.feather-icon.html",
+        "TEMPLATE/gull/html/src/layout4/icon.fontawesome.html",
+        "TEMPLATE/gull/html/src/layout4/icons.html",
+        "TEMPLATE/gull/html/src/layout1/icon.feather-icon.html",
+        "TEMPLATE/gull/html/src/layout1/icon.fontawesome.html",
+        "TEMPLATE/gull/html/src/layout1/icons.html",
+        "TEMPLATE/gull/html/src/layout2/icon.feather-icon.html",
+        "TEMPLATE/gull/html/src/layout2/icon.fontawesome.html",
+        "TEMPLATE/gull/html/src/layout2/icons.html"
+      ],
+      "target_reference": "apps/web/app/(protected)/icons/page.js",
+      "validation": "structural-tests-lint-build-authenticated-browser-search-category-responsive-6-widths-no-overflow-pass;fontawesome-reference-added-17-semantic-lucide-equivalents-only-no-third-party-font-or-claim-of-full-150-glyph-parity"
+    },
+    {
+      "source_route": "/icons/iconsmind",
+      "target_route": "/icons/iconsmind",
+      "status": "migrated-distinct-catalog-lucide-adapted-partial",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/icons/iconsmind/iconsmind.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/icons/iconsmind/iconsmind.component.ts; TEMPLATE/gull/html/src/icons.html; TEMPLATE/gull/html/src/icon.feather-icon.html (visual reference only); TEMPLATE/apps/web/app/icons/iconsmind/page.jsx (historical alias)",
+      "target_reference": "apps/web/app/(protected)/icons/iconsmind/page.js",
+      "validation": "distinct-protected-iconsmind-full-605-glyph-inventory-matches-large-and-compact-sources-24-original-lucide-mappings-retained-581-static-lucide-substitutions-all-keys-and-icons-tested-no-generic-markers-search-targeted-tests-lint-pass;authenticated-search-responsive-6-widths-no-overflow-pass;font-license-unverified-not-included",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/icons.html"
+      ]
+    },
+    {
+      "source_route": "/inbox",
+      "target_route": "/inbox",
+      "status": "migrated",
+      "source_reference": "TEMPLATE/gull/html/src/inbox.html",
+      "target_reference": "apps/web/app/(protected)/inbox/page.js",
+      "validation": "automated-postgresql-browser-and-responsive-pass",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/inbox.html",
+        "TEMPLATE/gull/html/src/layout4/inbox.html",
+        "TEMPLATE/gull/html/src/layout1/inbox.html",
+        "TEMPLATE/gull/html/src/layout2/inbox.html"
+      ]
+    },
+    {
+      "source_route": "/invoice",
+      "target_route": "/invoice",
+      "status": "migrated-persistent-owner-scoped",
+      "source_reference": "TEMPLATE/gull/html/src/invoice.html; TEMPLATE/apps/web/app/invoice/page.jsx",
+      "target_reference": "apps/web/app/(protected)/invoice/page.js",
+      "validation": "invoice-integration-postgresql-browser-create-search-totals-owner-isolation-responsive-6-widths-pass",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout4/invoice.html",
+        "TEMPLATE/gull/html/src/layout1/invoice.html",
+        "TEMPLATE/gull/html/src/layout2/invoice.html"
+      ]
+    },
+    {
+      "source_route": "/invoice/[id]",
+      "target_route": "/invoice/[id]",
+      "status": "migrated-persistent-owner-scoped",
+      "source_reference": "TEMPLATE/gull/html/src/invoice.html; TEMPLATE/apps/web/app/invoice/[id]/page.jsx",
+      "target_reference": "apps/web/app/(protected)/invoice/[id]/page.js",
+      "validation": "invoice-browser-detail-print-status-update-responsive-6-widths-and-owner-scoped-integration-pass",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/invoice.html"
+      ]
+    },
+    {
+      "source_route": "/invoice/edit/[id]",
+      "target_route": "/invoice/[id]",
+      "status": "migrated-route-alias",
+      "source_reference": "TEMPLATE/apps/web/app/invoice/edit/[id]/page.jsx",
+      "target_reference": "apps/web/app/(protected)/invoice/edit/[id]/page.js",
+      "validation": "server-redirect-preserves-invoice-id-and-owner-scoped-detail-tests-pass"
+    },
+    {
+      "source_route": "/others/404",
+      "target_route": "/others/404",
+      "status": "migrated-structure-auth-safe",
+      "source_reference": "TEMPLATE/gull/html/src/sessions/not-found.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/not.found.html"
+      ],
+      "target_reference": "apps/web/app/(public)/others/404/page.js",
+      "validation": "tests-lint-build-browser-responsive-pass"
+    },
+    {
+      "source_route": "/pages/profile",
+      "target_route": "/pages/profile",
+      "status": "migrated-gull-profile-tabs-session-safe",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/pages/user-profile/user-profile.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/pages/user-profile/user-profile.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/pages/user-profile/user-profile.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/pages/user-profile/user-profile.component.ts; TEMPLATE/apps/web/app/pages/profile/page.jsx",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/user.profile.html",
+        "TEMPLATE/gull/html/src/layout3/user.profile.html",
+        "TEMPLATE/gull/html/src/layout4/user.profile.html",
+        "TEMPLATE/gull/html/src/layout1/user.profile.html",
+        "TEMPLATE/gull/html/src/layout2/user.profile.html"
+      ],
+      "target_reference": "apps/web/app/(protected)/pages/profile/page.js",
+      "validation": "gull-source-parity-4-tabs-session-backed-about-empty-timeline-friends-photos-keyboard-aria-end-arrowleft-home-browser-pass-targeted-3-tests;authenticated-responsive-6-widths-no-horizontal-overflow-pass;mobile-desktop-visual-review-pass"
+    },
+    {
+      "source_route": "/sessions/forgot",
+      "target_route": "/forgot-password",
+      "status": "migrated-structure-auth-safe",
+      "source_reference": "TEMPLATE/gull/html/src/sessions/forgot.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/forgot.html"
+      ],
+      "target_reference": "apps/web/app/(public)/forgot-password/page.js",
+      "validation": "tests-lint-build-browser-responsive-pass;laravel-html-variant-workflow-mapped;social-auth-and-pixel-parity-not-claimed;playwright-login-protected-redirect-local-logo-200-two-projects-test-assertions-pass-runner-cleanup-pending"
+    },
+    {
+      "source_route": "/sessions/signin",
+      "target_route": "/login",
+      "status": "migrated-structure-auth-safe",
+      "source_reference": "TEMPLATE/gull/html/src/sessions/signin.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/signin.html"
+      ],
+      "target_reference": "apps/web/app/(public)/login/page.js",
+      "validation": "tests-lint-build-browser-responsive-pass;laravel-html-variant-workflow-mapped;social-auth-and-pixel-parity-not-claimed"
+    },
+    {
+      "source_route": "/sessions/signup",
+      "target_route": "/register",
+      "status": "migrated-with-public-signup-disabled",
+      "source_reference": "TEMPLATE/gull/html/src/sessions/signup.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/signup.html"
+      ],
+      "target_reference": "apps/web/app/(public)/register/page.js",
+      "validation": "tests-lint-build-browser-responsive-pass;laravel-html-variant-disposition-documented;public-signup-and-social-auth-disabled"
+    },
+    {
+      "source_route": "/sessions/not-found",
+      "target_route": "/others/404",
+      "status": "migrated-route-alias",
+      "source_reference": "TEMPLATE/gull/html/src/sessions/not-found.html",
+      "target_reference": "apps/web/app/(public)/sessions/not-found/page.js",
+      "validation": "tests-lint-build-browser-responsive-pass"
+    },
+    {
+      "source_route": "/tables",
+      "target_route": "/tables",
+      "status": "migrated-gull-html-empty-data-auth-safe",
+      "source_reference": "TEMPLATE/gull/html/src/datatables.html; TEMPLATE/apps/web/app/tables/page.jsx (historical prototype; sample rows intentionally removed)",
+      "target_reference": "apps/web/app/(protected)/tables/page.js",
+      "validation": "gull-html-reference-empty-state-no-demo-orders-search-export-disabled-source-unavailable-authenticated-browser-6-widths-no-overflow-pass-tests-lint-build-protected-pass",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/datatables.html",
+        "TEMPLATE/gull/html/src/layout4/datatables.html",
+        "TEMPLATE/gull/html/src/layout1/datatables.html",
+        "TEMPLATE/gull/html/src/layout2/datatables.html"
+      ]
+    },
+    {
+      "source_route": "/tables/styles",
+      "target_route": "/tables/styles",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/tables.html",
+      "target_reference": "apps/web/app/(protected)/tables/styles/page.js",
+      "validation": "gull-html-18-table-style-variants-light-dark-striping-borders-hover-compact-contextual-caption-responsive-empty-data-no-fictitious-records;targeted-1-full-158-lint-build-pass;visual-responsive-browser-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/tables.html",
+        "TEMPLATE/gull/html/src/layout4/tables.html",
+        "TEMPLATE/gull/html/src/layout1/tables.html",
+        "TEMPLATE/gull/html/src/layout2/tables.html"
+      ]
+    },
+    {
+      "source_route": "/tables/filter",
+      "target_route": "/tables/filter",
+      "status": "migrated-gull-angular-empty-state-auth-safe",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/data-tables/filter-table/filter-table.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/data-tables/filter-table/filter-table.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/data-tables/filter-table/filter-table.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/data-tables/filter-table/filter-table.component.ts; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/shared/services/product.service.ts; TEMPLATE/apps/web/app/tables/filter/page.jsx",
+      "target_reference": "apps/web/app/(protected)/tables/filter/page.js",
+      "validation": "angular-source-pair-parity-4-columns-search-debounce-reference-product-api;search-disabled-until-real-data-source-authenticated-browser-6-widths-no-overflow-pass-tests-lint-build-protected-pass"
+    },
+    {
+      "source_route": "/tables/full",
+      "target_route": "/tables/full",
+      "status": "migrated-gull-angular-empty-state-auth-safe",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/data-tables/fullscreen-table/fullscreen-table.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/data-tables/fullscreen-table/fullscreen-table.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/data-tables/fullscreen-table/fullscreen-table.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/data-tables/fullscreen-table/fullscreen-table.component.ts; TEMPLATE/apps/web/app/tables/full/page.jsx",
+      "target_reference": "apps/web/app/(protected)/tables/full/page.js",
+      "validation": "angular-source-pair-parity-4-columns-viewport-height-scroll-empty-real-data-authenticated-browser-6-widths-no-overflow-fullscreen-open-close-pass-tests-lint-build-protected-pass"
+    },
+    {
+      "source_route": "/tables/list",
+      "target_route": "/tables/list",
+      "status": "migrated-gull-angular-local-empty-list",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/data-tables/list-pagination/list-pagination.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/data-tables/list-pagination/list-pagination.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/data-tables/list-pagination/list-pagination.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/data-tables/list-pagination/list-pagination.component.ts; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/shared/services/data-layer.service.ts; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/shared/inmemory-db/products.ts; TEMPLATE/apps/web/app/tables/list/page.jsx",
+      "target_reference": "apps/web/app/(protected)/tables/list/page.js",
+      "validation": "angular-source-pair-parity-grid-list-toggle-selection-pagination-8-per-page;interactive-view-toggle-disabled-data-actions-no-demo-products-authenticated-browser-6-widths-no-overflow-tests-lint-build-protected-pass"
+    },
+    {
+      "source_route": "/tables/paging",
+      "target_route": "/tables/paging",
+      "status": "migrated-gull-angular-empty-state-auth-safe",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/data-tables/paging-table/paging-table.component.html; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/data-tables/paging-table/paging-table.component.ts; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/data-tables/paging-table/paging-table.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/data-tables/paging-table/paging-table.component.ts; TEMPLATE/gull/Gull-layout-sidebar-large/src/app/shared/services/product.service.ts; TEMPLATE/apps/web/app/tables/paging/page.jsx",
+      "target_reference": "apps/web/app/(protected)/tables/paging/page.js",
+      "validation": "angular-source-pair-parity-4-columns-page-size-10-viewport-height-scroll-reference-product-api;pagination-disabled-until-real-data-source-authenticated-browser-6-widths-no-overflow-empty-state-tests-lint-build-protected-pass"
+    },
+    {
+      "source_route": "/uikits/accordions",
+      "target_route": "/uikits/accordions",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/accordions/accordions.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/accordions/accordions.component.html; TEMPLATE/gull/html/src/accordion.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/collapsible.html",
+        "TEMPLATE/gull/html/src/layout3/accordion.html",
+        "TEMPLATE/gull/html/src/layout3/collapsible.html",
+        "TEMPLATE/gull/html/src/layout4/accordion.html",
+        "TEMPLATE/gull/html/src/layout4/collapsible.html",
+        "TEMPLATE/gull/html/src/layout1/accordion.html",
+        "TEMPLATE/gull/html/src/layout1/collapsible.html",
+        "TEMPLATE/gull/html/src/layout2/accordion.html",
+        "TEMPLATE/gull/html/src/layout2/collapsible.html"
+      ],
+      "target_reference": "apps/web/app/(protected)/uikits/accordions/page.js",
+      "validation": "3-targeted-tests-source-layout-parity-exclusive-panels-tabs-code-keyboard-protected-production-browser-authenticated-click-keyboard-6-widths-no-overflow-pass;demo-text-and-angular-code-snippet-replaced;french-visible-labels-targeted-5-full-web-134-lint-build-pass;collapsible-variants-browser-responsive-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial"
+    },
+    {
+      "source_route": "/uikits/alerts",
+      "target_route": "/uikits/alerts",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/alerts/alerts.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/alerts/alerts.component.html; TEMPLATE/gull/html/src/alerts.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/sweet.alerts.html",
+        "TEMPLATE/gull/html/src/layout3/alert.html",
+        "TEMPLATE/gull/html/src/layout3/sweet-alerts.html",
+        "TEMPLATE/gull/html/src/layout4/alert.html",
+        "TEMPLATE/gull/html/src/layout4/alerts.html",
+        "TEMPLATE/gull/html/src/layout4/sweet-alerts.html",
+        "TEMPLATE/gull/html/src/layout4/sweet.alerts.html",
+        "TEMPLATE/gull/html/src/layout1/alert.html",
+        "TEMPLATE/gull/html/src/layout1/alerts.html",
+        "TEMPLATE/gull/html/src/layout1/sweet-alerts.html",
+        "TEMPLATE/gull/html/src/layout1/sweet.alerts.html",
+        "TEMPLATE/gull/html/src/layout2/alert.html",
+        "TEMPLATE/gull/html/src/layout2/alerts.html",
+        "TEMPLATE/gull/html/src/layout2/sweet-alerts.html",
+        "TEMPLATE/gull/html/src/layout2/sweet.alerts.html"
+      ],
+      "target_reference": "apps/web/app/(protected)/uikits/alerts/page.js",
+      "validation": "gull-alerts-two-editions-html-reference-banner-8-toast-buttons-6-dismissible-variants-french-labels-targeted-tests-pass;missing-icons-primary-dark-runtime-regression-fixed;authenticated-browser-toast-dismiss-independent-alert-dismiss-6-widths-no-horizontal-overflow-pass;visual-mobile-desktop-pass;sweet-alerts-html-added-native-dialogs-confirm-prompt-timer-no-third-party-runtime;new-source-responsive-visual-validation-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial"
+    },
+    {
+      "source_route": "/uikits/borders",
+      "target_route": "/uikits/borders",
+      "status": "migrated-structure-auth-safe",
+      "source_reference": "TEMPLATE/apps/web/app/uikits/borders/page.jsx; TEMPLATE/gull/html/src/b4.borders.html",
+      "target_reference": "apps/web/app/(protected)/uikits/borders/page.js",
+      "validation": "tests-lint-build-ui-kit-border-samples-pass"
+    },
+    {
+      "source_route": "/uikits/buttons",
+      "target_route": "/uikits/buttons",
+      "status": "migrated-interactive-responsive",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/buttons/buttons.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/buttons/buttons.component.html; TEMPLATE/gull/html/src/buttons.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/blank-2.html",
+        "TEMPLATE/gull/html/src/layout3/buttons.html",
+        "TEMPLATE/gull/html/src/layout4/buttons.html",
+        "TEMPLATE/gull/html/src/layout1/buttons.html",
+        "TEMPLATE/gull/html/src/layout2/buttons.html"
+      ],
+      "target_reference": "apps/web/app/(protected)/uikits/buttons/page.js",
+      "validation": "tests-113-lint-build-protected-browser-french-labels-checkbox-click-space-6-widths-no-overflow-pass"
+    },
+    {
+      "source_route": "/uikits/badges",
+      "target_route": "/uikits/badges",
+      "status": "migrated-ui-variants-responsive",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/badges/badges.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/badges/badges.component.html; TEMPLATE/gull/html/src/badges.html",
+      "target_reference": "apps/web/app/(protected)/uikits/badges/page.js",
+      "validation": "5-targeted-tests-source-layout-parity-5-families-39-badges-protected-production-browser-links-6-widths-no-overflow-pass;localized-targeted-7-full-web-134-lint-build-pass;responsive-after-localization-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/badges.html",
+        "TEMPLATE/gull/html/src/layout4/badges.html",
+        "TEMPLATE/gull/html/src/layout1/badges.html",
+        "TEMPLATE/gull/html/src/layout2/badges.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/cards",
+      "target_route": "/uikits/cards",
+      "status": "migrated-interactive-responsive",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/cards/cards.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/cards/cards.component.html; TEMPLATE/gull/html/src/cards.html",
+      "target_reference": "apps/web/app/(protected)/uikits/cards/page.js",
+      "validation": "targeted-cards-3-full-web-134-lint-build-git-diff-check-pass;previous-authenticated-browser-images-tabs-6-widths-pass-before-localization;french-labels-html-reference;responsive-after-label-update-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/cards.html",
+        "TEMPLATE/gull/html/src/layout4/cards.html",
+        "TEMPLATE/gull/html/src/layout1/cards.html",
+        "TEMPLATE/gull/html/src/layout2/cards.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/modals",
+      "target_route": "/uikits/modals",
+      "status": "migrated-interactive-accessible-responsive",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/modals/modals.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/modals/modals.component.html; TEMPLATE/gull/html/src/modals.html",
+      "target_reference": "apps/web/app/(protected)/uikits/modals/page.js",
+      "validation": "4-gull-dialogs-html-reference-focus-trap-escape-backdrop-confirm-no-mutation-french-labels-targeted-tests-pass;authenticated-browser-4-dialogs-mobile-bounds-escape-focus-restoration-desktop-tab-trap-6-widths-no-horizontal-overflow-pass;visual-mobile-desktop-pass;shared-modal-three-neutral-content-variants",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/modals.html",
+        "TEMPLATE/gull/html/src/layout4/modals.html",
+        "TEMPLATE/gull/html/src/layout1/modals.html",
+        "TEMPLATE/gull/html/src/layout2/modals.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/rating",
+      "target_route": "/uikits/rating",
+      "status": "migrated-interactive-responsive",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/rating/rating.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/rating/rating.component.html",
+      "target_reference": "apps/web/app/(protected)/uikits/rating/page.js",
+      "validation": "interactive-10-star-decimal-hearts-shared-7-color-size-keyboard-six-widths;localized-fr-decimal-targeted-7-full-web-134-lint-build-pass;responsive-after-localization-pending"
+    },
+    {
+      "source_route": "/uikits/buttons-loading",
+      "target_route": "/uikits/buttons-loading",
+      "status": "migrated-interactive-responsive",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/buttons-loading/buttons-loading.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/buttons-loading/buttons-loading.component.html; TEMPLATE/gull/html/src/ladda.button.html (Ladda reference)",
+      "target_reference": "apps/web/app/(protected)/uikits/buttons-loading/page.js",
+      "validation": "10-targeted-tests-full-suite-lint-build-protected-browser-16-buttons-disabled-aria-spinner-3s-reset-french-labels-6-widths-no-overflow-pass",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/ladda.button.html",
+        "TEMPLATE/gull/html/src/layout4/ladda.button.html",
+        "TEMPLATE/gull/html/src/layout1/ladda.button.html",
+        "TEMPLATE/gull/html/src/layout2/ladda.button.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/cards-metrics",
+      "target_route": "/uikits/cards-metrics",
+      "status": "migrated-gull-source-empty-data-partial",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/card-metrics/card-metrics.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/card-metrics/card-metrics.component.html; TEMPLATE/gull/html/src/card.metrics.html",
+      "target_reference": "apps/web/app/(protected)/uikits/cards-metrics/page.js",
+      "validation": "gull-source-parity-18-card-layouts-auth-protected-empty-data-tests-full-130-lint-build-pass;authenticated-responsive-6-widths-no-horizontal-overflow-pass;mobile-desktop-visual-review-pass;real-data-source-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout4/card.metrics.html",
+        "TEMPLATE/gull/html/src/layout1/card.metrics.html",
+        "TEMPLATE/gull/html/src/layout2/card.metrics.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/cards-widget",
+      "target_route": "/uikits/cards-widget",
+      "status": "migrated-gull-source-empty-data-partial",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/card-widgets/card-widgets.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/card-widgets/card-widgets.component.html",
+      "target_reference": "apps/web/app/(protected)/uikits/cards-widget/page.js",
+      "validation": "gull-source-parity-network-products-users-sales-summary-chart-layout-auth-protected-fictitious-records-and-product-images-not-rendered-empty-state-regression-tests-full-130-lint-build-pass;authenticated-responsive-6-widths-no-horizontal-overflow-pass;mobile-desktop-visual-review-pass;real-data-source-pending"
+    },
+    {
+      "source_route": "/uikits/cards-ecommerce",
+      "target_route": "/uikits/cards-ecommerce",
+      "status": "migrated-gull-source-responsive-partial",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/cards-ecommerce/cards-ecommerce.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/cards-ecommerce/cards-ecommerce.component.html",
+      "target_reference": "apps/web/app/(protected)/uikits/cards-ecommerce/page.js",
+      "validation": "targeted-14-tests-full-130-tests-lint-build-assets-match-both-gull-layouts-auth-layout-pass;authenticated-responsive-6-widths-no-horizontal-overflow-pass;mobile-desktop-images-loaded-disabled-actions-pass;french-localization-no-english-commerce-labels-targeted-14-full-134-lint-pass;authenticated-post-localization-3-cards-2-images-loaded-disabled-actions-6-css-widths-pass;catalog-purchase-flow-not-connected"
+    },
+    {
+      "source_route": "/uikits/loaders",
+      "target_route": "/uikits/loaders",
+      "status": "migrated-gull-variants-accessible",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/loaders/loaders.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/loaders/loaders.component.html; TEMPLATE/gull/html/src/loaders.html",
+      "target_reference": "apps/web/app/(protected)/uikits/loaders/page.js",
+      "validation": "gull-source-parity-4-families-8-colors-reduced-motion-auth-layout-tests-full-130-lint-build-pass;authenticated-responsive-6-widths-no-horizontal-overflow-pass;mobile-desktop-visual-review-pass",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/loaders.html",
+        "TEMPLATE/gull/html/src/layout4/loaders.html",
+        "TEMPLATE/gull/html/src/layout1/loaders.html",
+        "TEMPLATE/gull/html/src/layout2/loaders.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/popover",
+      "target_route": "/uikits/popover",
+      "status": "migrated-interactive-responsive",
+      "source_reference": "TEMPLATE/gull/Gull-layout-sidebar-large/src/app/views/ui-kits/popover/popover.component.html; TEMPLATE/gull/Gull-layout-sidebar-compact/src/app/views/ui-kits/popover/popover.component.html; TEMPLATE/gull/html/src/popover.html",
+      "target_reference": "apps/web/app/(protected)/uikits/popover/page.js",
+      "validation": "previous-9-tests-lint-build-production-browser-authenticated-click-hover-manual-close-escape-protected-6-widths-open-no-overflow-pass;MIG-123-hover-focus-remains-open-while-either-trigger-active-targeted-1-full-179-lint-build-116-matrix-diffcheck-pass-2026-11-06;browser-transition-responsive-review-pending-url-detection-unavailable;french-visible-labels-targeted-ui-kit-remaining-10-full-web-134-lint-build-pass",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/popover.html",
+        "TEMPLATE/gull/html/src/layout4/popover.html",
+        "TEMPLATE/gull/html/src/layout1/popover.html",
+        "TEMPLATE/gull/html/src/layout2/popover.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/blank",
+      "target_route": "/uikits/blank",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/apps/web/app/uikits/blank/page.jsx; TEMPLATE/gull/html/src/blank.html (layout-sidebar-large); TEMPLATE/gull/html/src/blank.sidebar.compact.html (layout-sidebar-compact); TEMPLATE/gull/html/src/blank.horizontal-bar.html (layout-horizontal-bar)",
+      "target_reference": "apps/web/app/(protected)/uikits/blank/page.js",
+      "validation": "rtl-source-mapped-to-switchable-large-compact-horizontal-shell;covered-by-global-suite-174-lint-and-build-115-pass-2026-11-03;responsive-visual-review-pending;bootstrap-rtl-stylesheet-not-enabled-in-gull-source;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;mig100-rtl-logical-notification-edge-account-menu-alignment;mig101-shell-popover-sidebar-and-content-use-logical-edges;mig102-logical-rail-alignment-and-search-account-text;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/blank.html",
+        "TEMPLATE/gull/html/src/layout4/blank.html",
+        "TEMPLATE/gull/html/src/layout1/blank.html",
+        "TEMPLATE/gull/html/src/layout2/blank.html",
+        "TEMPLATE/gull/html/src/blank-rtl.html"
+      ]
+    },
+    {
+      "source_route": "/widgets/app",
+      "target_route": "/widgets/app",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/widget-app.html; TEMPLATE/gull/html/src/layout1/widget-app.html; TEMPLATE/apps/web/app/widgets/app/page.jsx (historical prototype; fictional widget values intentionally omitted)",
+      "target_reference": "apps/web/app/(protected)/widgets/app/page.js",
+      "validation": "source-widget-app-layout-restored-projects-work-list-travel-friends-notifications-comments-messages-orders-currency-feedback-polls-browser-status-empty-no-fictitious-data;covered-by-global-suite-174-lint-and-build-115-pass-2026-11-03;responsive-visual-validation-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/widget-app.html",
+        "TEMPLATE/gull/html/src/layout4/widget-app.html",
+        "TEMPLATE/gull/html/src/layout2/widget-app.html"
+      ]
+    },
+    {
+      "source_route": "/widgets/list",
+      "target_route": "/widgets/list",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/widget-list.html; TEMPLATE/gull/html/src/assets/js/widget-list.js",
+      "target_reference": "apps/web/app/(protected)/widgets/list/page.js",
+      "validation": "nine-widget-families-represented-with-empty-states-no-demo-business-data-or-inert-actions;covered-by-global-suite-174-lint-and-build-115-pass-2026-11-03;responsive-visual-review-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/widget-list.html",
+        "TEMPLATE/gull/html/src/layout4/widget-list.html",
+        "TEMPLATE/gull/html/src/layout1/widget-list.html",
+        "TEMPLATE/gull/html/src/layout2/widget-list.html"
+      ]
+    },
+    {
+      "source_route": "/widgets/card",
+      "target_route": "/widgets/card",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/widget-card.html",
+      "target_reference": "apps/web/app/(protected)/widgets/card/page.js",
+      "validation": "profile-weather-timeline-contact-card-groups-represented-as-empty-safe-states;fictional-profiles-weather-and-unsent-contact-forms-omitted;covered-by-global-suite-174-lint-and-build-115-pass-2026-11-03;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/widget-card.html",
+        "TEMPLATE/gull/html/src/layout4/widget-card.html",
+        "TEMPLATE/gull/html/src/layout1/widget-card.html",
+        "TEMPLATE/gull/html/src/layout2/widget-card.html"
+      ]
+    },
+    {
+      "source_route": "/weather-card",
+      "target_route": "/widgets/weather",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/weather-card.html",
+      "target_reference": "apps/web/app/(protected)/widgets/weather/page.js",
+      "validation": "six-weather-card-variants-represented-with-provider-empty-states;demo-locations-temperatures-forecasts-and-dates-omitted;covered-by-global-suite-174-lint-and-build-115-pass-2026-11-03;responsive-visual-review-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/weather-card.html",
+        "TEMPLATE/gull/html/src/layout4/weather-card.html",
+        "TEMPLATE/gull/html/src/layout1/weather-card.html",
+        "TEMPLATE/gull/html/src/layout2/weather-card.html"
+      ]
+    },
+    {
+      "source_route": "/widgets-statistics",
+      "target_route": "/widgets/statistics",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/widgets-statistics.html; TEMPLATE/gull/html/src/assets/js/widgets-statistics.js",
+      "target_reference": "apps/web/app/(protected)/widgets/statistics/page.js",
+      "validation": "four-statistics-families-structured-with-empty-states;sample-metrics-series-and-financial-values-omitted;covered-by-global-suite-174-lint-and-build-115-pass-2026-11-03;visual-responsive-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/widget-statistics.html",
+        "TEMPLATE/gull/html/src/layout4/widget-statistics.html",
+        "TEMPLATE/gull/html/src/layout1/widget-statistics.html",
+        "TEMPLATE/gull/html/src/layout2/widget-statistics.html"
+      ]
+    },
+    {
+      "source_route": "/editor",
+      "target_route": "/editor",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/editor.html; TEMPLATE/gull/html/src/assets/js/quill.script.js",
+      "target_reference": "apps/web/app/(protected)/editor/page.js",
+      "validation": "three-empty-editable-variants-native-text-formatting-commands-plain-text-paste-only-no-persistence;quill-runtime-not-imported;mig090-superscript-subscript-indent-outdent-targeted-1-full-174-lint-build-115-pass-2026-11-03;browser-rich-text-validation-pending;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout4/editor.html",
+        "TEMPLATE/gull/html/src/layout1/editor.html",
+        "TEMPLATE/gull/html/src/layout2/editor.html"
+      ]
+    },
+    {
+      "source_route": "/charts/chartjs",
+      "target_route": "/charts/chartjs",
+      "status": "migrated-partial-owner-scoped-invoice-data-all-panels-visual-review-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.chartsjs.html",
+      "target_reference": "apps/web/app/(protected)/charts/chartjs/page.js",
+      "validation": "MIG-170-owner-scoped-annual-invoice-status-polar-area;all-10-chartjs-panels-map-to-owner-scoped-paid-invoice-sales-or-status-series;source-panel-mapping-covered-by-suite-225-lint-pass-build-116-pass;visual-responsive-review-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.chartsjs.html",
+        "TEMPLATE/gull/html/src/layout4/charts.chartsjs.html",
+        "TEMPLATE/gull/html/src/layout1/charts.chartsjs.html",
+        "TEMPLATE/gull/html/src/layout2/charts.chartsjs.html"
+      ]
+    },
+    {
+      "source_route": "/charts/echarts",
+      "target_route": "/charts/echarts",
+      "status": "migrated-partial-owner-scoped-invoice-sales-chart-other-series-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.echarts.html",
+      "target_reference": "apps/web/app/(protected)/charts/echarts/page.js",
+      "validation": "MIG-179-owner-scoped-sales-zoom;MIG-180-owner-scoped-stacked-area-pointer;MIG-181-owner-scoped-echarts-rose-status-pie;MIG-201-six-month-rolling-and-year-to-date-zoom-window;16-of-17-panels-have-invoice-backed-series-country-chart-lacks-country-contract;targeted-6-suite-225-lint-pass-build-116-pass;visual-responsive-review-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.echarts.html",
+        "TEMPLATE/gull/html/src/layout4/charts.echarts.html",
+        "TEMPLATE/gull/html/src/layout1/charts.echarts.html",
+        "TEMPLATE/gull/html/src/layout2/charts.echarts.html"
+      ]
+    },
+    {
+      "source_route": "/charts/toast-ui",
+      "target_route": "/charts/toast-ui",
+      "status": "migrated-partial-owner-scoped-invoice-sales-chart-other-series-pending",
+      "source_reference": "TEMPLATE/gull/html/src/charts.toastUi.html",
+      "target_reference": "apps/web/app/(protected)/charts/toast-ui/page.js",
+      "validation": "MIG-144-owner-scoped-monthly-invoice-sales-bar-chart;targeted-3-pass;full-194-pass;lint-pass;build-116-pass;responsive-visual-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/charts.toastUi.html",
+        "TEMPLATE/gull/html/src/layout4/charts.toastUi.html",
+        "TEMPLATE/gull/html/src/layout1/charts.toastUi.html",
+        "TEMPLATE/gull/html/src/layout2/charts.toastUi.html"
+      ]
+    },
+    {
+      "source_route": "/products",
+      "target_route": "/products",
+      "status": "migrated-partial-owner-scoped-product-catalog-price-contract-pending",
+      "source_reference": "TEMPLATE/gull/html/src/product-list.html",
+      "target_reference": "apps/web/app/(protected)/products/page.js",
+      "validation": "MIG-146-owner-scoped-product-catalog-and-detail-real-product-fields;MIG-207-authenticated-playwright-real-product-list-detail-add-cart-at-six-widths-no-overflow;mobile-catalog-and-detail-captures-inspected-after-sidebar-close;temporary-product-and-cart-cleanup-verified;runner-exit-partial;targeted-3-full-suite-232-lint-pass-build-117-pass;price-currency-verified-media-reviews-and-commercial-contract-pending;pixel-comparison-to-five-gull-layouts-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/product.html",
+        "TEMPLATE/gull/html/src/layout4/product.html",
+        "TEMPLATE/gull/html/src/layout1/product.html",
+        "TEMPLATE/gull/html/src/layout2/product.html"
+      ]
+    },
+    {
+      "source_route": "/product/[id]",
+      "target_route": "/product/[id]",
+      "status": "migrated-partial-owner-scoped-product-catalog-price-contract-pending",
+      "source_reference": "TEMPLATE/gull/html/src/product-detail.html",
+      "target_reference": "apps/web/app/(protected)/product/[id]/page.js",
+      "validation": "MIG-146-owner-scoped-product-catalog-and-detail-real-product-fields;MIG-207-authenticated-playwright-real-product-list-detail-add-cart-at-six-widths-no-overflow;mobile-catalog-and-detail-captures-inspected-after-sidebar-close;temporary-product-and-cart-cleanup-verified;runner-exit-partial;targeted-3-full-suite-232-lint-pass-build-117-pass;price-currency-verified-media-reviews-and-commercial-contract-pending;pixel-comparison-to-five-gull-layouts-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/product-details.html",
+        "TEMPLATE/gull/html/src/layout4/product-details.html",
+        "TEMPLATE/gull/html/src/layout1/product-details.html",
+        "TEMPLATE/gull/html/src/layout2/product-details.html"
+      ]
+    },
+    {
+      "source_route": "/cart",
+      "target_route": "/cart",
+      "status": "migrated-partial-owner-scoped-cart-items-no-price-order-payment-contract",
+      "source_reference": "TEMPLATE/gull/html/src/product-cart.html",
+      "target_reference": "apps/web/app/(protected)/cart/page.js",
+      "validation": "MIG-205-owner-scoped-persistent-cart-add-update-remove-and-checkout-review;cart-quantity-1-to-99;zod-origin-and-session-api;real-owner-products-only;no-price-currency-shipping-order-or-payment-contract;prisma-generate-and-db-migrate-status-current;targeted-6-full-suite-232-lint-pass-build-117-pass;playwright-1-authenticated-chromium-1.65-cart-quantity-checkout-six-widths-and-cleanup-pass;windows-runner-exit-partial;manual-gull-visual-comparison-and-payment-contract-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/cart.html",
+        "TEMPLATE/gull/html/src/layout4/cart.html",
+        "TEMPLATE/gull/html/src/layout1/cart.html",
+        "TEMPLATE/gull/html/src/layout2/cart.html"
+      ]
+    },
+    {
+      "source_route": "/checkout",
+      "target_route": "/checkout",
+      "status": "migrated-partial-owner-scoped-cart-items-no-price-order-payment-contract",
+      "source_reference": "TEMPLATE/gull/html/src/checkout.html",
+      "target_reference": "apps/web/app/(protected)/checkout/page.js",
+      "validation": "MIG-205-owner-scoped-persistent-cart-add-update-remove-and-checkout-review;cart-quantity-1-to-99;zod-origin-and-session-api;real-owner-products-only;no-price-currency-shipping-order-or-payment-contract;prisma-generate-and-db-migrate-status-current;targeted-6-full-suite-232-lint-pass-build-117-pass;playwright-1-authenticated-chromium-1.65-cart-quantity-checkout-six-widths-and-cleanup-pass;windows-runner-exit-partial;manual-gull-visual-comparison-and-payment-contract-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/checkout.html",
+        "TEMPLATE/gull/html/src/layout4/checkout.html",
+        "TEMPLATE/gull/html/src/layout1/checkout.html",
+        "TEMPLATE/gull/html/src/layout2/checkout.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/typography",
+      "target_route": "/uikits/typography",
+      "status": "migrated-partial-typography-layout-shell-review-pending",
+      "source_reference": "TEMPLATE/gull/html/src/typography.html",
+      "target_reference": "apps/web/app/(protected)/uikits/typography/page.js",
+      "validation": "bootstrap-reference-tests-7-targeted-141-full-lint-diffcheck-pass;static-style-examples-only;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;runner-exit-partial;MIG-210-five-gull-editions-share-five-sections-two-quotes-and-three-display-styles;typography-base-source-target-360-and-1440-captures-reviewed;authenticated-playwright-six-widths-no-overflow;five-typography-sections-six-heading-styles-inline-text-color-links-and-divider;runner-interrupted-after-ok-exit-partial;additional-layout-shell-visual-review-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/typography.html",
+        "TEMPLATE/gull/html/src/layout4/typography.html",
+        "TEMPLATE/gull/html/src/layout1/typography.html",
+        "TEMPLATE/gull/html/src/layout2/typography.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/colors",
+      "target_route": "/uikits/colors",
+      "status": "migrated-partial-colors-layout-shell-review-pending",
+      "source_reference": "TEMPLATE/gull/html/src/b4.colors.html",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/colors-example.html",
+        "TEMPLATE/gull/html/src/layout3/colors-example.html",
+        "TEMPLATE/gull/html/src/layout4/colors-example.html",
+        "TEMPLATE/gull/html/src/layout1/colors-example.html",
+        "TEMPLATE/gull/html/src/layout2/colors-example.html"
+      ],
+      "target_reference": "apps/web/app/(protected)/uikits/colors/page.js",
+      "validation": "MIG-056-targeted-2-full-152-lint-build-diffcheck-pass;MIG-211-b4-colors-text-links-nine-theme-backgrounds-source-gull-css-values-and-ten-gull-scales;authenticated-playwright-34-previously-pending-routes-and-colors-at-six-widths-no-overflow;source-target-content-captures-360-1440-inspected;layout1-2-3-4-shell-visual-comparison-pending;runner-exit-partial"
+    },
+    {
+      "source_route": "/uikits/display",
+      "target_route": "/uikits/display",
+      "status": "migrated-responsive-visual-validated-static-display",
+      "source_reference": "TEMPLATE/gull/html/src/b4.display.html",
+      "target_reference": "apps/web/app/(protected)/uikits/display/page.js",
+      "validation": "MIG-212-targeted-1-full-232-lint-build-117-pass;source-and-target-preserve-display-and-print-panels-12-responsive-rows-nine-print-options-and-inline-block-examples;authenticated-playwright-33-currently-pending-routes-plus-display-six-widths-no-overflow-source-target-captures-360-1440-reviewed;single-b4-display-source-no-layout-variant-html-found;runner-exit-partial-after-ok-1"
+    },
+    {
+      "source_route": "/uikits/flex",
+      "target_route": "/uikits/flex",
+      "status": "migrated-responsive-visual-validated-static-flex",
+      "source_reference": "TEMPLATE/gull/html/src/b4.flex.html",
+      "target_reference": "apps/web/app/(protected)/uikits/flex/page.js",
+      "validation": "MIG-213-targeted-1-full-232-lint-build-117-pass;source-and-target-preserve-flex-and-responsive-panels-display-items-four-directions-ten-display-utilities-and-twenty-direction-utilities;authenticated-playwright-31-pending-routes-at-start-plus-flex-six-widths-no-overflow-source-target-captures-360-1440-reviewed;single-b4-flex-source-no-layout-variant-html-found;runner-exit-partial-after-ok-1"
+    },
+    {
+      "source_route": "/uikits/tabs",
+      "target_route": "/uikits/tabs",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/tabs.html",
+      "target_reference": "apps/web/app/(protected)/uikits/tabs/page.js",
+      "validation": "MIG-124-gull-dropdown-options-distinct-from-roving-tabs-local-status-close-outside-escape-and-focus-return-targeted-1-full-179-lint-build-116-pass-2026-11-06;keyboard-responsive-browser-review-pending;demo-content-excluded;MIG-126-basic-tab-icon-and-pill-icon-map-i-Home1-to-decorative-lucide-Home-targeted-1-full-179-lint-build-116-pass-2026-11-06;MIG-128-menu-open-focus-arrow-up-down-home-end-escape-focus-out-targeted-1-full-179-lint-build-116-matrix-diffcheck-pass-2026-11-06;MIG-130-menu-actions-preserve-selected-tab-aria-panel-relation-announce-independent-status-targeted-1-full-179-lint-build-116-matrix-diffcheck-pass-2026-11-06;browser-visual-responsive-review-pending;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/tabs.html",
+        "TEMPLATE/gull/html/src/layout4/tabs.html",
+        "TEMPLATE/gull/html/src/layout1/tabs.html",
+        "TEMPLATE/gull/html/src/layout2/tabs.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/bootstrap-tabs",
+      "target_route": "/uikits/bootstrap-tabs",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/bootstrap-tab.html",
+      "target_reference": "apps/web/app/(protected)/uikits/bootstrap-tabs/page.js",
+      "validation": "bootstrap-disabled-tab-aria-disabled-click-guard-and-arrow-home-end-skip;targeted-test-1-full-suite-174-lint-build-115-pass-2026-11-03;keyboard-responsive-browser-review-pending;MIG-125-source-adjusted-tabs-dropdown-options-local-status-preserved-disabled-tab-targeted-1-full-179-lint-build-116-pass-2026-11-06;MIG-127-distinct-pills-pill-icons-and-adjusted-nav-fill-variants-targeted-1-full-179-lint-build-116-matrix-diffcheck-pass-2026-11-06;MIG-128-menu-open-focus-arrow-up-down-home-end-escape-focus-out-targeted-1-full-179-lint-build-116-matrix-diffcheck-pass-2026-11-06;MIG-129-adjusted-tabs-download-and-pill-icons-gift-dropdown-trigger-icons-targeted-1-full-179-lint-build-116-matrix-diffcheck-pass-2026-11-06;MIG-130-menu-actions-preserve-selected-tab-aria-panel-relation-announce-independent-status-targeted-1-full-179-lint-build-116-matrix-diffcheck-pass-2026-11-06;browser-visual-responsive-review-pending;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/bootstrap-tab.html",
+        "TEMPLATE/gull/html/src/layout4/bootstrap-tab.html",
+        "TEMPLATE/gull/html/src/layout1/bootstrap-tab.html",
+        "TEMPLATE/gull/html/src/layout2/bootstrap-tab.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/lists",
+      "target_route": "/uikits/lists",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/lists.html",
+      "target_reference": "apps/web/app/(protected)/uikits/lists/page.js",
+      "validation": "static-list-independent-from-interactive-selectable-list;selected-items-expose-aria-pressed;targeted-test-1-full-suite-174-lint-build-115-pass-2026-11-03;keyboard-responsive-browser-review-pending;generic-examples-only;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/lists.html",
+        "TEMPLATE/gull/html/src/layout4/lists.html",
+        "TEMPLATE/gull/html/src/layout1/lists.html",
+        "TEMPLATE/gull/html/src/layout2/lists.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/pagination",
+      "target_route": "/uikits/pagination",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/pagination.html",
+      "target_reference": "apps/web/app/(protected)/uikits/pagination/page.js",
+      "validation": "list-pagination-targeted-7-full-143-lint-diffcheck-pass;browser-keyboard-visual-responsive-pending;generic-examples-only;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/pagination.html",
+        "TEMPLATE/gull/html/src/layout4/pagination.html",
+        "TEMPLATE/gull/html/src/layout1/pagination.html",
+        "TEMPLATE/gull/html/src/layout2/pagination.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/carousel",
+      "target_route": "/uikits/carousel",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/carousel.html",
+      "target_reference": "apps/web/app/(protected)/uikits/carousel/page.js",
+      "validation": "eight-carousel-variants;autoplay-pauses-for-prefers-reduced-motion-and-while-focused;user-triggered-slide-changes-announced-politely;timer-changes-not-announced;MIG-119-targeted-1-full-179-lint-build-116-pass-2026-11-05;authenticated-screen-reader-responsive-timer-keyboard-browser-review-pending;gull-product-images-excluded;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout4/carousel.html",
+        "TEMPLATE/gull/html/src/layout1/carousel.html",
+        "TEMPLATE/gull/html/src/layout2/carousel.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/bootstrap-toast",
+      "target_route": "/uikits/bootstrap-toast",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/bootstrap.toast.html",
+      "target_reference": "apps/web/app/(protected)/uikits/bootstrap-toast/page.js",
+      "validation": "toast-html-targeted-7-full-145-lint-diffcheck-pass;browser-responsive-reduced-motion-pending;no-external-delivery;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial"
+    },
+    {
+      "source_route": "/uikits/toastr",
+      "target_route": "/uikits/toastr",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/toastr.html",
+      "target_reference": "apps/web/app/(protected)/uikits/toastr/page.js",
+      "validation": "toast-html-targeted-1-full-174-lint-build-115-diffcheck-pass;browser-responsive-reduced-motion-pending;no-external-delivery-2026-11-05;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/toastr.html",
+        "TEMPLATE/gull/html/src/layout4/toastr.html",
+        "TEMPLATE/gull/html/src/layout1/toastr.html",
+        "TEMPLATE/gull/html/src/layout2/toastr.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/dropdowns",
+      "target_route": "/uikits/dropdowns",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/dropdown.html",
+      "target_reference": "apps/web/app/(protected)/uikits/dropdowns/page.js",
+      "validation": "dropdown-native-details;MIG-106-split-and-icon-only-local-actions;MIG-107-six-colored-triggers;MIG-108-iconified-options;MIG-122-close-on-outside-pointer-and-escape-focus-return-selection-focus-return-targeted-1-full-179-lint-build-116-pass-2026-11-05;browser-keyboard-responsive-review-pending;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/dropdown.html",
+        "TEMPLATE/gull/html/src/layout4/dropdown.html",
+        "TEMPLATE/gull/html/src/layout1/dropdown.html",
+        "TEMPLATE/gull/html/src/layout2/dropdown.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/tooltips",
+      "target_route": "/uikits/tooltips",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/tooltip.html",
+      "target_reference": "apps/web/app/(protected)/uikits/tooltips/page.js",
+      "validation": "tooltip-real-1000ms-delay-cancelled-when-no-hover-or-focus-trigger-remains;combined-hover-focus-stays-open-while-either-is-active;MIG-121-targeted-1-full-179-lint-build-116-pass-2026-11-05;browser-keyboard-responsive-reduced-motion-review-pending;safe-text-only;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/tooltip.html",
+        "TEMPLATE/gull/html/src/layout4/tooltip.html",
+        "TEMPLATE/gull/html/src/layout1/tooltip.html",
+        "TEMPLATE/gull/html/src/layout2/tooltip.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/upload",
+      "target_route": "/uikits/upload",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/upload.html; TEMPLATE/gull/html/src/assets/js/dropzone.script.js",
+      "target_reference": "apps/web/app/(protected)/uikits/upload/page.js",
+      "validation": "upload-local-six-configurations-single-max1-multiple-max1mb-limit-4-files-image-only-and-local-preview;file-limit-feedback-invalid-single-selection-preserves-previous-selection;mig094-targeted-1-full-suite-174-lint-build-115-pass-2026-11-03;server-upload-api-not-configured;browser-keyboard-drop-object-url-responsive-review-pending;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/upload.html",
+        "TEMPLATE/gull/html/src/layout4/upload.html",
+        "TEMPLATE/gull/html/src/layout1/upload.html",
+        "TEMPLATE/gull/html/src/layout2/upload.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/tour",
+      "target_route": "/uikits/tour",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/tour.html; TEMPLATE/gull/html/src/assets/js/es5/hopscotch.script.js",
+      "target_reference": "apps/web/app/(protected)/uikits/tour/page.js",
+      "validation": "local-tour-three-steps-keyboard-focus-follows-step-escape-closes-and-returns-focus;targeted-1-full-suite-179-lint-build-116-diffcheck-pass;keyboard-responsive-browser-review-pending;floating-hopscotch-visual-parity-not-claimed;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/tour.html",
+        "TEMPLATE/gull/html/src/layout4/tour.html",
+        "TEMPLATE/gull/html/src/layout1/tour.html",
+        "TEMPLATE/gull/html/src/layout2/tour.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/faq",
+      "target_route": "/uikits/faq",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/faq.html",
+      "target_reference": "apps/web/app/(protected)/uikits/faq/page.js",
+      "validation": "pricing-faq-tour-targeted-8-full-151-lint-diffcheck-pass;responsive-browser-pending;business-content-contract-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/faq.html",
+        "TEMPLATE/gull/html/src/layout4/faq.html",
+        "TEMPLATE/gull/html/src/layout1/faq.html",
+        "TEMPLATE/gull/html/src/layout2/faq.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/pricing",
+      "target_route": "/uikits/pricing",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/pricing-table.html",
+      "target_reference": "apps/web/app/(protected)/uikits/pricing/page.js",
+      "validation": "pricing-faq-tour-targeted-8-full-151-lint-diffcheck-pass;responsive-browser-pending;business-content-contract-pending;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/pricing-table.html",
+        "TEMPLATE/gull/html/src/layout4/pricing-table.html",
+        "TEMPLATE/gull/html/src/layout1/pricing-table.html",
+        "TEMPLATE/gull/html/src/layout2/pricing-table.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/progress",
+      "target_route": "/uikits/progress",
+      "status": "migrated-responsive-visual-validated-static-progress",
+      "source_reference": "TEMPLATE/gull/html/src/progressbar.html",
+      "target_reference": "apps/web/app/(protected)/uikits/progress/page.js",
+      "validation": "mig057-targeted-7-full-153-lint-build-diffcheck-pass;static-component-values-only;global-suite-174-lint-pass-production-build-115-routes-pass-2026-11-03;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;runner-exit-partial;MIG-057-five-gull-editions-each-49-progress-bars;MIG-209-source-accurate-unlabelled-zero-and-labeled-ranges-five-segment-groups;playwright-authenticated-chromium-static-route-sweep-36-routes-six-widths-no-overflow;progress-source-target-360-and-1440-captures-reviewed;target-and-source-each-49-bars-zero-width-unfilled;runner-interrupted-after-ok-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/progressbar.html",
+        "TEMPLATE/gull/html/src/layout4/progressbar.html",
+        "TEMPLATE/gull/html/src/layout1/progressbar.html",
+        "TEMPLATE/gull/html/src/layout2/progressbar.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/sliders",
+      "target_route": "/uikits/sliders",
+      "status": "migrated-partial-native-slider-interaction-variants-pending",
+      "source_reference": "TEMPLATE/gull/html/src/nouislider.html",
+      "target_reference": "apps/web/app/(protected)/uikits/sliders/page.js",
+      "validation": "mig058-2026-11-17-expanded-native-values-nonlinear-two-and-four-handles-bounds-eight-pip-groups-six-colors-three-shapes-five-sizes-twenty-vertical-examples;targeted-unit-pass-1-full-suite-232-pass-eslint-target-files-pass-production-build-117-routes-pass;authenticated-playwright-chromium-interactions-keyboard-pointer-source-page-and-six-widths-no-target-overflow-assertions-ok-1;source-target-captures-360-1440-inspected;runner-did-not-exit-command-status-partial;native-controls-differ-from-noUiSlider-connected-drag-dense-pips-and-tooltip-placement;layout1-layout2-layout3-layout4-visual-review-pending",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout3/nouislider.html",
+        "TEMPLATE/gull/html/src/layout4/nouislider.html",
+        "TEMPLATE/gull/html/src/layout1/nouislider.html",
+        "TEMPLATE/gull/html/src/layout2/nouislider.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/board",
+      "target_route": "/uikits/board",
+      "status": "migrated-partial-empty-board-no-data-contract",
+      "source_reference": "TEMPLATE/gull/html/src/layout3/board.html",
+      "target_reference": "apps/web/app/(protected)/uikits/board/page.js",
+      "validation": "MIG-084-four-source-columns-including-second-review-preserved-as-safe-empty-state;fake-privacy-file-cards-counts-actions-omitted-without-board-data-contract;targeted-layout3-special-pages-2-full-suite-232-lint-pass-production-build-117-routes-pass-diff-check-pass;authenticated-playwright-target-empty-columns-and-main-bounds-six-widths-360-390-768-1024-1440-1920-ok-1;source-lite-purple-theme-injected-only-for-visual-review-because-layout3-dist-assets-reference-is-absent;captures-source-target-360-1440-inspected;runner-does-not-exit-after-ok-1-command-partial;drag-edit-column-actions-and-add-task-require-board-data-contract",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout4/board.html",
+        "TEMPLATE/gull/html/src/layout1/board.html",
+        "TEMPLATE/gull/html/src/layout2/board.html"
+      ]
+    },
+    {
+      "source_route": "/uikits/tree",
+      "target_route": "/uikits/tree",
+      "status": "ui-structure-migrated-validation-pending",
+      "source_reference": "TEMPLATE/gull/html/src/layout3/jsTree.html",
+      "target_reference": "apps/web/app/(protected)/uikits/tree/page.js",
+      "validation": "source-demo-data-sanitized;MIG-105-html-and-inline-tree-selection-state-isolated;MIG-120-visible-node-arrow-up-down-home-end-roving-tabindex-targeted-1-full-179-lint-build-116-pass-2026-11-05;keyboard-responsive-visual-review-pending;MIG-208-authenticated-playwright-chromium-1.65-http-200-no-horizontal-overflow-six-widths-360-390-768-1024-1440-1920;36-static-routes-pass;uikits-tree-714px-mobile-overflow-fixed-grid-and-cards-min-w-0;responsive-smoke-only-visual-parity-and-route-specific-interactions-remain-pending;runner-exit-partial",
+      "additional_source_references": [
+        "TEMPLATE/gull/html/src/layout4/jsTree.html",
+        "TEMPLATE/gull/html/src/layout1/jstree.html",
+        "TEMPLATE/gull/html/src/layout2/jsTree.html"
+      ]
+    }
+  ],
+  "source_route_count": 104,
+  "completed_in_new_target": 75,
+  "in_progress_in_new_target": 0,
+  "pending": 29,
+  "global_layout": {
+    "source_reference": "TEMPLATE/gull/html/src/dashboard.v1.html",
+    "source_script": "TEMPLATE/gull/html/src/assets/js/sidebar.large.script.js",
+    "source_layout_variants": [
+      "TEMPLATE/gull/html/src/layout1/ (large sidebar)",
+      "TEMPLATE/gull/Gull-layout-sidebar-compact/",
+      "TEMPLATE/gull/Gull-layout-sidebar-large/",
+      "TEMPLATE/gull/html/src/layout2/ (compact sidebar)",
+      "TEMPLATE/gull/html/src/layout3/ (horizontal shell)",
+      "TEMPLATE/gull/html/src/layout4/ (vertical sidebar-full; wide shell equivalent)",
+      "TEMPLATE/gull/html/src/blank-rtl.html (right-to-left direction)"
+    ],
+    "target_reference": "apps/web/components/layout/AppShell.jsx",
+    "status": "large-compact-horizontal-rtl-shells-automated-validation-visual-audit-pending",
+    "validation": "layout-targeted-4-tests-lint-full-suite-132-authenticated-browser-compact-mode-toggle-keyboard-navigation-responsive-6-widths-no-overflow-pass;large-sidebar-scroll-area-authenticated-browser-overflow-and-footer-visible-pass;large-shell-production-browser-tests-pass;rtl-targeted-9-full-174-lint-build-115-pass;pixel-parity-responsive-rtl-and-full-wcag-audit-pending;rtl-mode-174-full-tests-lint-build-115-pass-2026-11-03"
+  },
+  "root_html_references": 100,
+  "root_html_remaining": 2
+}
