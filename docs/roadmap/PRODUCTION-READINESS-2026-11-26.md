@@ -52,8 +52,7 @@ ajouts au statut/backlog consignent les preuves fraîches et les limites.
 1. Obtenir une image PostgreSQL dont la provenance est contrôlée et dont le
    scan Trivy complet passe; rejouer ensuite les migrations et tests
    PostgreSQL sur une base jetable avant de modifier le digest.
-2. Qualifier l'E2E mock avec un arrêt propre et un code retour 0 sur la chaîne
-   locale; obtenir une exécution CI distante réussie des tests, images et scans.
+2. Obtenir une exécution CI distante réussie des tests, images et scans.
 3. Rendre accessible le dépôt distant non vide/les workflows CI et définir le
    mode de revue et de promotion des images.
 4. Déclarer l'environnement cible, les comptes et les responsables; exercer le
@@ -96,7 +95,9 @@ La revue du workflow a identifié une course dans le health gate DB : un `SELECT
 
 Contrôles de la correction : actionlint `1.7.12` sur `.github/workflows/ci.yml` (code 0, aucun finding); replay local du démarrage DB isolé avec les mêmes restrictions Docker (PostgreSQL 16.16 SQL-ready après deux probes); replay de l'ordre CI complet (base fraîche, provisioning des rôles par `create-application-roles.sql`, 24 migrations avec l'image migrator finale, API finale HTTP 200). Conteneurs, réseau et volume anonyme jetables supprimés. `git diff --check` passe avec les avertissements LF/CRLF du checkout.
 
-L'URL déclarée dans `package.json` est `https://github.com/mamsystemsne-tech/sigasp.git`; `git ls-remote ... HEAD` retourne code 0 sans référence, ce qui confirme un dépôt distant sans HEAD visible, et `git remote -v` reste vide. Cette URL n'a pas été configurée ni utilisée pour pousser. Le détail du dépôt cible doit être confirmé avant d'attendre un run CI. Environnement cible renseigné : Docker/VM; hôte/OS, domaine, certificats, réseau et responsables opérationnels restent à préciser. La production reste **NO-GO**.
+Au contrôle initial, `package.json` déclarait `https://github.com/mamsystemsne-tech/sigasp.git`, le test `git ls-remote ... HEAD` retournait code 0 sans référence et aucun remote local n'était configuré. Après confirmation de l'URL, `origin` a été configuré; `git ls-remote --heads origin` reste sans branche. Aucun push n'a été fait. Environnement cible renseigné : Docker/VM; hôte/OS, domaine, certificats, réseau et responsables opérationnels restent à préciser. La production reste **NO-GO**.
+
+Mise à jour après confirmation de l'URL : `origin` local pointe maintenant vers le dépôt fourni; `git ls-remote --heads origin` code 0 sans branche. Aucun push ni commit n'a été effectué. L'audit local a trouvé un `.env` suivi par Git et un `JWT_ACCESS_SECRET` non-placeholder présent dans `HEAD` et dans le fichier de travail (valeur non affichée). Les règles `.gitignore` mal formées ont été séparées en motifs valides; `.env` est retiré de l'index mais conservé localement, et sa clé JWT a été renouvelée avec 32 octets aléatoires. Le stack local actif utilise `.env.mvp.local`, donc il n'a pas été redémarré et sa base n'a pas été touchée. La clé ancienne subsiste dans l'historique Git local; aucun rewrite n'a été effectué. Avant toute publication, il faudra décider de purger l'historique (réécriture destructive) ou d'utiliser une nouvelle histoire propre, et confirmer ce choix.
 
 ## Requalification des images de production — 26 novembre 2026
 
@@ -116,3 +117,88 @@ Les smokes finaux confirment les UID nonroot `65532` pour API, migration et web;
 Les contrôles réexécutés sur le checkout courant passent : `check:no-ts` (96 fichiers JS), build Next/API, unitaires 83/83, web 7/7, E2E mock 2/2, intégration PostgreSQL 48/48, E2E PostgreSQL réels 2/2, audit npm 0 vulnérabilité, `docker compose config --quiet`, parsing YAML CI et actionlint 0 erreur. Actionlint a d'abord exposé trois avertissements ShellCheck SC2034 sur les variables de boucle de readiness; elles ont été remplacées par `_`, puis actionlint est passé.
 
 La CI distante demeure non vérifiable : `git remote -v` est vide. La release reste **NO-GO** tant que le workflow modifié n'a pas tourné sur le dépôt distant et que l'environnement de production, les sauvegardes/restaurations et RPO/RTO, la gestion des secrets, les domaines/CORS/TLS, la validation CSP/XSS, l'observabilité et les décisions métier de périmètre n'ont pas été définis et approuvés. Aucun changement de migration, schéma, route API ou contrat OpenAPI n'a été effectué par cette passe.
+
+### Verification complementaire du workflow — 27 novembre 2026
+
+Apres modification des identifiants CI pour employer `node:crypto`, le workflow `.github/workflows/ci.yml` passe a nouveau `actionlint 1.7.12` dans l'image `rhysd/actionlint` (code 0). Simulation du bloc Node exact : les trois credentials distincts de 256 bits sont ecrits sous les noms attendus dans GITHUB_ENV; la sortie de test est supprimee. `git diff --check` passe. Cette validation statique et la simulation ne remplacent pas le run GitHub Actions, toujours impossible sans branche distante publiee.
+
+### Verification ciblee de l'historique des secrets — 27 novembre 2026
+
+Audit en lecture seule de `git log --all -- .env` : deux revisions historiques de `.env` ont ete examinees en comparant les noms/valeurs aux placeholders de `.env.example`; seules les cles ont ete emises, jamais les valeurs. `JWT_ACCESS_SECRET` est non-placeholder dans l'historique. Ce controle est limite au chemin `.env` et ne constitue pas un scan exhaustif de tous les objets Git. La suppression de cette valeur de l'historique reste a decider avant publication; aucune reecriture n'a ete faite.
+
+### Requalification complete du checkout — 27 novembre 2026
+
+Environnement : Windows PowerShell, Node local, Docker Desktop; la stack persistante `sigasp-mvp-local` est restee saine et n'a pas ete utilisee par les tests PostgreSQL. `npm run check:no-ts` reussit (aucun TypeScript/TSX; build API controle 96 fichiers JavaScript); `npm audit --audit-level=low` signale 0 vulnerabilite; `actionlint 1.7.12` valide `.github/workflows/ci.yml`; `npm run build` reussit API et Next.js; `npm run test:unit` 83/83; `npm run test:web` 7/7; `npm run test:e2e:web` 2/2.
+
+Le premier `npm run test:integration` sans `RUN_PG_INTEGRATION=true` a produit 48 tests ignores : ce resultat n'est pas compte comme succes. La relance avec le flag actif a utilise un PostgreSQL `sigasp-postgres:ci` jetable, des roles bootstrap/runtime/migrator distincts et n'a pas touche la base de la stack locale : 10 fichiers, 48 tests passes, 0 ignores. L'E2E navigateur/API reel a ensuite utilise une base jetable `sigasp_e2e` avec les 24 migrations : 2/2 passes. Conteneur de test supprime; la stack locale est restee healthy. `git diff --check` reussit (avertissements LF/CRLF uniquement).
+
+Ces controles ne valident pas la CI GitHub distante (origin sans branche), la purge du JWT present dans deux revisions historiques de `.env`, ni l'exploitation de production. Le GO reste NO-GO jusqu'a traitement des secrets d'historique, branche/CI distante, details et responsables Docker/VM, domaine/TLS/CORS, restauration/RPO/RTO, observabilite, rollback et arbitrages metier.
+
+### Contrat de configuration Compose — 27 novembre 2026
+
+`docker compose --env-file .env.example config --quiet` retourne 0 : le modele Compose est syntaxiquement complet avec les placeholders du modele. Cela ne valide aucun secret ni demarrage de production. Dans le checkout local, le fichier `.env` historique conserve hors index ne contient pas `MFA_ENCRYPTION_KEY`; `docker compose config --quiet` sans `--env-file` echoue donc comme attendu sur cette variable obligatoire. L'exploitation doit fournir un fichier/env injection complet avec une cle MFA base64url aleatoire de 32 octets et des secrets distincts/non-placeholder; ne pas lancer la production avec les valeurs `CHANGE_ME` de l'exemple.
+
+Controle Git additionnel — 27 novembre 2026 : `git diff --cached --check` et `git diff --check` retournent tous deux code 0; aucune anomalie whitespace detectee dans les changements indexees ou non indexees.
+
+### Packaging et topologie de la cible — gates derives du Compose/CI — 27 novembre 2026
+
+- Le workflow construit et scanne des tags locaux `:ci`; il ne publie pas d'images vers un registre. Compose reconstruit des tags mutables `:local`. Avant un deploiement reproductible, choisir le registre, le namespace, les tags immuables/digests, la retention/SBOM et le processus de promotion des quatre images.
+- Les ports Compose DB/API/web sont publies uniquement sur `127.0.0.1`. Un reverse proxy TLS doit tourner sur l'hote VM ou une decision explicite doit adapter le reseau; la topologie et les ports externes ne sont pas configures ici. L'URL web `NEXT_PUBLIC_SIGASP_API_URL` est integree au build et `CORS_ORIGINS` doit contenir l'origine navigateur exacte.
+- L'image migrator est un profil/outillage et la migration doit etre executee explicitement avant l'API/web. La base est en `DATABASE_SSL=false`, valable uniquement pour la topologie locale composee; une base distante impose une decision TLS/configuration.
+- Le volume PostgreSQL est persistant. Les variables de bootstrap/initdb ne reinitialisent pas automatiquement les roles d'un volume existant; toute transition de credentials suit `docs/operations/POSTGRES-ROLE-TRANSITION.md` et une sauvegarde validee.
+
+Ces points sont des constats du Compose et du workflow, pas des decisions d'architecture de production. Ils restent a approuver avec l'equipe d'exploitation avant ouverture reseau ou reutilisation d'un volume existant.
+
+### Scan Gitleaks de l'historique complet — 27 novembre 2026
+
+Gitleaks 8.30.1 (ghcr.io/gitleaks/gitleaks:v8.30.1, digest sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f) a rapporte 33 commits scannes (~129 MB) et 6 findings generic-api-key. Le graphe Git courant contient 2 commits atteignables depuis refs/heads/master et 65 depuis toutes les refs; le chiffre 33 du scanner ne prouve donc pas une couverture exhaustive des refs. Deux findings .env (ligne 16) sont confirmes: c01e9aef4e248d96e99f7005b1dcd322a79ae5d3 (master) et cafe98417320b7d01093ba34dbd05de554a6ee32 (snapshot refs/agents). Les quatre autres sont une fixture encode/decode base32 et sa copie archivee, revue comme donnee de test et non credential. Rapport redacted supprime; valeurs jamais conservees.
+
+Conclusion securite : avant publication, supprimer `.env` de toutes les revisions affectees par une strategie de re-ecriture approuvee et renouveler la cle dans tout environnement qui aurait pu l'utiliser. Les fixtures de test identifiees ne justifient pas une modification fonctionnelle. Aucun rewrite ni push n'a ete effectue.
+
+### Scan Gitleaks des fichiers de traçabilité et de CI — reprise du 27 novembre 2026
+
+Avec Gitleaks 8.30.1 et `--redact`, l'analyse fichier ciblée des répertoires `docs/` (~809,6 Ko), `.github/` (~83,5 Ko) et `.env.example` (857 octets) termine code 0, zéro finding. Ce résultat couvre les seuls chemins explicitement passés au scanner; il ne vaut pas scan complet du working tree, notamment du `.env` local non suivi.
+
+### Dry-run de purge en miroir temporaire — 27 novembre 2026
+
+Une simulation git filter-branch a ete effectuee uniquement dans un miroir temporaire cree sous %TEMP%, puis supprime. Le miroir contenait 65 commits atteignables sur toutes les refs; la branche utilisateur master en contenait 2, et les autres refs comprennent des snapshots refs/agents/* et refs/codex/*. Apres retrait du root .env sur toutes les refs du miroir, le tree courant conserve tous les chemins hors .env, aucun objet .env ne reste atteignable, et Gitleaks redacted ne trouve plus de .env (quatre fixtures test restantes). Le checkout principal et ses refs n ont pas ete modifies.
+
+Attention pour l'execution reelle : ne pas appliquer `--all` dans le checkout partage, car cela inclurait les refs internes `refs/agents/*` et `refs/codex/*`. Une purge autorisee doit etre preparee sur les refs utilisateurs destinees a publication (`master`, tags a confirmer) ou dans un clone de publication dedie. Ce dry-run valide la methode, mais ne vaut pas autorisation de reecriture ni scan exhaustif de tous les objets non atteignables.
+
+### Requalification PostgreSQL jetable — 27 novembre 2026
+
+La suite `npm run test:integration` a ete relancee apres les controles front-end sur `sigasp-postgres:ci`, dans un conteneur sans volume persistant, publie uniquement sur `127.0.0.1:55439`. Le controle de readiness a exige deux reponses SQL separees de cinq secondes; les roles bootstrap/runtime/migrator ont ete provisionnes avec des secrets aleatoires temporaires. Resultat : 10 fichiers, 48 tests passes, 0 echec. Le conteneur `--rm` a ete arrete et supprime; le fichier temporaire de credentials a ete supprime. Aucun volume Compose persistant n'a ete monte.
+
+Le meme checkout a passe `npm run check:no-ts` (96 fichiers JS), `npm audit --audit-level=low` (0 vulnerabilite), `npm run test:unit` (83/83), `npm run test:web` (7/7), `npm run test:e2e:web` (2/2) et `npm run build` (API et web). Un premier build concurrent aux E2E s'est termine avec le verrou Next.js; le build a ete relance apres la fin des E2E et a passe. `git diff --check` et `git diff --cached --check` passent, avec avertissements de normalisation LF/CRLF seulement. Ces controles locaux ne ferment pas la CI GitHub distante ni les gates de production deja enumeres.
+
+Le scan complementaire Gitleaks `dir --redact` de la copie de revue a parcouru environ 50,63 Mo et retourne exactement un finding `generic-api-key`, dans `apps/api/test/auth.service.spec.js:101`. La revue du code et [RFC 6238, Appendix B](https://www.rfc-editor.org/rfc/rfc6238.html) confirme qu'il s'agit du vecteur TOTP public du test, pas d'un secret d'application. Le finding n'est pas masque par une allowlist; le scan de fichiers exclut `.git` et ne remplace pas le scan d'historique. Rapport redacted supprime.
+
+### Qualification E2E mock Windows — 1er décembre 2026
+
+`npm run test:e2e:web` s'est terminé naturellement avec le code retour 0 sous
+Windows PowerShell; Playwright indique 2 tests passés, 0 échoué et 0 ignoré.
+Les processus restants après la commande ont été identifiés comme le daemon de
+l'environnement IDE, non comme des serveurs Playwright. La fermeture locale
+de cette gate ne remplace pas un run CI distant.
+
+### Scan local des images CI — 1er décembre 2026
+
+Avec Trivy 0.76.2 épinglé par digest
+`sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb`,
+les images locales exactes utilisées par la CI ont été exportées puis scannées
+avec `--scanners vuln --severity CRITICAL,HIGH --ignore-unfixed`. Les quatre
+scans ont terminé avec le code 0 et aucun finding dans ces sévérités :
+
+| Image locale | Digest Docker | Code |
+|---|---|---:|
+| `sigasp-api:ci` | `sha256:84d7a8834e12f0e7651ca0242bc335a4902aaf9fb8bb800ad70dbd5be5cd7ae7` | 0 |
+| `sigasp-api-migrate:ci` | `sha256:e81b035be9efb7623beb57fba76496eaff9607c47b60fa3a20fba9e3f49604ed` | 0 |
+| `sigasp-web:ci` | `sha256:fceea14b1d83130edf653917368658cf82afbd2b1ae9c4043eeb545f486b2b17` | 0 |
+| `sigasp-postgres:ci` | `sha256:bf3019ebcd414781056966eee19f66a6b64e67bd450707cd917341602bac0f87` | 0 |
+
+La DB Trivy a été téléchargée et l'analyse PostgreSQL a reconnu Alpine
+3.24.4. Les archives et le cache temporaires ont été supprimés. Ceci qualifie
+les tags CI locaux au moment du scan; aucun push, changement de digest,
+exécution GitHub Actions distante ou GO production n'en découle. Le scan
+historique de l'image amont officielle PostgreSQL ne doit pas être confondu
+avec celui de l'image personnalisée `sigasp-postgres:ci`.

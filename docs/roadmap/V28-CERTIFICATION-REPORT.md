@@ -248,8 +248,10 @@ passe 48/48 (10 fichiers) et `npm run test:e2e:web:real` passe 2/2. Le même
 checkout passe `npm run check:no-ts`, `npm run build`, `npm run test:unit`
 (83/83), `npm run test:web` (7/7), `npm run test:e2e:web` (2/2) et
 `npm audit --audit-level=low` (0 vulnérabilité signalée). Aucun compte
-administrateur n'a été créé; le tenant de développement `SIGASP-DEV` existe
-après le seed idempotent, et le bootstrap initial est requis pour se connecter.
+administrateur local a été créé le 27 novembre dans le tenant `SIGASP-DEV`.
+Le compte `admin@sigasp.local` possède le rôle `ORG_ADMIN`, son login réel
+réussit contre l'API isolée, et son mot de passe reste uniquement dans
+`.env.mvp.local` ignoré par Git. Ce compte ne vaut pas pour la production.
 
 Un dump custom de cette base a été restauré dans une base temporaire du même
 PostgreSQL 16. Après restauration, 24 migrations, 43 tables tenant-scoped à

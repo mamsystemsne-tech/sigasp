@@ -1,4 +1,13 @@
-node_modules/ .env .env.*.local coverage/ dist/ release/ test-results/ *.log .DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+dist/
+release/
+test-results/
+*.log
+.DS_Store
 .next/
 node_modules
 apps/web/LIBRARY-v0.1.0.zip

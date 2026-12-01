@@ -302,7 +302,10 @@ Workflow, Procurement, Lots, Finance et Offline ainsi que leurs migrations
 ont été validés sur PostgreSQL de test; les migrations Auth sont aussi
 appliquées au volume local. Un administrateur de développement est déjà actif
 dans le tenant local `SIGASP-DEV`. Cette mention correspond à un état local
-antérieur et ne préprovisionne pas les volumes Compose isolés neufs. Le projet
-`sigasp-mvp-local` initialise seulement ce tenant par le seed de développement
-idempotent; il ne contient encore aucun utilisateur. Effectuer le bootstrap
-administrateur avec une identité et des valeurs propres à chaque environnement.
+antérieur. Le projet `sigasp-mvp-local` initialise ce tenant par le seed de
+développement idempotent, puis dispose d'un administrateur local créé le
+27 novembre 2026 via le bootstrap documenté. L'identifiant local est
+`admin@sigasp.local`; son mot de passe aléatoire reste dans
+`.env.mvp.local` sous `LOCAL_ADMIN_PASSWORD` et ne doit pas être repris en
+production. Chaque nouvel environnement doit effectuer son propre bootstrap
+avec une identité et des secrets propres.

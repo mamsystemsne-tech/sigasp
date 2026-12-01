@@ -8,6 +8,37 @@ Socle reconstruit à partir de `apps-package.zip`. Le domaine fonctionnel SIGASP
 - PostgreSQL 16 (fourni par Compose)
 
 ## Démarrage local
+### Livrable Windows local prêt à lancer
+
+Télécharger ou extraire `release/sigasp-platform-2.0.0.zip`, puis depuis la racine extraite :
+
+```bat
+START-MVP.bat
+```
+
+Le lanceur vérifie Docker, crée `.env.mvp.local` avec des secrets aléatoires si
+absent, construit les quatre images locales, démarre PostgreSQL isolé, applique
+les migrations Knex actives, initialise le tenant `SIGASP-DEV`, bootstrappe
+un administrateur local au besoin et démarre API/web. Il n'affiche ni n'archive
+les mots de passe. Les valeurs locales restent dans `.env.mvp.local`, exclu de
+Git. Réexécuter le lanceur est idempotent pour le tenant et les migrations.
+
+```powershell
+npm run mvp:start
+npm run mvp:package
+```
+
+Archive livrable :
+`release/sigasp-platform-2.0.0.zip`
+
+Contrôle externe :
+`release/sigasp-platform-2.0.0.zip.sha256.txt`
+
+Ce livrable démarre uniquement un environnement local isolé. Il ne fournit ni
+registres d'images distants, ni TLS, ni CI GitHub distante, ni approbation
+RPO/RTO/sauvegarde/production. Ne pas reprendre les credentials locaux en
+production.
+
 1. `cp .env.example .env` (PowerShell : `Copy-Item .env.example .env`)
 2. Remplacer les secrets `CHANGE_ME_*` par des valeurs locales uniques.
 3. `npm install`

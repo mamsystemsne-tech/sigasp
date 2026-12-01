@@ -14,8 +14,8 @@ const excludedDirectories = new Set([
 ]);
 const projectRootEntries = new Set([
   '.dockerignore', '.env.example', '.gitignore', '.github', 'AGENTS.md',
-  'README.md', 'apps', 'docker-compose.yml', 'docs', 'package-lock.json',
-  'package.json', 'packages', 'scripts',
+  'README.md', 'apps', 'docker', 'docker-compose.yml', 'docs', 'package-lock.json',
+  'package.json', 'packages', 'scripts', 'START-MVP.bat',
 ]);
 
 function shouldExclude(relativePath, entryName) {

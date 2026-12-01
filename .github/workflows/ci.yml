@@ -34,15 +34,22 @@ jobs:
       - name: Generate ephemeral database credentials
         shell: bash
         run: |
-          runtime_password="$(openssl rand -hex 32)"
-          migration_password="$(openssl rand -hex 32)"
-          bootstrap_password="$(openssl rand -hex 32)"
-          printf '::add-mask::%s\n' "$runtime_password" "$migration_password" "$bootstrap_password"
-          {
-            printf 'DATABASE_PASSWORD=%s\n' "$runtime_password"
-            printf 'MIGRATION_DATABASE_PASSWORD=%s\n' "$migration_password"
-            printf 'POSTGRES_BOOTSTRAP_PASSWORD=%s\n' "$bootstrap_password"
-          } >> "$GITHUB_ENV"
+          node <<'NODE'
+          const { appendFileSync } = require('node:fs');
+          const { randomBytes } = require('node:crypto');
+          const credentials = {
+            DATABASE_PASSWORD: randomBytes(32).toString('hex'),
+            MIGRATION_DATABASE_PASSWORD: randomBytes(32).toString('hex'),
+            POSTGRES_BOOTSTRAP_PASSWORD: randomBytes(32).toString('hex'),
+          };
+          for (const value of Object.values(credentials)) {
+            process.stdout.write(`::add-mask::${value}\n`);
+          }
+          appendFileSync(
+            process.env.GITHUB_ENV,
+            Object.entries(credentials).map(([key, value]) => `${key}=${value}\n`).join(''),
+          );
+          NODE
       - name: Build hardened PostgreSQL image
         run: docker buildx build --pull --sbom=true --load --file docker/postgres/Dockerfile --tag sigasp-postgres:ci .
       - name: Install Playwright Chromium

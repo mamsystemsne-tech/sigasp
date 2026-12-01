@@ -41,7 +41,9 @@
     "docker:build": "docker compose build api migrate web",
     "docker:up": "docker compose up -d --build",
     "docker:migrate": "docker compose --profile tools run --rm migrate",
-    "docker:down": "docker compose down"
+    "docker:down": "docker compose down",
+    "mvp:package": "npm run package:zip",
+    "mvp:start": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start-mvp.ps1"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"

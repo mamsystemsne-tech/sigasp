@@ -1,5 +1,26 @@
 # Contenu du dossier complet V2
 
+## Archive exécutable locale
+
+La livraison Windows autonome est `release/sigasp-platform-2.0.0.zip`.
+Son contrôle externe est `release/sigasp-platform-2.0.0.zip.sha256.txt`.
+Empreinte finale vérifiée au 28 novembre 2026 :
+voir `release/sigasp-platform-2.0.0.zip.sha256.txt`.
+
+Après extraction, double-cliquer `START-MVP.bat` ou exécuter
+`npm run mvp:start`. Le lanceur crée `.env.mvp.local` avec des secrets
+aléatoires, construit les images PostgreSQL/API/migration/web, utilise un
+projet Compose isolé, applique explicitement les migrations actives et
+démarre les services. Il initialise `SIGASP-DEV` et bootstrappe au besoin
+`admin@sigasp.local`; le mot de passe reste dans le fichier local ignoré par
+Git et n'est ni imprimé ni inclus dans l'archive.
+
+L’archive exclut `.env`, `.env.mvp.local`, `node_modules`, `.next`, coverage,
+test-results, release, logs et fichiers ZIP internes. Elle contient
+`START-MVP.bat`, `scripts/start-mvp.ps1`, Compose, dossier `docker/` et Dockerfiles, migrations,
+API, web, docs et lockfile. Elle constitue une livraison locale vérifiée, pas
+une image de production publiée ni une preuve de GO CI/production.
+
 - Socle monorepo npm + API NestJS JavaScript.
 - Knex provider, transaction service, migrations foundation/Stock/Auth-RBAC/Workflow/Procurement/Lots/Finance, commandes/réceptions/factures Procurement, seed dev et scripts.
 - 8 modules métier déclarés et documentés.
