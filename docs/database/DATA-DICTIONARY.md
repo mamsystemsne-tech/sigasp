@@ -77,7 +77,10 @@ second administrateur.
 `202611160004_api_keys.js` ajoute `api_keys` avec RLS forcée et la permission
 `api-keys:manage` pour `ORG_ADMIN`. Les secrets ne sont révélés qu'à la
 création; le MFA step-up, l'audit et la révocation après récupération Auth
-sont appliqués dans la même transaction métier.
+sont appliqués dans la même transaction métier. Le Web consulte les seules
+métadonnées autorisées par `GET /auth/api-keys`, avec pagination `page`/`limit`;
+le secret bearer et son hash sont exclus de la réponse et de l'écran. Aucune
+écriture de clé n'est proposée dans le Web.
 La clé de chiffrement n'est pas stockée dans PostgreSQL; sa perte exige une
 réinitialisation opérationnelle de l'enrôlement MFA concerné.
 `202611170003_workflow_assignments.js` ajoute les événements d'affectation et
@@ -90,12 +93,60 @@ tenant-scoped des tâches échues; les anciennes affectations restent sans date.
 
 ## Entrepôts et stock
 
+L'écran Web Stock prévu par [ADR-0016](../architecture/ADR-0016-web-api-session.md)
+lit aussi les entrepôts paginés et filtrables par activité via
+`GET /stock/warehouses`, sous `stock:read`; la réponse conserve les clés
+contractuelles `is_active` et `created_at`. Il lit le catalogue, les mouvements
+et le solde global au travers des routes existantes. Il consulte également le
+répertoire paginé des emplacements via `GET /stock/locations`, filtrable par
+activité sous `stock:read`; la réponse existante fournit l'entrepôt, le code,
+le nom, `is_active`, `is_virtual` et `created_at`. Aucun champ de schéma n'est
+ajouté pour ces lectures. L'écran Web Transferts lit
+la liste et le détail via les routes GET
+existantes, avec `transfers:read`; l'API ne fournit dans ce contrat que les
+identifiants source/destination et produit affichés par l'écran. Ces surfaces
+n'ajoutent ni table ni colonne au modèle ci-dessous. L'écran Web Workflow lit
+les définitions, les échéances dépassées et le détail/historique d'instance via
+les routes GET existantes, avec `workflow:read`; il n'expose aucune mutation.
+L'écran Web Lots lit la liste filtrée et les soldes tenant/emplacement via
+`GET /lots` et `GET /lots/:lotId/balance`, avec `lots:read`; il n'expose ni
+création ni rappel.
+L'écran Web Procurement consulte les factures par commande/statut et leurs
+lignes de rapprochement via `GET /procurement/invoices` et
+`GET /procurement/invoices/:id`, sous `procurement:invoices:read`. Il affiche
+les décimales de l'API sans recalcul et ne crée ni facture ni transition
+d'acceptation d'écart; aucune table ou colonne n'est ajoutée.
+Il consulte aussi les demandes filtrées, leur détail et la comparaison des
+offres via `GET /procurement/requests`, `GET /procurement/requests/:id` et
+`GET /procurement/requests/:id/quote-comparison`, sous `procurement:read`.
+Les valeurs décimales sont affichées telles quelles; aucune demande ni offre
+n'est créée ou attribuée et le modèle de données reste inchangé.
+Le répertoire Web fournisseurs lit les champs existants de
+`procurement_suppliers` via `GET /procurement/suppliers`, avec les filtres
+code/nom/e-mail et état actif. La migration forward-only
+`202612030001_procurement_supplier_crud` ajoute `version` et `updated_at`;
+les routes PATCH et DELETE sont protégées par des permissions dédiées.
+PATCH exige `expectedVersion`, garde le code immuable et audite les noms de
+champs modifiés sans recopier les coordonnées dans l'audit. DELETE désactive
+le fournisseur et conserve commandes, factures, offres et journaux. La
+désactivation répétée est idempotente. Le modèle d'identité fournisseur
+existant est réutilisé, sans nouvel objet métier.
+L'historique Web lit les reçus existants de `purchase_receipts` via
+`GET /procurement/receipts`, paginés et filtrables par commande; aucune donnée
+ou relation n'est ajoutée au modèle.
+
 | Table | Grain et colonnes principales | Isolation |
 |---|---|---|
 | `products` | Produit tenant-scoped; `id`, `tenant_id`, `sku`, `name`, `unit`, `is_active`, `lot_tracking_enabled`, `expiry_tracking_enabled`, `metadata`, audit/version | RLS forcée; SKU unique dans le tenant; expiration implique le suivi par lot |
 | `product_lots` | Lot immuable sauf rappel; `id`, `tenant_id`, `product_id`, `lot_number`, dates, statut, motif/auteur/date de rappel, clé d'idempotence | RLS forcée; FK composites; numéro unique par produit; lot rappelé non réactivable |
-| `warehouses` | Entrepôt; `id`, `tenant_id`, `code`, `name`, `is_active` | RLS forcée; code unique dans le tenant |
-| `warehouse_locations` | Emplacement; `id`, `tenant_id`, `warehouse_id`, `code`, `name`, `is_active`, `is_virtual` | RLS forcée; FK composite tenant/entrepôt et code unique dans l'entrepôt |
+| `warehouses` | Entrepôt; `id`, `tenant_id`, `code`, `name`, `is_active`, `version`, `updated_at` | RLS forcée; code unique dans le tenant; version optimiste; désactivation logique interdite tant qu'un emplacement est actif |
+| `warehouse_locations` | Emplacement; `id`, `tenant_id`, `warehouse_id`, `code`, `name`, `is_active`, `is_virtual`, `version`, `updated_at` | RLS forcée; FK composite tenant/entrepôt et code unique dans l'entrepôt; version optimiste; désactivation interdite si solde positif |
+
+La migration forward-only `202612030002_stock_master_crud` fournit les
+permissions de modification dédiées aux rôles `ORG_ADMIN` et `STOCK_MANAGER`.
+Le SKU/code reste immuable; les unités et indicateurs de suivi des produits
+restent immuables. Une désactivation est logique et doit respecter les gardes
+de solde/dépendances décrites dans [STOCK-FOUNDATION](STOCK-FOUNDATION.md).
 | `stock_entries` | Fait append-only; `id`, `tenant_id`, `product_id`, `location_id`, `lot_id`, `operation`, `quantity`, `idempotency_key`, `metadata`, `created_at` | RLS forcée; FK composites vers produit, emplacement, lot et utilisateur; lot requis pour les produits tracés; idempotence tenant-scoped |
 | `stock_transfers` | Commande de transfert; `id`, `tenant_id`, `warehouse_id` (source), `destination_warehouse_id`, `source_location_id`, `destination_location_id`, `status`, `idempotency_key`, `reason`, acteur et horodatages | RLS forcée; FK composites assurent le tenant et l'appartenance de chaque emplacement à son entrepôt; état terminal irréversible |
 | `stock_transfer_lines` | Ligne immuable; `id`, `tenant_id`, `transfer_id`, `product_id`, `lot_id`, `quantity`, `created_at` | RLS forcée; FK composites vers transfert, produit et lot; unicité par couple produit/lot |
@@ -104,7 +155,7 @@ tenant-scoped des tâches échues; les anciennes affectations restent sans date.
 | `workflow_instances` | État d'une ressource; `id`, `tenant_id`, `definition_id`, `subject_type`, `subject_id`, `state`, `idempotency_key`, `version`, `metadata` | RLS forcée; une instance par ressource/définition; mises à jour versionnées; affectation courante dérivée de l'état/version |
 | `workflow_actions` | Historique de transition append-only; `id`, `tenant_id`, `instance_id`, `from_state`, `to_state`, acteur, clé d'idempotence, raison, metadata | RLS forcée; FK vers instance, arête et acteur; mutation interdite |
 | `workflow_assignments` | Événement d'affectation/délégation; `tenant_id`, `instance_id`, `instance_version`, `state`, responsable, acteur, type, remplacement, `deadline_at`, `deadline_specified`, clé d'idempotence, raison | RLS forcée; FK composites tenant/instance/utilisateurs et chaîne de remplacement; une seule racine et un successeur par étape; append-only; échéance conservée en délégation |
-| `procurement_suppliers` | Fournisseur; `id`, `tenant_id`, `code`, `name`, coordonnées, `is_active`, créateur | RLS forcée; code unique dans le tenant |
+| `procurement_suppliers` | Fournisseur; `id`, `tenant_id`, `code`, `name`, coordonnées, `is_active`, créateur, `version`, `updated_at` | RLS forcée; code unique dans le tenant; version incrémentée pour contrôle optimiste |
 | `purchase_requests` | Demande d'achat; `id`, `tenant_id`, `code`, demandeur, titre, devise, statut, clé d'idempotence, instance d'approbation, offre attribuée | RLS forcée; demande idempotente et transitions d'état protégées |
 | `purchase_request_lines` | Ligne de demande; produit facultatif, description, quantité `NUMERIC(18,3)`, unité, estimation et spécifications JSONB | RLS forcée; lignes immuables; FK composites tenant/demande/produit |
 | `procurement_quotes` | Offre fournisseur; demande, fournisseur, référence, devise, délai, statut, clé d'idempotence | RLS forcée; une offre par fournisseur/demande; conditions immuables |
@@ -118,6 +169,9 @@ tenant-scoped des tâches échues; les anciennes affectations restent sans date.
 
 ## Offline
 
+L'écran Web Offline consulte les terminaux visibles et l'outbox non acquittée
+par les routes GET existantes; aucune table ou colonne n'est ajoutée.
+
 | Table | Grain et colonnes principales | Isolation |
 |---|---|---|
 | `offline_devices` | Appareil lié à un utilisateur; nom, plateforme, versions de séquence client réservée/consommée, date de révocation | RLS forcée; révocation irréversible; identifiant unique dans le tenant |
@@ -126,6 +180,10 @@ tenant-scoped des tâches échues; les anciennes affectations restent sans date.
 | `offline_sync_outbox` | Résumé terminal (statut et identifiant métier) à remettre à un appareil; séquence serveur, événement JSONB et acquittement | RLS forcée; événement unique par opération/appareil; acquittement monotone |
 
 ## Finance
+
+L'écran Web Finance consomme les ressources existantes en lecture seule via
+l'API; il n'ajoute aucune table ni colonne. Les montants décimaux sont affichés
+à partir des chaînes reçues, sans agrégation monétaire côté navigateur.
 
 | Table | Grain et colonnes principales | Isolation |
 |---|---|---|
@@ -204,3 +262,34 @@ permissions Offline. Les commandes acceptées sont limitées aux services de
 mouvement Stock, demande Procurement et paiement Finance; chaque permission
 de domaine est revérifiée. La réplication générique UPDATE/DELETE et les
 tombstones des ressources métier restent hors périmètre.
+
+
+### Qualification des ecrans Workflow et Finance - 6 decembre 2026
+
+Les lignes de schema ci-dessus restent la source canonique. Le Web utilise les commandes existantes `POST /workflows/definitions`, `POST /workflows/instances`, `POST /workflows/instances/:id/assignments` et `/delegate`; il n'edite ni ne supprime les definitions ou l'historique append-only. Les types devant etre crees atomiquement avec leur commande metier restent refuses par le service Workflow. Les permissions et l'eligibilite sont revalidees cote serveur.
+
+Le Web peut ajouter un compte comptable immutable via `POST /finance/accounts` et publier un journal append-only via `POST /finance/journals`; le serveur et PostgreSQL controlent les lignes debit/credit equilibrees et les invariants comptables. Les montants sont transmis comme chaines decimal. Aucun changement de donnees, table, migration ou schema n'est introduit par ces formulaires.
+
+### Qualification Web Offline - 6 decembre 2026
+
+Le Web appelle les routes existantes d'enregistrement/revocation de terminal et d'acquittement outbox. Aucun champ, enum, table, index, contrainte, migration ou contrat OpenAPI n'a ete modifie. `offline:devices:manage` et `offline:sync` restent controles par l'API; l'acquittement utilise le dernier ID charge et masque les evenements en attente correspondants.
+
+### Qualification acceptation facture Web - 6 decembre 2026
+Le Web appelle le POST existant d'acceptation d'exception; aucun changement de table, champ, enum, contrainte, migration ou schema OpenAPI. La validation du Workflow approuve, de l'etat facture et de la permission reste cote API.
+
+### Qualification mouvement Stock Web - 6 decembre 2026
+Le mouvement utilise `POST /stock/movements` et les champs canoniques existants (produit, emplacement facultatif, lot facultatif, sens IN/OUT, quantite entiere, reference, motif, idempotency key et metadata). Aucune colonne, table, migration ou contrainte n'est ajoutee.
+
+### Web API keys - 6 decembre 2026
+Le formulaire utilise les champs existants name, permissions, expiresInDays, currentPassword, mfaCode; la revocation utilise currentPassword et mfaCode. Aucun changement de structure, contrat ou migration. La valeur bearer reste uniquement dans l'etat UI jusqu'a fermeture du panneau.
+
+Note Web Auth API Keys — 6 décembre 2026 : mutation de création/révocation présentée dans le Web sous les contrôles de l'ADR-0009. Aucun changement de table, colonne, contrainte, migration ou contrat de données dans cette tranche; qualification locale Web/E2E mock seulement.
+
+Procurement invoice Web (13 décembre 2026) : création via la route existante; aucun champ/table/relation ou migration ajouté. Le dictionnaire et le schéma PostgreSQL ne changent pas.
+
+Auth user provisioning Web (13 décembre 2026) : `POST /auth/users` et ses rôles sont réutilisés; aucun attribut, table, index, contrainte, RLS ou migration ajouté. Le mot de passe est stocké hashé par l'API selon le contrat existant et jamais renvoyé.
+
+Auth directory API (13 d�cembre 2026) : lecture pagin�e des lignes `users` et r�les `user_roles` existants; aucune nouvelle structure de donn�es ni migration. Sortie API exclut `password_hash`.
+
+## Addendum - lecture sequence Offline (13 decembre 2026)
+GET /offline/devices retourne egalement lastReservedSequence, valeur existante de offline_devices.last_reserved_sequence. Cette metadonnee permet au client de preparer la prochaine sequence locale; aucune table, colonne, enum, index ou migration n'a ete ajoutee. Le serveur valide toujours l'ordre, la reservation et les permissions pendant POST /offline/sync.

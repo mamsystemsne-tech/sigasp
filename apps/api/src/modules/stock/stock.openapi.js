@@ -47,6 +47,28 @@ const createProductRequestSchema = {
   },
 };
 
+const expectedVersionParameter = [
+  { name: 'expectedVersion', required: true, schema: { type: 'integer', minimum: 1 } },
+];
+const updateWarehouseRequestSchema = {
+  type: 'object', required: ['expectedVersion'], minProperties: 2, additionalProperties: false,
+  properties: {
+    expectedVersion: { type: 'integer', minimum: 1 },
+    name: { type: 'string', minLength: 1, maxLength: 180 },
+    isActive: { type: 'boolean' },
+  },
+};
+const updateLocationRequestSchema = { ...updateWarehouseRequestSchema };
+const updateProductRequestSchema = {
+  type: 'object', required: ['expectedVersion'], minProperties: 2, additionalProperties: false,
+  properties: {
+    expectedVersion: { type: 'integer', minimum: 1 },
+    name: { type: 'string', minLength: 1, maxLength: 180 },
+    description: { type: 'string', maxLength: 5000 },
+    isActive: { type: 'boolean' },
+  },
+};
+
 const createMovementRequestSchema = {
   type: 'object',
   required: ['productId', 'operation', 'quantity', 'reason', 'idempotencyKey'],
@@ -99,6 +121,14 @@ const warehouseListItemResponseSchema = {
     created_at: timestamp,
   },
 };
+const warehouseMutationResponseSchema = {
+  ...warehouseListItemResponseSchema,
+  required: [...warehouseListItemResponseSchema.required, 'version', 'updated_at'],
+  properties: {
+    ...warehouseListItemResponseSchema.properties,
+    version: { type: 'integer', minimum: 1 }, updated_at: timestamp,
+  },
+};
 
 const createdLocationResponseSchema = {
   type: 'object',
@@ -127,6 +157,14 @@ const locationListItemResponseSchema = {
     is_active: { type: 'boolean' },
     is_virtual: { type: 'boolean' },
     created_at: timestamp,
+  },
+};
+const locationMutationResponseSchema = {
+  ...locationListItemResponseSchema,
+  required: [...locationListItemResponseSchema.required, 'version', 'updated_at'],
+  properties: {
+    ...locationListItemResponseSchema.properties,
+    version: { type: 'integer', minimum: 1 }, updated_at: timestamp,
   },
 };
 
@@ -169,6 +207,14 @@ const productListItemResponseSchema = {
     lotTrackingEnabled: { type: 'boolean' },
     expiryTrackingEnabled: { type: 'boolean' },
     createdAt: timestamp,
+  },
+};
+const productMutationResponseSchema = {
+  ...productListItemResponseSchema,
+  required: [...productListItemResponseSchema.required, 'version', 'updatedAt'],
+  properties: {
+    ...productListItemResponseSchema.properties,
+    version: { type: 'integer', minimum: 1 }, updatedAt: timestamp,
   },
 };
 
@@ -261,15 +307,22 @@ module.exports = {
   createMovementRequestSchema,
   createProductRequestSchema,
   createWarehouseRequestSchema,
+  expectedVersionParameter,
   createdLocationResponseSchema,
   createdMovementResponseSchema,
   createdProductResponseSchema,
   createdWarehouseResponseSchema,
   locationListItemResponseSchema,
+  locationMutationResponseSchema,
   movementListItemResponseSchema,
   paginatedResponse,
   paginationParameters,
   productListItemResponseSchema,
+  productMutationResponseSchema,
+  updateLocationRequestSchema,
+  updateProductRequestSchema,
+  updateWarehouseRequestSchema,
+  warehouseMutationResponseSchema,
   warehouseListItemResponseSchema,
   isActiveParameter,
   uuidParameterSchema: uuid,

@@ -132,6 +132,20 @@ lorsque l'API publique et ses besoins d'export seront définis.
 
 ## Limites / prochaine tranche
 
+## Gestion des référentiels (migration `202612030002_stock_master_crud`)
+
+Les produits, entrepôts et emplacements ont des PATCH versionnés (`expectedVersion`)
+et une désactivation logique via DELETE; le code/SKU et l'unité ainsi que les
+indicateurs de traçabilité produit restent immuables. Les tables entrepôts et
+emplacements portent désormais `version` (défaut 1) en plus de `updated_at`.
+Les permissions `stock:products:update`, `stock:warehouses:update` et
+`stock:locations:update` sont attribuées à `ORG_ADMIN` et `STOCK_MANAGER`.
+Une fiche produit ou un emplacement avec un solde positif ne peut pas être
+désactivé; un entrepôt ne peut pas l'être tant qu'il a des emplacements actifs.
+Le ledger conserve ses garde-fous append-only, idempotence et absence de stock
+négatif. Les écritures contrôlent la version et les invariants dans la même
+transaction tenant-scoped. La migration `down` est réservée aux bases jetables.
+
 - Les transferts inter-entrepôts avec expédition/réception et les réservations
   ne sont pas couverts par le transfert interne initial.
 - Ajouter l'administration des indicateurs de suivi et l'intégration Workflow

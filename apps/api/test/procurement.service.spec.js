@@ -6,6 +6,7 @@ const requestId = 'aa0e926e-e878-47c6-961a-5ba136050001';
 const definitionId = 'aa0e926e-e878-47c6-961a-5ba136050002';
 const instanceId = 'aa0e926e-e878-47c6-961a-5ba136050003';
 const quoteId = 'aa0e926e-e878-47c6-961a-5ba136050004';
+const supplierId = 'aa0e926e-e878-47c6-961a-5ba136050005';
 const requestPayload = {
   code: 'PR-001',
   title: 'Équipement',
@@ -21,6 +22,9 @@ const requestPayload = {
 function createService(overrides = {}) {
   const procurementRepository = {
     createSupplier: vi.fn(),
+    findSupplier: vi.fn(),
+    getSupplierPublic: vi.fn(),
+    updateSupplier: vi.fn(),
     recordAudit: vi.fn(),
     findRequestByIdempotencyKey: vi.fn().mockResolvedValue(null),
     findRequestByCode: vi.fn(),
@@ -68,6 +72,56 @@ function createService(overrides = {}) {
 }
 
 describe('ProcurementService', () => {
+  it('updates only version-matched supplier fields and audits field names, not PII', async () => {
+    const current = { id: supplierId, version: 3, is_active: true };
+    const updated = { id: supplierId, name: 'New Name', email: 'private@example.test', version: 4 };
+    const { service, procurementRepository, transactionService } = createService({
+      procurementRepository: {
+        findSupplier: vi.fn().mockResolvedValue(current),
+        updateSupplier: vi.fn().mockResolvedValue(updated),
+      },
+    });
+
+    await expect(service.updateSupplier(tenantId, requesterId, supplierId, {
+      expectedVersion: 3,
+      name: 'New Name',
+      email: 'private@example.test',
+    })).resolves.toBe(updated);
+    expect(transactionService.runForTenant).toHaveBeenCalledWith(
+      tenantId,
+      expect.any(Function),
+    );
+    expect(procurementRepository.findSupplier).toHaveBeenCalledWith(
+      tenantId, supplierId, expect.any(Object), true,
+    );
+    expect(procurementRepository.updateSupplier).toHaveBeenCalledWith(
+      tenantId, supplierId, 3,
+      { name: 'New Name', email: 'private@example.test' },
+      expect.any(Object),
+    );
+    expect(procurementRepository.recordAudit).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'procurement.supplier.updated',
+      metadata: { fields: ['email', 'name'], version: 4 },
+    }), expect.any(Object));
+  });
+
+  it('rejects a stale supplier version before writing or auditing', async () => {
+    const { service, procurementRepository } = createService({
+      procurementRepository: {
+        findSupplier: vi.fn().mockResolvedValue({ id: supplierId, version: 4, is_active: true }),
+      },
+    });
+
+    await expect(service.updateSupplier(tenantId, requesterId, supplierId, {
+      expectedVersion: 3,
+      name: 'New Name',
+    })).rejects.toMatchObject({
+      response: { code: 'PROCUREMENT_SUPPLIER_VERSION_CONFLICT' },
+    });
+    expect(procurementRepository.updateSupplier).not.toHaveBeenCalled();
+    expect(procurementRepository.recordAudit).not.toHaveBeenCalled();
+  });
+
   it('creates a normalized request and its approval instance in one transaction', async () => {
     const expected = {
       id: requestId,

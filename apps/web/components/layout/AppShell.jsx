@@ -2,12 +2,20 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Bell,
+  ArrowLeftRight,
+  Activity,
+  Boxes,
+  Building2,
   Check,
   ChevronDown,
+  Cloud,
   CircleHelp,
   Command,
+  FileText,
+  GitBranch,
   Grid2X2,
+  Landmark,
+  KeyRound,
   Languages,
   Maximize2,
   Menu,
@@ -15,8 +23,9 @@ import {
   PanelLeftClose,
   PanelTop,
   PackageCheck,
+  ReceiptText,
   Search,
-  Settings,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import { describeApiError } from "../../lib/api-errors.js";
@@ -27,17 +36,129 @@ import { Button } from "../ui/button.jsx";
 
 const navigation = [
   {
+    href: "#suppliers",
+    label: "Fournisseurs",
+    group: "Procurement",
+    icon: Building2,
+    permission: "procurement:read",
+  },
+  {
+    href: "#purchase-requests",
+    label: "Demandes d’achat",
+    group: "Procurement",
+    icon: FileText,
+    permission: "procurement:read",
+  },
+  {
     href: "#orders",
     label: "Réceptions de commandes",
     group: "Procurement",
     icon: PackageCheck,
+    permission: "procurement:orders:read",
+  },
+  {
+    href: "#supplier-invoices",
+    label: "Factures fournisseurs",
+    group: "Procurement",
+    icon: ReceiptText,
+    permission: "procurement:invoices:read",
+  },
+  {
+    href: "#stock",
+    label: "État du stock",
+    group: "Stock",
+    icon: Boxes,
+    permission: "stock:read",
+  },
+  {
+    href: "#transfers",
+    label: "Transferts",
+    group: "Transferts",
+    icon: ArrowLeftRight,
+    permission: "transfers:read",
+  },
+  {
+    href: "#workflow",
+    label: "Workflow",
+    group: "Workflow",
+    icon: GitBranch,
+    permission: "workflow:read",
+  },
+  {
+    href: "#lots",
+    label: "Lots",
+    group: "Lots",
+    icon: Boxes,
+    permission: "lots:read",
+  },
+  {
+    href: "#finance",
+    label: "Finance",
+    group: "Finance",
+    icon: Landmark,
+    permission: "finance:accounts:read",
+  },
+  {
+    href: "#offline",
+    label: "Synchronisation hors ligne",
+    group: "Offline",
+    icon: Cloud,
+    permission: "offline:sync",
+  },
+  {
+    href: "#mfa-policy",
+    label: "Politique MFA",
+    group: "Sécurité",
+    icon: ShieldCheck,
+    permission: "auth:mfa:manage",
+  },
+  {
+    href: "#mfa-recovery-requests",
+    label: "Récupérations MFA",
+    group: "Sécurité",
+    icon: ShieldCheck,
+    permission: "users:mfa:recover",
+  },
+  {
+    href: "#user-directory",
+    label: "Répertoire utilisateurs",
+    group: "Sécurité",
+    icon: ShieldCheck,
+    permission: "users:read",
+  },
+  {
+    href: "#user-provisioning",
+    label: "Créer un utilisateur",
+    group: "Sécurité",
+    icon: ShieldCheck,
+    permission: "users:create",
+  },
+  {
+    href: "#my-access",
+    label: "Mon accès",
+    group: "Sécurité",
+    icon: ShieldCheck,
+    permission: "auth:read",
+  },
+  {
+    href: "#service-health",
+    label: "État des services",
+    group: "Plateforme",
+    icon: Activity,
+  },
+  {
+    href: "#api-keys",
+    label: "Clés API",
+    group: "Sécurité",
+    icon: KeyRound,
+    permission: "api-keys:manage",
   },
 ];
 
 const workspace = {
-  label: "Procurement",
+  label: "Opérations",
   icon: PackageCheck,
-  description: "Consultation des commandes et réception",
+  description: "Fournisseurs, demandes, offres, commandes, factures, stock, transferts, Workflow, lots, Finance, synchronisation hors ligne, sécurité Auth et profil d’accès",
 };
 
 function getInitials(user) {
@@ -91,9 +212,16 @@ export function AppShell({ children }) {
   const wasMobileOpen = useRef(false);
   const popoverRef = useRef(null);
 
+  const availableNavigation = useMemo(() => (
+    navigation.filter((item) => (
+      !item.permission
+      || (Array.isArray(user?.permissions) && user.permissions.includes(item.permission))
+    ))
+  ), [user]);
+
   const filteredNavigation = useMemo(() => (
-    navigation.filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()))
-  ), [query]);
+    availableNavigation.filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()))
+  ), [availableNavigation, query]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 900px)");
@@ -109,12 +237,22 @@ export function AppShell({ children }) {
 
   useEffect(() => {
     const updateHash = () => {
-      const current = `#${window.location.hash.slice(1)}`;
-      setActiveHref(navigation.some((item) => item.href === current) ? current : "#orders");
+      const current = window.location.hash ? `#${window.location.hash.slice(1)}` : "";
+      const fallback = availableNavigation[0]?.href || "#orders";
+      const target = availableNavigation.some((item) => item.href === current)
+        ? current
+        : fallback;
+      setActiveHref(target);
+      const currentIsUnavailableNavigation = navigation.some((item) => item.href === current)
+        && !availableNavigation.some((item) => item.href === current);
+      if ((!current && fallback !== "#orders") || currentIsUnavailableNavigation) {
+        window.location.hash = target;
+      }
     };
     window.addEventListener("hashchange", updateHash);
+    updateHash();
     return () => window.removeEventListener("hashchange", updateHash);
-  }, []);
+  }, [availableNavigation]);
 
   useEffect(() => {
     if (!isMobile || !mobileOpen || sidebarMode === "horizontal") return undefined;
@@ -301,7 +439,7 @@ export function AppShell({ children }) {
     `gull-shell--${sidebarMode}`,
     rtl ? "gull-shell--rtl" : "",
   ].filter(Boolean).join(" ");
-  const navigationLinks = navigation.map((item) => (
+  const navigationLinks = availableNavigation.map((item) => (
     <NavLink
       key={item.href}
       item={item}
@@ -309,6 +447,8 @@ export function AppShell({ children }) {
       onNavigate={closeNavigation}
     />
   ));
+  const activePage = availableNavigation.find((item) => item.href === activeHref)
+    || availableNavigation[0];
 
   if (!user || mfaEnrollmentRequired) {
     return (
@@ -444,8 +584,8 @@ export function AppShell({ children }) {
               </button>
             )}
             <div className="gull-page-context">
-              <p>SIGASP · Approvisionnements</p>
-              <p className="gull-page-title">Réceptions de commandes</p>
+              <p>SIGASP · {activePage?.group || "Approvisionnements"}</p>
+              <p className="gull-page-title">{activePage?.label || "Espace métier"}</p>
             </div>
           </div>
 
@@ -525,32 +665,15 @@ export function AppShell({ children }) {
               {openMenu === "apps" && (
                 <Popover className="gull-apps-popover">
                   <p className="gull-popover-heading">Applications</p>
-                  <a href="#orders" onClick={closeNavigation} className="gull-app-shortcut">
+                  <a
+                    href={availableNavigation[0]?.href || "#orders"}
+                    onClick={closeNavigation}
+                    className="gull-app-shortcut"
+                  >
                     <span><PackageCheck size={20} aria-hidden="true" /></span>
                     <strong>{workspace.label}</strong>
                     <small>{workspace.description}</small>
                   </a>
-                </Popover>
-              )}
-            </div>
-            <div className="gull-popover-anchor">
-              <button
-                className="gull-icon-button gull-notification-button"
-                type="button"
-                aria-label="Notifications"
-                aria-expanded={openMenu === "notifications"}
-                onClick={(event) => togglePopover("notifications", event)}
-              >
-                <Bell size={18} aria-hidden="true" />
-              </button>
-              {openMenu === "notifications" && (
-                <Popover className="gull-notifications-popover">
-                  <p className="gull-popover-heading">Notifications</p>
-                  <div className="gull-notification-empty">
-                    <Bell size={23} aria-hidden="true" />
-                    <strong>Aucune notification disponible</strong>
-                    <span>Les notifications s’afficheront lorsqu’une source sera intégrée.</span>
-                  </div>
                 </Popover>
               )}
             </div>
@@ -575,11 +698,6 @@ export function AppShell({ children }) {
                   <div className="gull-account-summary">
                     <strong>{user?.displayName || "Visiteur"}</strong>
                     <span>{user?.email || "Aucune session active"}</span>
-                  </div>
-                  <div className="gull-disabled-setting" aria-disabled="true">
-                    <Settings size={16} aria-hidden="true" />
-                    Paramètres
-                    <span>À venir</span>
                   </div>
                   {user && (
                     <Button

@@ -5,6 +5,8 @@ const {
   Controller,
   Get,
   Inject,
+  Delete,
+  Patch,
   Param,
   Post,
   Query,
@@ -28,11 +30,15 @@ const {
   createProductSchema,
   createStockEntrySchema,
   createWarehouseSchema,
+  expectedVersionSchema,
   listLocationsSchema,
   listProductsSchema,
   listStockEntriesSchema,
   listWarehousesSchema,
   uuidSchema,
+  updateLocationSchema,
+  updateProductSchema,
+  updateWarehouseSchema,
 } = require('./stock.schemas');
 const {
   balanceResponseSchema,
@@ -40,6 +46,13 @@ const {
   createMovementRequestSchema,
   createProductRequestSchema,
   createWarehouseRequestSchema,
+  expectedVersionParameter,
+  locationMutationResponseSchema,
+  productMutationResponseSchema,
+  updateLocationRequestSchema,
+  updateProductRequestSchema,
+  updateWarehouseRequestSchema,
+  warehouseMutationResponseSchema,
   createdLocationResponseSchema,
   createdMovementResponseSchema,
   createdProductResponseSchema,
@@ -64,8 +77,24 @@ class StockController {
     return this.stockService.createProduct(request.user.tenantId, request.user.id, body);
   }
 
+  updateProduct(productId, body, request) {
+    return this.stockService.updateProduct(request.user.tenantId, request.user.id, productId, body);
+  }
+
+  deactivateProduct(productId, query, request) {
+    return this.stockService.deactivateProduct(request.user.tenantId, request.user.id, productId, query);
+  }
+
   createWarehouse(body, request) {
     return this.stockService.createWarehouse(request.user.tenantId, request.user.id, body);
+  }
+
+  updateWarehouse(warehouseId, body, request) {
+    return this.stockService.updateWarehouse(request.user.tenantId, request.user.id, warehouseId, body);
+  }
+
+  deactivateWarehouse(warehouseId, query, request) {
+    return this.stockService.deactivateWarehouse(request.user.tenantId, request.user.id, warehouseId, query);
   }
 
   listWarehouses(query, request) {
@@ -74,6 +103,14 @@ class StockController {
 
   createLocation(body, request) {
     return this.stockService.createLocation(request.user.tenantId, request.user.id, body);
+  }
+
+  updateLocation(locationId, body, request) {
+    return this.stockService.updateLocation(request.user.tenantId, request.user.id, locationId, body);
+  }
+
+  deactivateLocation(locationId, query, request) {
+    return this.stockService.deactivateLocation(request.user.tenantId, request.user.id, locationId, query);
   }
 
   listLocations(query, request) {
@@ -183,6 +220,40 @@ describeStockRoute('listWarehouses', {
   ],
 });
 
+Patch('warehouses/:warehouseId')(StockController.prototype, 'updateWarehouse', Object.getOwnPropertyDescriptor(StockController.prototype, 'updateWarehouse'));
+Param('warehouseId', new ZodValidationPipe(uuidSchema))(StockController.prototype, 'updateWarehouse', 0);
+Body(new ZodValidationPipe(updateWarehouseSchema))(StockController.prototype, 'updateWarehouse', 1);
+Req()(StockController.prototype, 'updateWarehouse', 2);
+RequirePermissions('stock:warehouses:update')(StockController.prototype, 'updateWarehouse', Object.getOwnPropertyDescriptor(StockController.prototype, 'updateWarehouse'));
+describeStockRoute('updateWarehouse', {
+  summary: 'Update warehouse details',
+  description: 'Updates the name or active state using optimistic versioning. Codes are immutable; warehouses with active locations cannot be deactivated.',
+}, {
+  parameters: [{ name: 'warehouseId', required: true, schema: uuidParameterSchema }],
+  body: { schema: updateWarehouseRequestSchema },
+  responses: [
+    { status: 200, description: 'Updated warehouse.', schema: warehouseMutationResponseSchema },
+    ...stockErrorResponses([400, 401, 403, 404, 409]),
+  ],
+});
+
+Delete('warehouses/:warehouseId')(StockController.prototype, 'deactivateWarehouse', Object.getOwnPropertyDescriptor(StockController.prototype, 'deactivateWarehouse'));
+Param('warehouseId', new ZodValidationPipe(uuidSchema))(StockController.prototype, 'deactivateWarehouse', 0);
+Query(new ZodValidationPipe(expectedVersionSchema))(StockController.prototype, 'deactivateWarehouse', 1);
+Req()(StockController.prototype, 'deactivateWarehouse', 2);
+RequirePermissions('stock:warehouses:update')(StockController.prototype, 'deactivateWarehouse', Object.getOwnPropertyDescriptor(StockController.prototype, 'deactivateWarehouse'));
+describeStockRoute('deactivateWarehouse', {
+  summary: 'Deactivate a warehouse',
+  description: 'Soft-deactivates a warehouse; physical deletion and code reuse are not supported.',
+}, {
+  parameters: [{ name: 'warehouseId', required: true, schema: uuidParameterSchema }],
+  queries: expectedVersionParameter,
+  responses: [
+    { status: 200, description: 'Inactive warehouse; repeated deactivation is idempotent.', schema: warehouseMutationResponseSchema },
+    ...stockErrorResponses([400, 401, 403, 404, 409]),
+  ],
+});
+
 Post('locations')(StockController.prototype, 'createLocation', Object.getOwnPropertyDescriptor(StockController.prototype, 'createLocation'));
 Body(new ZodValidationPipe(createLocationSchema))(StockController.prototype, 'createLocation', 0);
 Req()(StockController.prototype, 'createLocation', 1);
@@ -217,6 +288,40 @@ describeStockRoute('listLocations', {
   ],
 });
 
+Patch('locations/:locationId')(StockController.prototype, 'updateLocation', Object.getOwnPropertyDescriptor(StockController.prototype, 'updateLocation'));
+Param('locationId', new ZodValidationPipe(uuidSchema))(StockController.prototype, 'updateLocation', 0);
+Body(new ZodValidationPipe(updateLocationSchema))(StockController.prototype, 'updateLocation', 1);
+Req()(StockController.prototype, 'updateLocation', 2);
+RequirePermissions('stock:locations:update')(StockController.prototype, 'updateLocation', Object.getOwnPropertyDescriptor(StockController.prototype, 'updateLocation'));
+describeStockRoute('updateLocation', {
+  summary: 'Update warehouse location details',
+  description: 'Updates the name or active state using optimistic versioning. Codes and warehouse ownership are immutable; locations with positive stock cannot be deactivated.',
+}, {
+  parameters: [{ name: 'locationId', required: true, schema: uuidParameterSchema }],
+  body: { schema: updateLocationRequestSchema },
+  responses: [
+    { status: 200, description: 'Updated location.', schema: locationMutationResponseSchema },
+    ...stockErrorResponses([400, 401, 403, 404, 409]),
+  ],
+});
+
+Delete('locations/:locationId')(StockController.prototype, 'deactivateLocation', Object.getOwnPropertyDescriptor(StockController.prototype, 'deactivateLocation'));
+Param('locationId', new ZodValidationPipe(uuidSchema))(StockController.prototype, 'deactivateLocation', 0);
+Query(new ZodValidationPipe(expectedVersionSchema))(StockController.prototype, 'deactivateLocation', 1);
+Req()(StockController.prototype, 'deactivateLocation', 2);
+RequirePermissions('stock:locations:update')(StockController.prototype, 'deactivateLocation', Object.getOwnPropertyDescriptor(StockController.prototype, 'deactivateLocation'));
+describeStockRoute('deactivateLocation', {
+  summary: 'Deactivate a warehouse location',
+  description: 'Soft-deactivates an empty location. Existing movement rows remain in the ledger.',
+}, {
+  parameters: [{ name: 'locationId', required: true, schema: uuidParameterSchema }],
+  queries: expectedVersionParameter,
+  responses: [
+    { status: 200, description: 'Inactive location; repeated deactivation is idempotent.', schema: locationMutationResponseSchema },
+    ...stockErrorResponses([400, 401, 403, 404, 409]),
+  ],
+});
+
 Post('products')(StockController.prototype, 'createProduct', Object.getOwnPropertyDescriptor(StockController.prototype, 'createProduct'));
 Body(new ZodValidationPipe(createProductSchema))(StockController.prototype, 'createProduct', 0);
 Req()(StockController.prototype, 'createProduct', 1);
@@ -248,6 +353,40 @@ describeStockRoute('listProducts', {
   responses: [
     { status: 200, description: 'The requested product page.', schema: paginatedResponse(productListItemResponseSchema) },
     ...stockErrorResponses([400, 401, 403]),
+  ],
+});
+
+Patch('products/:productId')(StockController.prototype, 'updateProduct', Object.getOwnPropertyDescriptor(StockController.prototype, 'updateProduct'));
+Param('productId', new ZodValidationPipe(uuidSchema))(StockController.prototype, 'updateProduct', 0);
+Body(new ZodValidationPipe(updateProductSchema))(StockController.prototype, 'updateProduct', 1);
+Req()(StockController.prototype, 'updateProduct', 2);
+RequirePermissions('stock:products:update')(StockController.prototype, 'updateProduct', Object.getOwnPropertyDescriptor(StockController.prototype, 'updateProduct'));
+describeStockRoute('updateProduct', {
+  summary: 'Update product details',
+  description: 'Updates name, description, or active state using optimistic versioning. SKU, unit, and lot/expiry tracking rules are immutable.',
+}, {
+  parameters: [{ name: 'productId', required: true, schema: uuidParameterSchema }],
+  body: { schema: updateProductRequestSchema },
+  responses: [
+    { status: 200, description: 'Updated product.', schema: productMutationResponseSchema },
+    ...stockErrorResponses([400, 401, 403, 404, 409]),
+  ],
+});
+
+Delete('products/:productId')(StockController.prototype, 'deactivateProduct', Object.getOwnPropertyDescriptor(StockController.prototype, 'deactivateProduct'));
+Param('productId', new ZodValidationPipe(uuidSchema))(StockController.prototype, 'deactivateProduct', 0);
+Query(new ZodValidationPipe(expectedVersionSchema))(StockController.prototype, 'deactivateProduct', 1);
+Req()(StockController.prototype, 'deactivateProduct', 2);
+RequirePermissions('stock:products:update')(StockController.prototype, 'deactivateProduct', Object.getOwnPropertyDescriptor(StockController.prototype, 'deactivateProduct'));
+describeStockRoute('deactivateProduct', {
+  summary: 'Deactivate a product',
+  description: 'Soft-deactivates a product with no positive balance. Its SKU and append-only movement history remain reserved.',
+}, {
+  parameters: [{ name: 'productId', required: true, schema: uuidParameterSchema }],
+  queries: expectedVersionParameter,
+  responses: [
+    { status: 200, description: 'Inactive product; repeated deactivation is idempotent.', schema: productMutationResponseSchema },
+    ...stockErrorResponses([400, 401, 403, 404, 409]),
   ],
 });
 

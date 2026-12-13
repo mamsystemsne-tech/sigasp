@@ -3,9 +3,11 @@
 const {
   Body,
   Controller,
+  Delete,
   Get,
   Inject,
   Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -28,16 +30,21 @@ const {
   createQuoteSchema,
   createRequestSchema,
   createSupplierSchema,
+  deactivateSupplierSchema,
   createSupplierInvoiceSchema,
   listPurchaseOrdersSchema,
   listReceiptsSchema,
   listRequestsSchema,
   listSuppliersSchema,
+  listSuppliersQueryInputSchema,
   listSupplierInvoicesSchema,
+  updateSupplierSchema,
   uuidSchema,
 } = require('./procurement.schemas');
 const {
   createSupplierRequestSchema,
+  updateSupplierRequestSchema,
+  expectedVersionQuerySchema,
   listSuppliersQuerySchema,
   createRequestRequestSchema,
   listRequestsQuerySchema,
@@ -79,6 +86,24 @@ class ProcurementController {
 
   listSuppliers(query, request) {
     return this.procurementService.listSuppliers(request.user.tenantId, query);
+  }
+
+  updateSupplier(supplierId, body, request) {
+    return this.procurementService.updateSupplier(
+      request.user.tenantId,
+      request.user.id,
+      supplierId,
+      body,
+    );
+  }
+
+  deactivateSupplier(supplierId, query, request) {
+    return this.procurementService.deactivateSupplier(
+      request.user.tenantId,
+      request.user.id,
+      supplierId,
+      query,
+    );
   }
 
   createRequest(body, request) {
@@ -223,12 +248,12 @@ describeProcurementRoute('createSupplier', {
 });
 
 Get('suppliers')(ProcurementController.prototype, 'listSuppliers', Object.getOwnPropertyDescriptor(ProcurementController.prototype, 'listSuppliers'));
-Query(new ZodValidationPipe(listSuppliersSchema))(ProcurementController.prototype, 'listSuppliers', 0);
+Query(new ZodValidationPipe(listSuppliersQueryInputSchema))(ProcurementController.prototype, 'listSuppliers', 0);
 Req()(ProcurementController.prototype, 'listSuppliers', 1);
 RequirePermissions('procurement:read')(ProcurementController.prototype, 'listSuppliers', Object.getOwnPropertyDescriptor(ProcurementController.prototype, 'listSuppliers'));
 describeProcurementRoute('listSuppliers', {
-  summary: 'List suppliers',
-  description: 'Returns a paginated, tenant-scoped supplier list.',
+  summary: 'List tenant suppliers',
+  description: 'Returns a paginated, tenant-scoped supplier list filtered by code, name, email, or active status.',
 }, {
   queries: listSuppliersQuerySchema,
   responses: [
@@ -238,6 +263,40 @@ describeProcurementRoute('listSuppliers', {
       schema: paginatedResponseSchema(supplierListItemResponseSchema),
     },
     ...procurementErrorResponses([400, 401, 403]),
+  ],
+});
+
+Patch('suppliers/:supplierId')(ProcurementController.prototype, 'updateSupplier', Object.getOwnPropertyDescriptor(ProcurementController.prototype, 'updateSupplier'));
+Param('supplierId', new ZodValidationPipe(uuidSchema))(ProcurementController.prototype, 'updateSupplier', 0);
+Body(new ZodValidationPipe(updateSupplierSchema))(ProcurementController.prototype, 'updateSupplier', 1);
+Req()(ProcurementController.prototype, 'updateSupplier', 2);
+RequirePermissions('procurement:suppliers:update')(ProcurementController.prototype, 'updateSupplier', Object.getOwnPropertyDescriptor(ProcurementController.prototype, 'updateSupplier'));
+describeProcurementRoute('updateSupplier', {
+  summary: 'Update supplier details',
+  description: 'Updates mutable supplier details using optimistic version checking. Supplier codes and historical purchase references remain unchanged.',
+}, {
+  parameters: [{ name: 'supplierId', required: true, schema: { type: 'string', format: 'uuid' } }],
+  body: { description: 'Expected supplier version and at least one mutable field.', schema: updateSupplierRequestSchema },
+  responses: [
+    { status: 200, description: 'The updated supplier.', schema: supplierResponseSchema },
+    ...procurementErrorResponses([400, 401, 403, 404, 409]),
+  ],
+});
+
+Delete('suppliers/:supplierId')(ProcurementController.prototype, 'deactivateSupplier', Object.getOwnPropertyDescriptor(ProcurementController.prototype, 'deactivateSupplier'));
+Param('supplierId', new ZodValidationPipe(uuidSchema))(ProcurementController.prototype, 'deactivateSupplier', 0);
+Query(new ZodValidationPipe(deactivateSupplierSchema))(ProcurementController.prototype, 'deactivateSupplier', 1);
+Req()(ProcurementController.prototype, 'deactivateSupplier', 2);
+RequirePermissions('procurement:suppliers:delete')(ProcurementController.prototype, 'deactivateSupplier', Object.getOwnPropertyDescriptor(ProcurementController.prototype, 'deactivateSupplier'));
+describeProcurementRoute('deactivateSupplier', {
+  summary: 'Deactivate a supplier',
+  description: 'Soft-deletes a supplier by marking it inactive. Purchase orders, invoices, quotes, and audit history remain intact.',
+}, {
+  parameters: [{ name: 'supplierId', required: true, schema: { type: 'string', format: 'uuid' } }],
+  queries: expectedVersionQuerySchema,
+  responses: [
+    { status: 200, description: 'The inactive supplier; repeated deletion is idempotent.', schema: supplierResponseSchema },
+    ...procurementErrorResponses([400, 401, 403, 404, 409]),
   ],
 });
 

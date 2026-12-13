@@ -4,6 +4,13 @@
 
 Toutes les routes sont sous `/api/v1` et exigent un access token.
 
+`GET /procurement/suppliers` accepte `page`, `pageSize`, `search` (code, nom
+ou e-mail) et `active=true|false`. Le répertoire Web réutilise cette lecture
+sous `procurement:read`; il ne crée ni ne modifie de fournisseur.
+`GET /procurement/receipts` accepte `page`, `pageSize` et un filtre facultatif
+`purchaseOrderId`. L'historique Web transmet ces paramètres et reste en lecture
+seule sous `procurement:receipts:read`.
+
 | Méthode | Route | Permission |
 |---|---|---|
 | `POST` | `/procurement/suppliers` | `procurement:suppliers:create` |
@@ -27,6 +34,12 @@ Les seize opérations sont documentées dans OpenAPI avec sécurité Bearer,
 permissions, paramètres UUID, filtres de pagination, schémas de requête et de
 réponse et erreurs HTTP. Les quantités et prix restent des chaînes décimales;
 les comparaisons de devis exposent aussi les totaux calculés par PostgreSQL.
+
+L'écran Web consulte les demandes via `GET /procurement/requests` (filtre
+statut/code/titre), leur détail via `GET /procurement/requests/:id` et les
+offres via `GET /procurement/requests/:id/quote-comparison`, sous
+`procurement:read`. Il affiche les chaînes décimales fournies par l'API sans
+recalcul et ne dépose ni n'attribue d'offre.
 
 ## Invariants livrés
 

@@ -16,6 +16,7 @@ const apiEnvironment = {
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET,
   MFA_ENCRYPTION_KEY: process.env.MFA_ENCRYPTION_KEY,
   AUTH_LOGIN_IP_LIMIT: "1000",
+  AUTH_LOGIN_ACCOUNT_LIMIT: "1000",
   CORS_ORIGINS: `http://localhost:${webPort}`,
 };
 

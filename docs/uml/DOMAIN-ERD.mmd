@@ -8,6 +8,7 @@ erDiagram
   ROLES ||--o{ ROLE_PERMISSIONS : maps
   PERMISSIONS ||--o{ ROLE_PERMISSIONS : maps
   TENANTS ||--o{ PROCUREMENT_SUPPLIERS : owns
+  %% Le répertoire Web lit cette entité existante; aucune table n'est ajoutée.
   TENANTS ||--o{ PURCHASE_REQUESTS : owns
   TENANTS ||--o{ PROCUREMENT_QUOTES : owns
   TENANTS ||--o{ PURCHASE_ORDERS : owns
@@ -98,6 +99,8 @@ erDiagram
   PURCHASE_RECEIPTS ||--|{ PURCHASE_RECEIPT_LINES : details
   PURCHASE_ORDERS ||--o{ SUPPLIER_INVOICES : billed_by
   SUPPLIER_INVOICES ||--|{ SUPPLIER_INVOICE_LINES : contains
+
+  %% apps/web reads Procurement requests/quote comparisons and invoices, Stock/Transfer/Workflow/Lots/Finance/Offline through existing APIs; no schema entity is added.
   PURCHASE_ORDER_LINES ||--o{ SUPPLIER_INVOICE_LINES : billed
   WORKFLOW_INSTANCES o|--o| SUPPLIER_INVOICES : exception_approval
   PROCUREMENT_QUOTES ||--|{ PROCUREMENT_QUOTE_LINES : contains
@@ -275,12 +278,21 @@ erDiagram
     uuid id PK
     uuid tenant_id FK
     string code
+    string name
+    boolean is_active
+    integer version
+    timestamptz updated_at
   }
   WAREHOUSE_LOCATIONS {
     uuid id PK
     uuid tenant_id FK
     uuid warehouse_id FK
     string code
+    string name
+    boolean is_active
+    boolean is_virtual
+    integer version
+    timestamptz updated_at
   }
   STOCK_TRANSFERS {
     uuid id PK
@@ -328,6 +340,10 @@ erDiagram
     uuid id PK
     uuid tenant_id FK
     string code
+    string name
+    boolean is_active
+    integer version
+    timestamptz updated_at
   }
   PURCHASE_REQUESTS {
     uuid id PK
@@ -484,3 +500,21 @@ erDiagram
     numeric amount
     string status
   }
+
+%% Qualification Offline Web (2026-12-06): aucun changement de table ou relation; routes API existantes seulement.
+
+%% Qualification acceptation facture Web (2026-12-06): aucun changement structurel; commande API existante uniquement.
+
+%% Qualification mouvements Stock Web (2026-12-06): commande append-only existante; aucun changement structurel.
+
+%% Web Auth API key CRUD reuses existing api_keys entity; no ERD/schema change (2026-12-06).
+
+Web Auth API Keys (6 décembre 2026) : aucun changement de relations ou cardinalités. Le Web réutilise les ressources et contrats existants; voir ADR-0009 addendum et la matrice V28-37.
+
+Procurement invoice Web (13 décembre 2026) : aucune relation, cardinalité ou entité nouvelle; l'interface poste vers le contrat facture et Workflow existants.
+
+Auth user provisioning Web (13 décembre 2026) : aucun changement d'entité, relation ou cardinalité; ressource utilisateur et user_roles existants uniquement.
+
+Auth directory Web (13 d�cembre 2026) : utilise `users` / `user_roles` existants; aucune entit� ni relation ajout�e.
+
+%% Addendum 2026-12-13: le batch Offline Web expose last_reserved_sequence deja present; aucune entite, relation ou migration nouvelle.

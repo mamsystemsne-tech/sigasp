@@ -17,6 +17,7 @@ const enabled = process.env.RUN_PG_INTEGRATION === 'true';
 describe.skipIf(!enabled)('PostgreSQL Procurement integration', () => {
   let migrationDb;
   let runtimeDb;
+  let transactionService;
   let procurementService;
   let stockService;
   let lotsService;
@@ -40,7 +41,7 @@ describe.skipIf(!enabled)('PostgreSQL Procurement integration', () => {
     const env = parseEnvironment(process.env);
     runtimeDb = knexFactory(createKnexEnvironments(env, 'runtime').test);
     await migrationDb.migrate.latest();
-    const transactionService = new TransactionService(runtimeDb);
+    transactionService = new TransactionService(runtimeDb);
     stockService = new StockService(
       new StockRepository(runtimeDb),
       transactionService,
@@ -874,5 +875,43 @@ describe.skipIf(!enabled)('PostgreSQL Procurement integration', () => {
     })).totalItems).toBe(1);
     expect(await stockService.getCurrentStock(tenantId, product.id, locationId, lot.id))
       .toBe(1);
+  });
+
+  it('updates suppliers with optimistic concurrency and deactivates without deleting historical quotes', async () => {
+    const before = await transactionService.runForTenant(tenantId, async (trx) => trx('procurement_quotes')
+      .where({ tenant_id: tenantId, supplier_id: firstSupplierId })
+      .count({ total: '*' }).first(), { readOnly: true });
+    expect(Number(before.total)).toBeGreaterThan(0);
+    const listed = await procurementService.listSuppliers(tenantId, { search: 'Fournisseur Alpha' });
+    const supplier = listed.items.find((item) => item.id === firstSupplierId);
+    expect(supplier.version).toBe(1);
+
+    const updated = await procurementService.updateSupplier(tenantId, requesterId, firstSupplierId, {
+      expectedVersion: supplier.version,
+      name: 'Fournisseur Alpha modifié',
+    });
+    expect(updated).toMatchObject({ name: 'Fournisseur Alpha modifié', version: 2, isActive: true });
+    await expect(procurementService.updateSupplier(tenantId, requesterId, firstSupplierId, {
+      expectedVersion: 1,
+      name: 'Écriture obsolète',
+    })).rejects.toMatchObject({ response: { code: 'PROCUREMENT_SUPPLIER_VERSION_CONFLICT' } });
+
+    const inactive = await procurementService.deactivateSupplier(
+      tenantId, requesterId, firstSupplierId, { expectedVersion: 2 },
+    );
+    expect(inactive).toMatchObject({ isActive: false, version: 3 });
+    expect(await procurementService.deactivateSupplier(
+      tenantId, requesterId, firstSupplierId, { expectedVersion: 1 },
+    )).toMatchObject({ isActive: false, version: 3 });
+
+    const after = await transactionService.runForTenant(tenantId, async (trx) => trx('procurement_quotes')
+      .where({ tenant_id: tenantId, supplier_id: firstSupplierId })
+      .count({ total: '*' }).first(), { readOnly: true });
+    expect(after.total).toBe(before.total);
+    const events = await transactionService.runForTenant(tenantId, async (trx) => trx('audit_logs')
+      .where({ tenant_id: tenantId, entity_type: 'procurement_supplier', entity_id: firstSupplierId })
+      .whereIn('action', ['procurement.supplier.updated', 'procurement.supplier.deactivated'])
+      .count({ total: '*' }).first(), { readOnly: true });
+    expect(Number(events.total)).toBeGreaterThanOrEqual(2);
   });
 });

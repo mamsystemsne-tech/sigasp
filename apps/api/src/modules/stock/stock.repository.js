@@ -30,6 +30,8 @@ class StockRepository {
         'lot_tracking_enabled',
         'expiry_tracking_enabled',
         'created_at',
+        'updated_at',
+        'version',
       ]);
 
     return product || null;
@@ -44,9 +46,15 @@ class StockRepository {
       })
       .onConflict(['tenant_id', 'code'])
       .ignore()
-      .returning(['id', 'tenant_id', 'code', 'name', 'is_active', 'created_at']);
+      .returning(['id', 'tenant_id', 'code', 'name', 'is_active', 'created_at', 'updated_at', 'version']);
 
     return warehouse || null;
+  }
+
+  getWarehousePublic(tenantId, warehouseId, trx) {
+    return trx('warehouses').select(
+      'id', 'code', 'name', 'is_active', 'created_at', 'updated_at', 'version',
+    ).where({ tenant_id: tenantId, id: warehouseId }).first();
   }
 
   async listWarehouses(tenantId, filters, trx) {
@@ -57,7 +65,7 @@ class StockRepository {
     };
     const countQuery = conditions(trx('warehouses')).count({ total: 'id' }).first();
     const itemsQuery = conditions(trx('warehouses'))
-      .select('id', 'code', 'name', 'is_active', 'created_at')
+      .select('id', 'code', 'name', 'is_active', 'created_at', 'updated_at', 'version')
       .orderBy('code')
       .orderBy('id')
       .limit(filters.pageSize)
@@ -70,7 +78,25 @@ class StockRepository {
     return trx('warehouses')
       .where({ tenant_id: tenantId, id: warehouseId })
       .forUpdate()
-      .first(['id', 'is_active']);
+      .first(['id', 'is_active', 'version']);
+  }
+
+  async updateWarehouse(tenantId, warehouseId, expectedVersion, changes, trx) {
+    const update = { version: trx.raw('?? + 1', ['version']), updated_at: trx.fn.now() };
+    if (Object.hasOwn(changes, 'name')) update.name = changes.name;
+    if (Object.hasOwn(changes, 'isActive')) update.is_active = changes.isActive;
+    const [row] = await trx('warehouses')
+      .where({ tenant_id: tenantId, id: warehouseId, version: expectedVersion })
+      .update(update).returning(['id']);
+    if (!row) return null;
+    return trx('warehouses').select(
+      'id', 'code', 'name', 'is_active', 'created_at', 'updated_at', 'version',
+    ).where({ tenant_id: tenantId, id: warehouseId }).first();
+  }
+
+  hasActiveLocations(tenantId, warehouseId, trx) {
+    return trx('warehouse_locations').select('id')
+      .where({ tenant_id: tenantId, warehouse_id: warehouseId, is_active: true }).first();
   }
 
   async createLocation(payload, trx) {
@@ -92,6 +118,8 @@ class StockRepository {
         'is_active',
         'is_virtual',
         'created_at',
+        'updated_at',
+        'version',
       ]);
 
     return location || null;
@@ -125,6 +153,8 @@ class StockRepository {
         'warehouse_locations.is_active',
         'warehouse_locations.is_virtual',
         'warehouse_locations.created_at',
+        'warehouse_locations.updated_at',
+        'warehouse_locations.version',
       )
       .orderBy('warehouses.code')
       .orderBy('warehouse_locations.code')
@@ -139,7 +169,41 @@ class StockRepository {
     return trx('warehouse_locations')
       .where({ tenant_id: tenantId, id: locationId })
       .forUpdate()
-      .first(['id', 'warehouse_id', 'is_active', 'is_virtual']);
+      .first(['id', 'warehouse_id', 'is_active', 'is_virtual', 'version']);
+  }
+
+  async updateLocation(tenantId, locationId, expectedVersion, changes, trx) {
+    const update = { version: trx.raw('?? + 1', ['version']), updated_at: trx.fn.now() };
+    if (Object.hasOwn(changes, 'name')) update.name = changes.name;
+    if (Object.hasOwn(changes, 'isActive')) update.is_active = changes.isActive;
+    const [row] = await trx('warehouse_locations')
+      .where({ tenant_id: tenantId, id: locationId, version: expectedVersion })
+      .update(update).returning(['id']);
+    if (!row) return null;
+    return trx('warehouse_locations').select(
+      'id', 'warehouse_id', 'code', 'name', 'is_active', 'is_virtual',
+      'created_at', 'updated_at', 'version',
+    ).where({ tenant_id: tenantId, id: locationId }).first();
+  }
+
+  async hasPositiveStockAtLocation(tenantId, location, trx) {
+    const query = trx('stock_entries').select('product_id')
+      .where({ tenant_id: tenantId });
+    query.andWhere((locationQuery) => {
+      locationQuery.where('location_id', location.id);
+      if (location.is_virtual) locationQuery.orWhereNull('location_id');
+    });
+    return query.groupBy('product_id', 'lot_id')
+      .havingRaw('SUM(CASE WHEN ?? = ? THEN ?? ELSE -?? END) > 0', [
+        'operation', 'IN', 'quantity', 'quantity',
+      ]).first();
+  }
+
+  getLocationPublic(tenantId, locationId, trx) {
+    return trx('warehouse_locations').select(
+      'id', 'warehouse_id', 'code', 'name', 'is_active', 'is_virtual',
+      'created_at', 'updated_at', 'version',
+    ).where({ tenant_id: tenantId, id: locationId }).first();
   }
 
   findLocation(tenantId, locationId, trx) {
@@ -218,6 +282,8 @@ class StockRepository {
         'lot_tracking_enabled as lotTrackingEnabled',
         'expiry_tracking_enabled as expiryTrackingEnabled',
         'created_at as createdAt',
+        'updated_at as updatedAt',
+        'version',
       )
       .orderBy('created_at', 'desc')
       .orderBy('id', 'desc')
@@ -301,6 +367,7 @@ class StockRepository {
         'unit',
         'lot_tracking_enabled',
         'expiry_tracking_enabled',
+        'version',
       )
       .where({ tenant_id: tenantId, id: productId, deleted_at: null })
       .forUpdate()
@@ -341,6 +408,41 @@ class StockRepository {
       .select('id')
       .where({ tenant_id: tenantId, id: productId, deleted_at: null })
       .first();
+  }
+
+  async updateProduct(tenantId, productId, expectedVersion, changes, trx) {
+    const update = { version: trx.raw('?? + 1', ['version']), updated_at: trx.fn.now() };
+    if (Object.hasOwn(changes, 'name')) update.name = changes.name;
+    if (Object.hasOwn(changes, 'description')) update.description = changes.description;
+    if (Object.hasOwn(changes, 'isActive')) update.is_active = changes.isActive;
+    const [row] = await trx('products')
+      .where({ tenant_id: tenantId, id: productId, version: expectedVersion })
+      .whereNull('deleted_at').update(update).returning(['id']);
+    if (!row) return null;
+    return trx('products').select(
+      'id', 'sku', 'name', 'description', 'unit', 'is_active as isActive',
+      'lot_tracking_enabled as lotTrackingEnabled',
+      'expiry_tracking_enabled as expiryTrackingEnabled',
+      'created_at as createdAt', 'updated_at as updatedAt', 'version',
+    ).where({ tenant_id: tenantId, id: productId }).first();
+  }
+
+  async hasPositiveStockForProduct(tenantId, productId, trx) {
+    return trx('stock_entries').select('location_id')
+      .where({ tenant_id: tenantId, product_id: productId })
+      .groupBy('location_id', 'lot_id')
+      .havingRaw('SUM(CASE WHEN ?? = ? THEN ?? ELSE -?? END) > 0', [
+        'operation', 'IN', 'quantity', 'quantity',
+      ]).first();
+  }
+
+  getProductPublic(tenantId, productId, trx) {
+    return trx('products').select(
+      'id', 'sku', 'name', 'description', 'unit', 'is_active as isActive',
+      'lot_tracking_enabled as lotTrackingEnabled',
+      'expiry_tracking_enabled as expiryTrackingEnabled',
+      'created_at as createdAt', 'updated_at as updatedAt', 'version',
+    ).where({ tenant_id: tenantId, id: productId, deleted_at: null }).first();
   }
 
   findEntryByIdempotencyKey(tenantId, idempotencyKey, trx) {

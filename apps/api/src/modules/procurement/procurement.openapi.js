@@ -38,6 +38,25 @@ const createSupplierRequestSchema = {
   },
 };
 
+const updateSupplierRequestSchema = {
+  type: 'object',
+  required: ['expectedVersion'],
+  minProperties: 2,
+  additionalProperties: false,
+  properties: {
+    expectedVersion: { type: 'integer', minimum: 1 },
+    name: { type: 'string', minLength: 1, maxLength: 180 },
+    email: { type: 'string', format: 'email', maxLength: 254, nullable: true },
+    phone: { type: 'string', minLength: 1, maxLength: 40, nullable: true },
+    registrationNumber: { type: 'string', minLength: 1, maxLength: 100, nullable: true },
+    isActive: { type: 'boolean' },
+  },
+};
+
+const expectedVersionQuerySchema = [
+  { name: 'expectedVersion', required: true, schema: { type: 'integer', minimum: 1 } },
+];
+
 const listSuppliersQuerySchema = [
   { name: 'page', schema: page, description: 'Page number, starting at 1.' },
   { name: 'pageSize', schema: pageSize, description: 'Maximum number of suppliers; at most 100.' },
@@ -225,6 +244,8 @@ const supplierResponseSchema = {
     'isActive',
     'createdBy',
     'createdAt',
+    'version',
+    'updatedAt',
   ],
   properties: {
     id: uuid,
@@ -236,6 +257,8 @@ const supplierResponseSchema = {
     isActive: { type: 'boolean' },
     createdBy: { ...uuid, nullable: true },
     createdAt: dateTime,
+    version: { type: 'integer', minimum: 1 },
+    updatedAt: dateTime,
   },
 };
 
@@ -676,6 +699,8 @@ function paginatedResponseSchema(itemSchema) {
 
 module.exports = {
   createSupplierRequestSchema,
+  updateSupplierRequestSchema,
+  expectedVersionQuerySchema,
   listSuppliersQuerySchema,
   createRequestRequestSchema,
   listRequestsQuerySchema,

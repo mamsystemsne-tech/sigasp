@@ -118,6 +118,17 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
       .set('Authorization', `Bearer ${response.body.accessToken}`)
       .expect(200)
       .expect(({ body }) => expect(body.id).toBe(response.body.user.id));
+
+    await request(app.getHttpServer())
+      .get('/api/v1/auth/users')
+      .query({ search: 'Tenant Admin', isActive: 'true' })
+      .set('Authorization', `Bearer ${response.body.accessToken}`)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.pagination.total).toBe(1);
+        expect(body.data[0]).toMatchObject({ email: adminEmail, display_name: 'Tenant Admin', is_active: true, roles: ['ORG_ADMIN'] });
+        expect(body.data[0]).not.toHaveProperty('password_hash');
+      });
   });
 
   it('enforces role permissions on Stock endpoints and isolates tenants', async () => {
@@ -144,6 +155,10 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
       .set('Authorization', `Bearer ${viewer.accessToken}`)
       .expect(200)
       .expect(({ body }) => expect(body.id).toBe(viewer.user.id));
+    await request(app.getHttpServer())
+      .get('/api/v1/auth/users')
+      .set('Authorization', `Bearer ${viewer.accessToken}`)
+      .expect(403);
     await request(app.getHttpServer())
       .get('/api/v1/stock/products')
       .set('Authorization', `Bearer ${viewer.accessToken}`)
@@ -378,17 +393,28 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
       })
       .expect(201);
     const manager = (await login(managerEmail, managerPassword).expect(200)).body;
+    expect(manager.user.permissions).toContain('procurement:read');
     expect(manager.user.permissions).toContain('procurement:award');
     expect(manager.user.permissions).toContain('procurement:orders:read');
     expect(manager.user.permissions).toContain('procurement:invoices:create');
+    const supplierCode = `HTTP-${randomUUID()}`.toUpperCase();
     await request(app.getHttpServer())
       .post('/api/v1/procurement/suppliers')
       .set('Authorization', `Bearer ${manager.accessToken}`)
       .send({
-        code: `HTTP-${randomUUID()}`,
+        code: supplierCode,
         name: 'Fournisseur HTTP',
       })
       .expect(201);
+    await request(app.getHttpServer())
+      .get(`/api/v1/procurement/suppliers?page=1&pageSize=25&active=true&search=${supplierCode}`)
+      .set('Authorization', `Bearer ${manager.accessToken}`)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.items).toEqual(expect.arrayContaining([
+          expect.objectContaining({ code: supplierCode, isActive: true }),
+        ]));
+      });
     await request(app.getHttpServer())
       .get('/api/v1/procurement/orders')
       .set('Authorization', `Bearer ${manager.accessToken}`)
@@ -1778,7 +1804,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
     ]));
   });
 
-  it('documents all 79 HTTP operations in OpenAPI', () => {
+  it('documents all 88 HTTP operations in OpenAPI', () => {
     const document = SwaggerModule.createDocument(
       app,
       new DocumentBuilder().setTitle('SIGASP API').setVersion('2.0.0').addBearerAuth().build(),
@@ -1788,7 +1814,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
         ['get', 'post', 'put', 'patch', 'delete'].includes(method)
       )).length
     ), 0);
-    expect(operationCount).toBe(79);
+    expect(operationCount).toBe(88);
 
     expect(document.paths['/api/v1/auth/login'].post.responses['429']).toMatchObject({
       description: 'Login attempt rate limit exceeded.',
@@ -2386,6 +2412,8 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
       .toHaveProperty('lastReservedSequence');
     expect(listDevices.responses['200'].content['application/json'].schema.items.properties)
       .toHaveProperty('lastClientSequence');
+    expect(listDevices.responses['200'].content['application/json'].schema.items.properties)
+      .toHaveProperty('lastReservedSequence');
     expect(revokeDevice.parameters).toEqual(expect.arrayContaining([
       expect.objectContaining({
         name: 'id',
@@ -2442,6 +2470,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
     const logout = document.paths['/api/v1/auth/logout'].post;
     const me = document.paths['/api/v1/auth/me'].get;
     const createUser = document.paths['/api/v1/auth/users'].post;
+    const listUsers = document.paths['/api/v1/auth/users'].get;
     const mfaEnrollment = document.paths['/api/v1/auth/mfa/enrollment'].post;
     const enableMfa = document.paths['/api/v1/auth/mfa/enable'].post;
     const disableMfa = document.paths['/api/v1/auth/mfa/disable'].post;
@@ -2480,6 +2509,8 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
       .toContain('ORG_ADMIN');
     expect(createUser.responses['201'].content['application/json'].schema.properties)
       .toHaveProperty('tenant_id');
+    expect(listUsers.responses['200'].content['application/json'].schema.properties.data.items.properties)
+      .not.toHaveProperty('password_hash');
     expect(mfaEnrollment.responses['200'].content['application/json'].schema.properties)
       .toHaveProperty('provisioningUri');
     expect(enableMfa.responses['200'].content['application/json'].schema.properties.recoveryCodes)

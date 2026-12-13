@@ -10,7 +10,7 @@ const packageName = 'sigasp-platform-2.0.0';
 const output = path.resolve(process.argv[2] || path.join(root, 'release', `${packageName}.zip`));
 const excludedDirectories = new Set([
   '.git', '.aws', '.codex', '.agents', 'node_modules', 'coverage', 'dist',
-  'release', 'test-results', '.next',
+  'release', 'test', 'e2e', 'test-results', '.next',
 ]);
 const projectRootEntries = new Set([
   '.dockerignore', '.env.example', '.gitignore', '.github', 'AGENTS.md',
@@ -21,6 +21,7 @@ const projectRootEntries = new Set([
 function shouldExclude(relativePath, entryName) {
   if (excludedDirectories.has(entryName)) return true;
   if (/^\.env(?:\.|$)/i.test(entryName) && entryName !== '.env.example') return true;
+  if (/\.(?:test|spec)\.[^.]+$/i.test(entryName)) return true;
   if (/\.(?:zip|log)$/i.test(entryName)) return true;
   if (relativePath.split(path.sep).some((part) => excludedDirectories.has(part))) return true;
   return false;

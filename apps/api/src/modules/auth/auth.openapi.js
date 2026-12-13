@@ -203,6 +203,28 @@ const createdUserResponseSchema = {
   },
 };
 
+const userListResponseSchema = {
+  type: 'object',
+  required: ['data', 'pagination'],
+  properties: {
+    data: { type: 'array', items: {
+      type: 'object', required: ['id', 'email', 'display_name', 'is_active', 'created_at', 'roles'],
+      properties: {
+        id: uuid, email: { type: 'string', format: 'email' }, display_name: { type: 'string' },
+        is_active: { type: 'boolean' }, created_at: timestamp,
+        roles: { type: 'array', items: { type: 'string', enum: roles } },
+      },
+    } },
+    pagination: {
+      type: 'object', required: ['page', 'limit', 'total', 'pages'],
+      properties: {
+        page: { type: 'integer', minimum: 1 }, limit: { type: 'integer', minimum: 1, maximum: 100 },
+        total: { type: 'integer', minimum: 0 }, pages: { type: 'integer', minimum: 0 },
+      },
+    },
+  },
+};
+
 const mfaEnrollmentResponseSchema = {
   type: 'object',
   required: ['secret', 'provisioningUri', 'enrollmentExpiresAt'],
@@ -377,6 +399,7 @@ module.exports = {
   apiKeyRevokedResponseSchema,
   createUserRequestSchema,
   createdUserResponseSchema,
+  userListResponseSchema,
   loginRequestSchema,
   logoutRequestSchema,
   mfaDisableRequestSchema,

@@ -36,6 +36,7 @@ const {
   passwordRecoveryIssueSchema,
   refreshSchema,
   uuidSchema,
+  usersListSchema,
 } = require('./auth.schemas');
 
 const REFRESH_TOKEN_TTL_DAYS = 14;
@@ -291,6 +292,15 @@ class AuthService {
       }
       throw error;
     }
+  }
+
+  async listUsers(actor, query) {
+    const input = usersListSchema.parse(query || {});
+    return this.transactionService.runForTenant(
+      actor.tenantId,
+      (trx) => this.authRepository.listUsers(actor.tenantId, input, trx),
+      { isolationLevel: 'repeatable read', readOnly: true },
+    );
   }
 
   async verifyCurrentPassword(actor, password) {

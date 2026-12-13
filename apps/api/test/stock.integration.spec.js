@@ -316,4 +316,82 @@ describe.skipIf(!enabled)('PostgreSQL stock integration', () => {
     expect(ledger.totalItems).toBe(2);
     expect(ledger.items.some((item) => item.locationId === null)).toBe(true);
   });
+
+  it('updates versioned Stock masters and blocks deactivation while balances or active children remain', async () => {
+    const warehouse = await service.createWarehouse(tenantId, null, {
+      code: `CRUD-${randomUUID()}`,
+      name: 'Entrepôt CRUD',
+    });
+    const location = await service.createLocation(tenantId, null, {
+      warehouseId: warehouse.id,
+      code: `LOC-${randomUUID()}`,
+      name: 'Emplacement CRUD',
+    });
+    const product = await service.createProduct(tenantId, null, {
+      sku: `CRUD-${randomUUID()}`,
+      name: 'Produit CRUD',
+    });
+
+    const renamedProduct = await service.updateProduct(tenantId, null, product.id, {
+      expectedVersion: 1,
+      name: 'Produit modifié',
+      description: 'Version 2',
+    });
+    expect(renamedProduct).toMatchObject({ name: 'Produit modifié', version: 2, isActive: true });
+    await expect(service.deactivateProduct(tenantId, null, product.id, { expectedVersion: 1 }))
+      .rejects.toMatchObject({ response: { code: 'PRODUCT_VERSION_CONFLICT' } });
+
+    await service.recordMovement(tenantId, null, {
+      productId: product.id,
+      locationId: location.id,
+      operation: 'IN',
+      quantity: 3,
+      reason: 'Stock initial CRUD',
+      idempotencyKey: randomUUID(),
+    });
+    await expect(service.deactivateProduct(tenantId, null, product.id, { expectedVersion: 2 }))
+      .rejects.toMatchObject({ response: { code: 'PRODUCT_HAS_STOCK' } });
+    await expect(service.deactivateLocation(tenantId, null, location.id, { expectedVersion: 1 }))
+      .rejects.toMatchObject({ response: { code: 'LOCATION_HAS_STOCK' } });
+    await expect(service.deactivateWarehouse(tenantId, null, warehouse.id, { expectedVersion: 1 }))
+      .rejects.toMatchObject({ response: { code: 'WAREHOUSE_HAS_ACTIVE_LOCATIONS' } });
+
+    await service.recordMovement(tenantId, null, {
+      productId: product.id,
+      locationId: location.id,
+      operation: 'OUT',
+      quantity: 3,
+      reason: 'Vidage emplacement CRUD',
+      idempotencyKey: randomUUID(),
+    });
+    const renamedLocation = await service.updateLocation(tenantId, null, location.id, {
+      expectedVersion: 1,
+      name: 'Emplacement modifié',
+    });
+    expect(renamedLocation).toMatchObject({ name: 'Emplacement modifié', version: 2 });
+    const inactiveLocation = await service.deactivateLocation(
+      tenantId, null, location.id, { expectedVersion: 2 },
+    );
+    expect(inactiveLocation).toMatchObject({ is_active: false, version: 3 });
+    await expect(service.deactivateLocation(tenantId, null, location.id, { expectedVersion: 1 }))
+      .resolves.toMatchObject({ is_active: false, version: 3 });
+
+    const renamedWarehouse = await service.updateWarehouse(tenantId, null, warehouse.id, {
+      expectedVersion: 1,
+      name: 'Entrepôt modifié',
+    });
+    expect(renamedWarehouse).toMatchObject({ name: 'Entrepôt modifié', version: 2 });
+    expect(await service.deactivateWarehouse(tenantId, null, warehouse.id, { expectedVersion: 2 }))
+      .toMatchObject({ is_active: false, version: 3 });
+
+    const inactiveProduct = await service.deactivateProduct(tenantId, null, product.id, {
+      expectedVersion: 2,
+    });
+    expect(inactiveProduct).toMatchObject({ isActive: false, version: 3 });
+    const audit = await new TransactionService(runtimeDb).runForTenant(tenantId, (trx) => trx('audit_logs')
+      .where({ tenant_id: tenantId, entity_type: 'product', entity_id: product.id })
+      .whereIn('action', ['stock.product.updated', 'stock.product.deactivated'])
+      .count({ total: '*' }).first(), { readOnly: true });
+    expect(Number(audit.total)).toBeGreaterThanOrEqual(2);
+  });
 });

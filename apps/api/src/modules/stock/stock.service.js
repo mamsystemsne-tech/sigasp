@@ -10,7 +10,11 @@ const {
   listLocationsSchema,
   listStockEntriesSchema,
   createWarehouseSchema,
+  expectedVersionSchema,
   listWarehousesSchema,
+  updateLocationSchema,
+  updateProductSchema,
+  updateWarehouseSchema,
   uuidSchema,
 } = require('./stock.schemas');
 
@@ -95,6 +99,61 @@ class StockService {
     }, { isolationLevel: 'repeatable read', readOnly: true });
   }
 
+  async updateWarehouse(tenantId, userId, warehouseId, payload) {
+    const tenant = uuidSchema.parse(tenantId);
+    const actor = userId == null ? null : uuidSchema.parse(userId);
+    const id = uuidSchema.parse(warehouseId);
+    const input = updateWarehouseSchema.parse(payload);
+    const { expectedVersion, ...changes } = input;
+    return this.transactionService.runForTenant(tenant, async (trx) => {
+      const current = await this.stockRepository.lockWarehouse(tenant, id, trx);
+      if (!current) throw new NotFoundException({ code: 'WAREHOUSE_NOT_FOUND', message: 'Entrepôt introuvable.' });
+      if (current.version !== expectedVersion) {
+        throw new ConflictException({ code: 'WAREHOUSE_VERSION_CONFLICT', message: 'L’entrepôt a changé. Rechargez-le.' });
+      }
+      if (current.is_active && changes.isActive === false
+        && await this.stockRepository.hasActiveLocations(tenant, id, trx)) {
+        throw new ConflictException({
+          code: 'WAREHOUSE_HAS_ACTIVE_LOCATIONS',
+          message: 'Désactivez d’abord tous les emplacements de cet entrepôt.',
+        });
+      }
+      const updated = await this.stockRepository.updateWarehouse(tenant, id, expectedVersion, changes, trx);
+      if (!updated) throw new ConflictException({ code: 'WAREHOUSE_VERSION_CONFLICT', message: 'L’entrepôt a changé. Rechargez-le.' });
+      await this.stockRepository.recordAudit({
+        tenantId: tenant, actorUserId: actor,
+        action: changes.isActive === false ? 'stock.warehouse.deactivated' : 'stock.warehouse.updated',
+        entityType: 'warehouse', entityId: id,
+        metadata: { fields: Object.keys(changes).sort(), version: updated.version },
+      }, trx);
+      return updated;
+    });
+  }
+
+  async deactivateWarehouse(tenantId, userId, warehouseId, query) {
+    const { expectedVersion } = expectedVersionSchema.parse(query);
+    const tenant = uuidSchema.parse(tenantId);
+    const actor = userId == null ? null : uuidSchema.parse(userId);
+    const id = uuidSchema.parse(warehouseId);
+    return this.transactionService.runForTenant(tenant, async (trx) => {
+      const current = await this.stockRepository.lockWarehouse(tenant, id, trx);
+      if (!current) throw new NotFoundException({ code: 'WAREHOUSE_NOT_FOUND', message: 'Entrepôt introuvable.' });
+      if (!current.is_active) return this.stockRepository.getWarehousePublic(tenant, id, trx);
+      if (current.version !== expectedVersion) {
+        throw new ConflictException({ code: 'WAREHOUSE_VERSION_CONFLICT', message: 'L’entrepôt a changé. Rechargez-le.' });
+      }
+      if (await this.stockRepository.hasActiveLocations(tenant, id, trx)) {
+        throw new ConflictException({ code: 'WAREHOUSE_HAS_ACTIVE_LOCATIONS', message: 'Désactivez d’abord tous les emplacements de cet entrepôt.' });
+      }
+      const updated = await this.stockRepository.updateWarehouse(tenant, id, expectedVersion, { isActive: false }, trx);
+      await this.stockRepository.recordAudit({
+        tenantId: tenant, actorUserId: actor, action: 'stock.warehouse.deactivated',
+        entityType: 'warehouse', entityId: id, metadata: { version: updated.version },
+      }, trx);
+      return updated;
+    });
+  }
+
   async createLocation(tenantId, userId, payload) {
     const tenant = uuidSchema.parse(tenantId);
     const createdBy = userId == null ? null : uuidSchema.parse(userId);
@@ -144,6 +203,69 @@ class StockService {
       const result = await this.stockRepository.listLocations(tenant, filters, trx);
       return this.paginatedResult(result, filters);
     }, { isolationLevel: 'repeatable read', readOnly: true });
+  }
+
+  async updateLocation(tenantId, userId, locationId, payload) {
+    const tenant = uuidSchema.parse(tenantId);
+    const actor = userId == null ? null : uuidSchema.parse(userId);
+    const id = uuidSchema.parse(locationId);
+    const input = updateLocationSchema.parse(payload);
+    const { expectedVersion, ...changes } = input;
+    return this.transactionService.runForTenant(tenant, async (trx) => {
+      const initial = await this.stockRepository.findLocation(tenant, id, trx);
+      if (!initial) throw new NotFoundException({ code: 'LOCATION_NOT_FOUND', message: 'Emplacement introuvable.' });
+      const warehouse = await this.stockRepository.lockWarehouse(tenant, initial.warehouse_id, trx);
+      const current = await this.stockRepository.lockLocation(tenant, id, trx);
+      if (!current) throw new NotFoundException({ code: 'LOCATION_NOT_FOUND', message: 'Emplacement introuvable.' });
+      if (current.version !== expectedVersion) {
+        throw new ConflictException({ code: 'LOCATION_VERSION_CONFLICT', message: 'L’emplacement a changé. Rechargez-le.' });
+      }
+      if (changes.isActive === true && !warehouse?.is_active) {
+        throw new ConflictException({ code: 'WAREHOUSE_INACTIVE', message: 'Réactivez l’entrepôt avant cet emplacement.' });
+      }
+      if (current.is_active && changes.isActive === false
+        && await this.stockRepository.hasPositiveStockAtLocation(tenant, current, trx)) {
+        throw new ConflictException({
+          code: 'LOCATION_HAS_STOCK',
+          message: 'Un emplacement contenant du stock ne peut pas être désactivé.',
+        });
+      }
+      const updated = await this.stockRepository.updateLocation(tenant, id, expectedVersion, changes, trx);
+      if (!updated) throw new ConflictException({ code: 'LOCATION_VERSION_CONFLICT', message: 'L’emplacement a changé. Rechargez-le.' });
+      await this.stockRepository.recordAudit({
+        tenantId: tenant, actorUserId: actor,
+        action: changes.isActive === false ? 'stock.location.deactivated' : 'stock.location.updated',
+        entityType: 'warehouse_location', entityId: id,
+        metadata: { fields: Object.keys(changes).sort(), version: updated.version },
+      }, trx);
+      return updated;
+    });
+  }
+
+  async deactivateLocation(tenantId, userId, locationId, query) {
+    const { expectedVersion } = expectedVersionSchema.parse(query);
+    const tenant = uuidSchema.parse(tenantId);
+    const actor = userId == null ? null : uuidSchema.parse(userId);
+    const id = uuidSchema.parse(locationId);
+    return this.transactionService.runForTenant(tenant, async (trx) => {
+      const initial = await this.stockRepository.findLocation(tenant, id, trx);
+      if (!initial) throw new NotFoundException({ code: 'LOCATION_NOT_FOUND', message: 'Emplacement introuvable.' });
+      await this.stockRepository.lockWarehouse(tenant, initial.warehouse_id, trx);
+      const current = await this.stockRepository.lockLocation(tenant, id, trx);
+      if (!current.is_active) return this.stockRepository.getLocationPublic(tenant, id, trx);
+      if (current.version !== expectedVersion) {
+        throw new ConflictException({ code: 'LOCATION_VERSION_CONFLICT', message: 'L’emplacement a changé. Rechargez-le.' });
+      }
+      if (await this.stockRepository.hasPositiveStockAtLocation(tenant, current, trx)) {
+        throw new ConflictException({ code: 'LOCATION_HAS_STOCK', message: 'Un emplacement contenant du stock ne peut pas être désactivé.' });
+      }
+      const updated = await this.stockRepository.updateLocation(tenant, id, expectedVersion, { isActive: false }, trx);
+      await this.stockRepository.recordAudit({
+        tenantId: tenant, actorUserId: actor, action: 'stock.location.deactivated',
+        entityType: 'warehouse_location', entityId: id, metadata: { version: updated.version },
+      }, trx);
+      return updated;
+    });
   }
 
   async recordMovement(tenantId, userId, payload) {
@@ -344,6 +466,61 @@ class StockService {
       }
       return this.stockRepository.getCurrentStock(tenant, product, trx, location, lot);
     }, { isolationLevel: 'repeatable read', readOnly: true });
+  }
+
+  async updateProduct(tenantId, userId, productId, payload) {
+    const tenant = uuidSchema.parse(tenantId);
+    const actor = userId == null ? null : uuidSchema.parse(userId);
+    const id = uuidSchema.parse(productId);
+    const input = updateProductSchema.parse(payload);
+    const { expectedVersion, ...changes } = input;
+    return this.transactionService.runForTenant(tenant, async (trx) => {
+      const current = await this.stockRepository.lockProduct(tenant, id, trx);
+      if (!current) throw new NotFoundException({ code: 'PRODUCT_NOT_FOUND', message: 'Produit introuvable.' });
+      if (current.version !== expectedVersion) {
+        throw new ConflictException({ code: 'PRODUCT_VERSION_CONFLICT', message: 'Le produit a changé. Rechargez-le.' });
+      }
+      if (current.is_active && changes.isActive === false
+        && await this.stockRepository.hasPositiveStockForProduct(tenant, id, trx)) {
+        throw new ConflictException({
+          code: 'PRODUCT_HAS_STOCK',
+          message: 'Un produit ayant un solde positif ne peut pas être désactivé.',
+        });
+      }
+      const updated = await this.stockRepository.updateProduct(tenant, id, expectedVersion, changes, trx);
+      if (!updated) throw new ConflictException({ code: 'PRODUCT_VERSION_CONFLICT', message: 'Le produit a changé. Rechargez-le.' });
+      await this.stockRepository.recordAudit({
+        tenantId: tenant, actorUserId: actor,
+        action: changes.isActive === false ? 'stock.product.deactivated' : 'stock.product.updated',
+        entityType: 'product', entityId: id,
+        metadata: { fields: Object.keys(changes).sort(), version: updated.version },
+      }, trx);
+      return updated;
+    });
+  }
+
+  async deactivateProduct(tenantId, userId, productId, query) {
+    const { expectedVersion } = expectedVersionSchema.parse(query);
+    const tenant = uuidSchema.parse(tenantId);
+    const actor = userId == null ? null : uuidSchema.parse(userId);
+    const id = uuidSchema.parse(productId);
+    return this.transactionService.runForTenant(tenant, async (trx) => {
+      const current = await this.stockRepository.lockProduct(tenant, id, trx);
+      if (!current) throw new NotFoundException({ code: 'PRODUCT_NOT_FOUND', message: 'Produit introuvable.' });
+      if (!current.is_active) return this.stockRepository.getProductPublic(tenant, id, trx);
+      if (current.version !== expectedVersion) {
+        throw new ConflictException({ code: 'PRODUCT_VERSION_CONFLICT', message: 'Le produit a changé. Rechargez-le.' });
+      }
+      if (await this.stockRepository.hasPositiveStockForProduct(tenant, id, trx)) {
+        throw new ConflictException({ code: 'PRODUCT_HAS_STOCK', message: 'Un produit ayant un solde positif ne peut pas être désactivé.' });
+      }
+      const updated = await this.stockRepository.updateProduct(tenant, id, expectedVersion, { isActive: false }, trx);
+      await this.stockRepository.recordAudit({
+        tenantId: tenant, actorUserId: actor, action: 'stock.product.deactivated',
+        entityType: 'product', entityId: id, metadata: { version: updated.version },
+      }, trx);
+      return updated;
+    });
   }
 
   async listProducts(tenantId, query = {}) {

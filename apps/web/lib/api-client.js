@@ -90,6 +90,28 @@ export class ApiClient {
     }
   }
 
+  async getCurrentPrincipal() {
+    return this.request("auth/me");
+  }
+
+  async createUser(payload) {
+    return this.request("auth/users", { method: "POST", body: payload });
+  }
+
+  async listUsers({ page = 1, limit = 25, search = "", isActive } = {}) {
+    const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (search) query.set("search", search);
+    if (isActive !== undefined) query.set("isActive", String(isActive));
+    return this.request(`auth/users?${query}`);
+  }
+
+  async getHealth() {
+    return this.request("health", {
+      authenticated: false,
+      retryAfterRefresh: false,
+    });
+  }
+
   async startMfaEnrollment(password) {
     return this.request("auth/mfa/enrollment", {
       method: "POST",
@@ -102,6 +124,100 @@ export class ApiClient {
       method: "POST",
       body: { code },
     });
+  }
+
+  async listApiKeys(page, limit = 25) {
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    });
+    return this.request(`auth/api-keys?${query}`);
+  }
+
+  async createApiKey(payload) {
+    return this.request("auth/api-keys", { method: "POST", body: payload });
+  }
+
+  async revokeApiKey(keyId, payload) {
+    return this.request(`auth/api-keys/${encodeURIComponent(keyId)}/revoke`, { method: "POST", body: payload });
+  }
+
+  async getMfaPolicy() {
+    return this.request("auth/mfa/policy");
+  }
+
+  async listMfaRecoveryRequests() {
+    return this.request("auth/mfa/recovery-requests");
+  }
+
+  async listPurchaseRequests(page, status = "", search = "") {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: "25",
+    });
+    if (status) query.set("status", status);
+    if (search) query.set("search", search);
+    return this.request(`procurement/requests?${query}`);
+  }
+
+  async createPurchaseRequest(payload) {
+    return this.request("procurement/requests", { method: "POST", body: payload });
+  }
+
+  async getPurchaseRequest(requestId) {
+    return this.request(`procurement/requests/${encodeURIComponent(requestId)}`);
+  }
+
+  async getPurchaseRequestQuoteComparison(requestId) {
+    return this.request(
+      `procurement/requests/${encodeURIComponent(requestId)}/quote-comparison`,
+    );
+  }
+
+  async createPurchaseQuote(requestId, payload) {
+    return this.request(`procurement/requests/${encodeURIComponent(requestId)}/quotes`, {
+      method: "POST",
+      body: payload,
+    });
+  }
+
+  async awardPurchaseQuote(requestId, payload) {
+    return this.request(`procurement/requests/${encodeURIComponent(requestId)}/award`, {
+      method: "POST",
+      body: payload,
+    });
+  }
+
+  async listSuppliers(page, search = "", active = "", pageSize = 25) {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (search) query.set("search", search);
+    if (active) query.set("active", active);
+    return this.request(`procurement/suppliers?${query}`);
+  }
+
+  async createSupplier(payload) {
+    return this.request("procurement/suppliers", {
+      method: "POST",
+      body: payload,
+    });
+  }
+
+  async updateSupplier(supplierId, payload) {
+    return this.request(`procurement/suppliers/${encodeURIComponent(supplierId)}`, {
+      method: "PATCH",
+      body: payload,
+    });
+  }
+
+  async deactivateSupplier(supplierId, expectedVersion) {
+    const query = new URLSearchParams({ expectedVersion: String(expectedVersion) });
+    return this.request(
+      `procurement/suppliers/${encodeURIComponent(supplierId)}?${query}`,
+      { method: "DELETE" },
+    );
   }
 
   async listPurchaseOrders(page) {
@@ -124,23 +240,313 @@ export class ApiClient {
     return this.request(`procurement/receipts?${query}`);
   }
 
+  async listSupplierInvoices(page, purchaseOrderId = "", status = "") {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: "25",
+    });
+    if (purchaseOrderId) query.set("purchaseOrderId", purchaseOrderId);
+    if (status) query.set("status", status);
+    return this.request(`procurement/invoices?${query}`);
+  }
+
+  async getSupplierInvoice(invoiceId) {
+    return this.request(`procurement/invoices/${encodeURIComponent(invoiceId)}`);
+  }
+
+  async createSupplierInvoice(payload) {
+    return this.request("procurement/invoices", { method: "POST", body: payload });
+  }
+
+  async acceptSupplierInvoiceException(invoiceId) {
+    return this.request(`procurement/invoices/${encodeURIComponent(invoiceId)}/accept-exception`, { method: "POST" });
+  }
+
   async listLocations(page) {
     const query = new URLSearchParams({
       page: String(page),
-      pageSize: "100",
+      pageSize: "25",
       isActive: "true",
     });
     return this.request(`stock/locations?${query}`);
   }
 
-  async listLots(productId, page) {
+  async listStockLocations(page, isActive = "", pageSize = 25) {
     const query = new URLSearchParams({
       page: String(page),
-      pageSize: "100",
-      productId,
-      status: "active",
+      pageSize: String(pageSize),
     });
+    if (isActive) query.set("isActive", isActive);
+    return this.request(`stock/locations?${query}`);
+  }
+
+  async listStockProducts(page, search = "", pageSize = 25) {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (search) query.set("search", search);
+    return this.request(`stock/products?${query}`);
+  }
+
+  async listStockWarehouses(page, isActive = "", pageSize = 25) {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (isActive) query.set("isActive", isActive);
+    return this.request(`stock/warehouses?${query}`);
+  }
+
+  async createStockProduct(payload) {
+    return this.request("stock/products", { method: "POST", body: payload });
+  }
+
+  async updateStockProduct(productId, payload) {
+    return this.request(`stock/products/${encodeURIComponent(productId)}`, { method: "PATCH", body: payload });
+  }
+
+  async deactivateStockProduct(productId, expectedVersion) {
+    const query = new URLSearchParams({ expectedVersion: String(expectedVersion) });
+    return this.request(`stock/products/${encodeURIComponent(productId)}?${query}`, { method: "DELETE" });
+  }
+
+  async createStockWarehouse(payload) {
+    return this.request("stock/warehouses", { method: "POST", body: payload });
+  }
+
+  async updateStockWarehouse(warehouseId, payload) {
+    return this.request(`stock/warehouses/${encodeURIComponent(warehouseId)}`, { method: "PATCH", body: payload });
+  }
+
+  async deactivateStockWarehouse(warehouseId, expectedVersion) {
+    const query = new URLSearchParams({ expectedVersion: String(expectedVersion) });
+    return this.request(`stock/warehouses/${encodeURIComponent(warehouseId)}?${query}`, { method: "DELETE" });
+  }
+
+  async createStockLocation(payload) {
+    return this.request("stock/locations", { method: "POST", body: payload });
+  }
+
+  async updateStockLocation(locationId, payload) {
+    return this.request(`stock/locations/${encodeURIComponent(locationId)}`, { method: "PATCH", body: payload });
+  }
+
+  async deactivateStockLocation(locationId, expectedVersion) {
+    const query = new URLSearchParams({ expectedVersion: String(expectedVersion) });
+    return this.request(`stock/locations/${encodeURIComponent(locationId)}?${query}`, { method: "DELETE" });
+  }
+
+  async recordStockMovement(payload) {
+    return this.request("stock/movements", { method: "POST", body: payload });
+  }
+
+  async listStockMovements(page, operation = "") {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: "25",
+    });
+    if (operation) query.set("operation", operation);
+    return this.request(`stock/movements?${query}`);
+  }
+
+  async getStockBalance(productId) {
+    return this.request(
+      `stock/products/${encodeURIComponent(productId)}/balance`,
+    );
+  }
+
+  async listTransfers(page, status = "") {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: "25",
+    });
+    if (status) query.set("status", status);
+    return this.request(`transfers?${query}`);
+  }
+
+  async createTransfer(payload) {
+    return this.request("transfers", { method: "POST", body: payload });
+  }
+
+  async executeTransfer(transferId) {
+    return this.request(`transfers/${encodeURIComponent(transferId)}/execute`, { method: "POST" });
+  }
+
+  async cancelTransfer(transferId) {
+    return this.request(`transfers/${encodeURIComponent(transferId)}/cancel`, { method: "POST" });
+  }
+
+  async getTransfer(transferId) {
+    return this.request(`transfers/${encodeURIComponent(transferId)}`);
+  }
+
+  async listWorkflowDefinitions() {
+    return this.request("workflows/definitions");
+  }
+
+  async createWorkflowDefinition(payload) {
+    return this.request("workflows/definitions", { method: "POST", body: payload });
+  }
+
+  async createWorkflowInstance(payload) {
+    return this.request("workflows/instances", { method: "POST", body: payload });
+  }
+
+  async assignWorkflowInstance(instanceId, payload) {
+    return this.request(`workflows/instances/${encodeURIComponent(instanceId)}/assignments`, {
+      method: "POST", body: payload,
+    });
+  }
+
+  async delegateWorkflowInstance(instanceId, payload) {
+    return this.request(`workflows/instances/${encodeURIComponent(instanceId)}/assignments/delegate`, {
+      method: "POST", body: payload,
+    });
+  }
+
+  async listOverdueWorkflowAssignments() {
+    return this.request("workflows/overdue");
+  }
+
+  async getWorkflowInstance(instanceId) {
+    return this.request(`workflows/instances/${encodeURIComponent(instanceId)}`);
+  }
+
+  async transitionWorkflowInstance(instanceId, payload) {
+    return this.request(`workflows/instances/${encodeURIComponent(instanceId)}/transitions`, {
+      method: "POST",
+      body: payload,
+    });
+  }
+
+  async listLots(productId = "", page = 1, status = "active", expiresBefore = "", pageSize = 25) {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (productId) query.set("productId", productId);
+    if (status) query.set("status", status);
+    if (expiresBefore) query.set("expiresBefore", expiresBefore);
     return this.request(`lots?${query}`);
+  }
+
+  async createLot(payload) {
+    return this.request("lots", { method: "POST", body: payload });
+  }
+
+  async recallLot(lotId, payload) {
+    return this.request(`lots/${encodeURIComponent(lotId)}/recall`, { method: "POST", body: payload });
+  }
+
+  async getLotBalance(lotId, locationId = "") {
+    const query = new URLSearchParams();
+    if (locationId) query.set("locationId", locationId);
+    const suffix = query.size ? `?${query}` : "";
+    return this.request(`lots/${encodeURIComponent(lotId)}/balance${suffix}`);
+  }
+
+  async listOfflineDevices() {
+    return this.request("offline/devices");
+  }
+
+  async registerOfflineDevice(payload) {
+    return this.request("offline/devices", { method: "POST", body: payload });
+  }
+
+  async syncOfflineBatch(payload) {
+    return this.request("offline/sync", { method: "POST", body: payload });
+  }
+
+  async revokeOfflineDevice(deviceId) {
+    return this.request(`offline/devices/${encodeURIComponent(deviceId)}/revoke`, { method: "POST" });
+  }
+
+  async acknowledgeOfflineOutbox(deviceId, through) {
+    return this.request("offline/outbox/ack", { method: "POST", body: { deviceId, through } });
+  }
+
+  async listOfflineOutbox(deviceId, after = "0", pageSize = 50) {
+    const query = new URLSearchParams({
+      deviceId,
+      after: String(after),
+      pageSize: String(pageSize),
+    });
+    return this.request(`offline/outbox?${query}`);
+  }
+
+  async listFinanceAccounts(page, accountType = "", active = "", pageSize = 25) {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (accountType) query.set("accountType", accountType);
+    if (active) query.set("active", active);
+    return this.request(`finance/accounts?${query}`);
+  }
+
+  async createFinanceAccount(payload) {
+    return this.request("finance/accounts", { method: "POST", body: payload });
+  }
+
+  async createFinanceBudget(payload) {
+    return this.request("finance/budgets", { method: "POST", body: payload });
+  }
+
+  async listFinanceBudgets(page, accountId = "", from = "", to = "", pageSize = 25) {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (accountId) query.set("accountId", accountId);
+    if (from) query.set("from", from);
+    if (to) query.set("to", to);
+    return this.request(`finance/budgets?${query}`);
+  }
+
+  async listFinanceJournals(page, from = "", to = "", currency = "") {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: "25",
+    });
+    if (from) query.set("from", from);
+    if (to) query.set("to", to);
+    if (currency) query.set("currency", currency);
+    return this.request(`finance/journals?${query}`);
+  }
+
+  async getFinanceJournal(journalId) {
+    return this.request(`finance/journals/${encodeURIComponent(journalId)}`);
+  }
+
+  async createFinanceJournal(payload) {
+    return this.request("finance/journals", { method: "POST", body: payload });
+  }
+
+  async listFinancePayments(page, direction = "", from = "", to = "") {
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: "25",
+    });
+    if (direction) query.set("direction", direction);
+    if (from) query.set("from", from);
+    if (to) query.set("to", to);
+    return this.request(`finance/payments?${query}`);
+  }
+
+  async getFinancePayment(paymentId) {
+    return this.request(`finance/payments/${encodeURIComponent(paymentId)}`);
+  }
+
+  async createFinancePayment(payload) {
+    return this.request("finance/payments", { method: "POST", body: payload });
+  }
+
+  async reverseFinancePayment(paymentId, payload) {
+    return this.request(`finance/payments/${encodeURIComponent(paymentId)}/reverse`, {
+      method: "POST",
+      body: payload,
+    });
   }
 
   async createReceipt(orderId, payload) {

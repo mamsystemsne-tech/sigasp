@@ -110,6 +110,12 @@ describe.skipIf(!enabled)('PostgreSQL Offline synchronization integration', () =
     const registered = await offlineService.registerDevice(tenantId, actor, device);
     expect((await offlineService.registerDevice(tenantId, actor, device)).id)
       .toBe(registered.id);
+    const listedDevice = (await offlineService.listDevices(tenantId, actor))
+      .find((item) => item.id === device.deviceId);
+    expect(listedDevice).toMatchObject({
+      lastClientSequence: '0',
+      lastReservedSequence: '0',
+    });
 
     const batch = {
       batchId: randomUUID(),

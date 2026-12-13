@@ -41,6 +41,7 @@ const {
   apiKeyRevokedResponseSchema,
   createUserRequestSchema,
   createdUserResponseSchema,
+  userListResponseSchema,
   loginRequestSchema,
   logoutRequestSchema,
   mfaDisableRequestSchema,
@@ -65,6 +66,7 @@ const {
 } = require('./auth.openapi');
 const {
   createUserSchema,
+  usersListSchema,
   apiKeyCreateSchema,
   apiKeyRevokeSchema,
   apiKeysListSchema,
@@ -105,6 +107,10 @@ class AuthController {
 
   createUser(body, request) {
     return this.authService.createUser(request.user, body);
+  }
+
+  listUsers(query, request) {
+    return this.authService.listUsers(request.user, query);
   }
 
   startMfaEnrollment(body, request) {
@@ -243,6 +249,12 @@ Body(new ZodValidationPipe(createUserSchema))(AuthController.prototype, 'createU
 Req()(AuthController.prototype, 'createUser', 1);
 RequirePermissions('users:create')(AuthController.prototype, 'createUser', Object.getOwnPropertyDescriptor(AuthController.prototype, 'createUser'));
 ApiBearerAuth()(AuthController.prototype, 'createUser', Object.getOwnPropertyDescriptor(AuthController.prototype, 'createUser'));
+
+Get('users')(AuthController.prototype, 'listUsers', Object.getOwnPropertyDescriptor(AuthController.prototype, 'listUsers'));
+Query(new ZodValidationPipe(usersListSchema))(AuthController.prototype, 'listUsers', 0);
+Req()(AuthController.prototype, 'listUsers', 1);
+RequirePermissions('users:read')(AuthController.prototype, 'listUsers', Object.getOwnPropertyDescriptor(AuthController.prototype, 'listUsers'));
+ApiBearerAuth()(AuthController.prototype, 'listUsers', Object.getOwnPropertyDescriptor(AuthController.prototype, 'listUsers'));
 
 Post('mfa/enrollment')(AuthController.prototype, 'startMfaEnrollment', Object.getOwnPropertyDescriptor(AuthController.prototype, 'startMfaEnrollment'));
 HttpCode(200)(AuthController.prototype, 'startMfaEnrollment', Object.getOwnPropertyDescriptor(AuthController.prototype, 'startMfaEnrollment'));
@@ -399,6 +411,22 @@ describeAuthRoute('createUser', {
   responses: [
     { status: 201, description: 'The created user. Command response fields use database snake_case.', schema: createdUserResponseSchema },
     ...authErrorResponses([400, 401, 403, 409]),
+  ],
+});
+
+describeAuthRoute('listUsers', {
+  summary: 'List tenant users',
+  description: 'Returns paginated user metadata and assigned roles. Requires users:read.',
+}, {
+  queries: [
+    { name: 'page', schema: { type: 'integer', minimum: 1, default: 1 } },
+    { name: 'limit', schema: { type: 'integer', minimum: 1, maximum: 100, default: 25 } },
+    { name: 'search', schema: { type: 'string', maxLength: 120 } },
+    { name: 'isActive', schema: { type: 'boolean' } },
+  ],
+  responses: [
+    { status: 200, description: 'Paginated tenant user metadata.', schema: userListResponseSchema },
+    ...authErrorResponses([400, 401, 403]),
   ],
 });
 

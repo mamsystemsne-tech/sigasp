@@ -51,6 +51,32 @@ const createProductSchema = z.object({
   }
 });
 
+function mutableVersionSchema(shape) {
+  return z.object({
+    expectedVersion: z.coerce.number().int().min(1),
+    ...shape,
+  }).strict().refine((value) => Object.keys(value).some((key) => key !== 'expectedVersion'), {
+    message: 'Au moins un champ modifiable est requis.',
+  });
+}
+
+const updateProductSchema = mutableVersionSchema({
+  name: nameSchema.optional(),
+  description: z.string().max(5000).optional(),
+  isActive: z.boolean().optional(),
+});
+const updateWarehouseSchema = mutableVersionSchema({
+  name: nameSchema.optional(),
+  isActive: z.boolean().optional(),
+});
+const updateLocationSchema = mutableVersionSchema({
+  name: nameSchema.optional(),
+  isActive: z.boolean().optional(),
+});
+const expectedVersionSchema = z.object({
+  expectedVersion: z.coerce.number().int().min(1),
+}).strict();
+
 const createStockEntrySchema = z.object({
   productId: uuidSchema,
   locationId: uuidSchema.optional(),
@@ -110,10 +136,14 @@ module.exports = {
   createProductSchema,
   createStockEntrySchema,
   createWarehouseSchema,
+  expectedVersionSchema,
   listLocationsSchema,
   listProductsSchema,
   listStockEntriesSchema,
   listWarehousesSchema,
   metadataSchema,
   uuidSchema,
+  updateLocationSchema,
+  updateProductSchema,
+  updateWarehouseSchema,
 };

@@ -21,6 +21,9 @@ facteur.
   reçoit une session de 30 minutes qui ne peut appeler que les routes
   d'enrôlement et d'activation. La confirmation TOTP lève la restriction.
 - Les rôles acceptés sont ceux du catalogue applicatif Auth/RBAC.
+- Le Web peut consulter la politique via `GET /auth/mfa/policy` sous
+  `auth:mfa:manage`; il reste strictement en lecture et n'affiche aucun
+  formulaire de modification.
 
 ## Conséquences
 

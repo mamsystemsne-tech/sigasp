@@ -56,6 +56,7 @@ class OfflineRepository {
         'platform',
         'client_version as clientVersion',
         'last_client_sequence as lastClientSequence',
+        'last_reserved_sequence as lastReservedSequence',
         'last_seen_at as lastSeenAt',
         'revoked_at as revokedAt',
         'created_at as createdAt',

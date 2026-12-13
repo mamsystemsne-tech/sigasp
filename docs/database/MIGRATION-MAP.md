@@ -1,5 +1,22 @@
 # Plan de consolidation des migrations
 
+## Référentiels Stock — 3 décembre 2026
+La migration forward-only `202612030002_stock_master_crud.js` ajoute la
+version optimiste aux entrepôts et emplacements et trois permissions dédiées
+pour modifier/désactiver les produits, entrepôts et emplacements. Les codes
+restent immuables; la désactivation est logique et soumise aux gardes de solde
+positif / emplacements actifs. `down` n'est destiné qu'à une base jetable.
+
+## Extension fournisseur — 3 décembre 2026
+La migration forward-only `202612030001_procurement_supplier_crud.js` ajoute
+`version` et `updated_at` à `procurement_suppliers` et ajoute les permissions
+`procurement:suppliers:update`/`procurement:suppliers:delete` pour
+`ORG_ADMIN` et `PROCUREMENT_MANAGER`. PATCH vérifie une version attendue et
+conserve le code; DELETE désactive logiquement. Les références historiques
+restent intactes. Vérifiée après les 24 migrations précédentes sur PostgreSQL
+16 jetable (25 migrations appliquées, suite d'intégration 49/49). `down` n'est
+prévu que pour une base jetable.
+
 ## Historique source
 Les 51 fichiers originaux sont archivés dans `docs/source/historical-migrations/`. Ils sont des sources d'analyse seulement. Ils ne sont pas inclus dans `src/database/migrations` et ne doivent pas être lancés sur une base neuve.
 

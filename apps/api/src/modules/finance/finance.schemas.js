@@ -52,7 +52,8 @@ const listAccountsSchema = z.object({
   page: pageSchema,
   pageSize: pageSizeSchema,
   accountType: z.enum(['asset', 'liability', 'equity', 'revenue', 'expense']).optional(),
-  active: z.enum(['true', 'false']).optional().transform((value) => (
+  active: z.preprocess((value) => (typeof value === 'boolean' ? String(value) : value),
+    z.enum(['true', 'false']).optional()).transform((value) => (
     value === undefined ? undefined : value === 'true'
   )),
 });

@@ -19,11 +19,13 @@ const {
   createQuoteSchema,
   createRequestSchema,
   createSupplierSchema,
+  deactivateSupplierSchema,
   createSupplierInvoiceSchema,
   listPurchaseOrdersSchema,
   listReceiptsSchema,
   listRequestsSchema,
   listSuppliersSchema,
+  updateSupplierSchema,
   listSupplierInvoicesSchema,
   uuidSchema,
 } = require('./procurement.schemas');
@@ -93,6 +95,102 @@ class ProcurementService {
       },
       { isolationLevel: 'repeatable read', readOnly: true },
     );
+  }
+
+  async updateSupplier(tenantId, userId, supplierId, payload) {
+    const tenant = uuidSchema.parse(tenantId);
+    const actor = userId == null ? null : uuidSchema.parse(userId);
+    const id = uuidSchema.parse(supplierId);
+    const input = updateSupplierSchema.parse(payload);
+    const { expectedVersion, ...changes } = input;
+
+    return this.transactionService.runForTenant(tenant, async (trx) => {
+      const current = await this.procurementRepository.findSupplier(tenant, id, trx, true);
+      if (!current) {
+        throw new NotFoundException({
+          code: 'PROCUREMENT_SUPPLIER_NOT_FOUND',
+          message: 'Fournisseur introuvable dans ce tenant.',
+        });
+      }
+      if (current.version !== expectedVersion) {
+        throw new ConflictException({
+          code: 'PROCUREMENT_SUPPLIER_VERSION_CONFLICT',
+          message: 'Le fournisseur a changé depuis son chargement. Rechargez-le avant de modifier.',
+        });
+      }
+
+      const updated = await this.procurementRepository.updateSupplier(
+        tenant,
+        id,
+        expectedVersion,
+        changes,
+        trx,
+      );
+      if (!updated) {
+        throw new ConflictException({
+          code: 'PROCUREMENT_SUPPLIER_VERSION_CONFLICT',
+          message: 'Le fournisseur a changé depuis son chargement. Rechargez-le avant de modifier.',
+        });
+      }
+      await this.procurementRepository.recordAudit({
+        tenantId: tenant,
+        actorUserId: actor,
+        action: 'procurement.supplier.updated',
+        entityType: 'procurement_supplier',
+        entityId: id,
+        metadata: { fields: Object.keys(changes).sort(), version: updated.version },
+      }, trx);
+      return updated;
+    });
+  }
+
+  async deactivateSupplier(tenantId, userId, supplierId, query) {
+    const tenant = uuidSchema.parse(tenantId);
+    const actor = userId == null ? null : uuidSchema.parse(userId);
+    const id = uuidSchema.parse(supplierId);
+    const { expectedVersion } = deactivateSupplierSchema.parse(query);
+
+    return this.transactionService.runForTenant(tenant, async (trx) => {
+      const current = await this.procurementRepository.findSupplier(tenant, id, trx, true);
+      if (!current) {
+        throw new NotFoundException({
+          code: 'PROCUREMENT_SUPPLIER_NOT_FOUND',
+          message: 'Fournisseur introuvable dans ce tenant.',
+        });
+      }
+      if (!current.is_active) {
+        return this.procurementRepository.getSupplierPublic(tenant, id, trx);
+      }
+      if (current.version !== expectedVersion) {
+        throw new ConflictException({
+          code: 'PROCUREMENT_SUPPLIER_VERSION_CONFLICT',
+          message: 'Le fournisseur a changé depuis son chargement. Rechargez-le avant de désactiver.',
+        });
+      }
+
+      const updated = await this.procurementRepository.updateSupplier(
+        tenant,
+        id,
+        expectedVersion,
+        { isActive: false },
+        trx,
+      );
+      if (!updated) {
+        throw new ConflictException({
+          code: 'PROCUREMENT_SUPPLIER_VERSION_CONFLICT',
+          message: 'Le fournisseur a changé depuis son chargement. Rechargez-le avant de désactiver.',
+        });
+      }
+      await this.procurementRepository.recordAudit({
+        tenantId: tenant,
+        actorUserId: actor,
+        action: 'procurement.supplier.deactivated',
+        entityType: 'procurement_supplier',
+        entityId: id,
+        metadata: { version: updated.version },
+      }, trx);
+      return updated;
+    });
   }
 
   async createRequest(tenantId, userId, payload) {

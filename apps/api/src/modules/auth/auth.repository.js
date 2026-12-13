@@ -914,6 +914,27 @@ class AuthRepository {
       return { ...user, roles: [input.role] };
     });
   }
+
+  async listUsers(tenantId, input, trx) {
+    const applyFilters = (query) => {
+      query.where('users.tenant_id', tenantId);
+      if (input.isActive !== undefined) query.where('users.is_active', input.isActive);
+      if (input.search) {
+        const pattern = `%${input.search.replace(/[\\%_]/g, '\\$&')}%`;
+        query.where((builder) => builder.whereILike('users.email', pattern)
+          .orWhereILike('users.display_name', pattern));
+      }
+      return query;
+    };
+    const count = await applyFilters(trx('users')).count({ total: 'users.id' }).first();
+    const users = await applyFilters(trx('users'))
+      .select('users.id', 'users.email', 'users.display_name', 'users.is_active', 'users.created_at')
+      .select(trx.raw(`coalesce((select json_agg(ur.role_code order by ur.role_code) from user_roles ur where ur.tenant_id = users.tenant_id and ur.user_id = users.id), '[]'::json) as roles`))
+      .orderBy('users.email').orderBy('users.id')
+      .limit(input.limit).offset((input.page - 1) * input.limit);
+    const total = Number(count.total);
+    return { data: users, pagination: { page: input.page, limit: input.limit, total, pages: total ? Math.ceil(total / input.limit) : 0 } };
+  }
 }
 
 Inject(KNEX)(AuthRepository, undefined, 0);

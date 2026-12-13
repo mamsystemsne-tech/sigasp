@@ -165,6 +165,39 @@ Une simulation git filter-branch a ete effectuee uniquement dans un miroir tempo
 
 Attention pour l'execution reelle : ne pas appliquer `--all` dans le checkout partage, car cela inclurait les refs internes `refs/agents/*` et `refs/codex/*`. Une purge autorisee doit etre preparee sur les refs utilisateurs destinees a publication (`master`, tags a confirmer) ou dans un clone de publication dedie. Ce dry-run valide la methode, mais ne vaut pas autorisation de reecriture ni scan exhaustif de tous les objets non atteignables.
 
+### Premier run GitHub Actions distant — 1er décembre 2026
+
+Le run [CI #46545247392](https://github.com/mamsystemsne-tech/sigasp/actions/runs/46545247392),
+sur `master` commit `20d2f8fcd639cc3b8eac5e3c6452597cac091424`, a terminé
+en échec. Installations, builds API/migrator/web, smokes et scan Trivy des
+quatre images ont réussi; le nettoyage a échoué avec `Permission denied` sur
+`$RUNNER_TEMP/trivy-cache` (`fanal` et `db/trivy.db` créés par le conteneur
+Trivy root). Les tests ultérieurs ont été ignorés, pas réussis. Le correctif
+local remplace le `rm -rf` ordinaire par `sudo rm -rf --` sur ce chemin précis;
+actionlint passe localement, mais le correctif n'est pas poussé et exige un
+nouveau run pour être qualifié à distance.
+
+Le commit `env-restore` supprime `.env` de l'arbre courant; `git ls-files`
+confirme qu'il n'est pas suivi dans le checkout actuel. `.env` local demeure
+ignoré et `.env.mvp.local` n'est pas référencé par ce commit. Aucun contenu de
+ces fichiers ni du commit n'a été récupéré. Les anciennes révisions contiennent
+toutefois le JWT non-placeholder déjà signalé; ce credential historique doit
+être révoqué. Aucune réécriture d'historique ni force-push n'a été exécuté.
+
+### Indicateurs de focus Web — 1er décembre 2026
+
+Une vérification navigateur de la page locale a mesuré le contour clavier
+global `#65a30d` à 2,91:1 sur le canevas `#f7f8fa`, sous 3:1. Le champ de
+recherche supprimait son outline sans indicateur de remplacement. Le token
+global a été assombri à `#4d7c0f` et le champ utilise désormais un anneau inset
+sur `:focus-within`. Le test Playwright vérifie le contour global sur le canevas
+et l'anneau de recherche sur le panneau. Le lot suivant expose les erreurs
+avec `role="alert"` et les succès avec `role="status"`, sans live region
+explicite redondant; l'E2E vérifie leurs rôles au DOM. `npm run test:e2e:web`
+passe 3/3, `npm run test:web` passe 7/7, `npm run check:no-ts` et
+`git diff --check` passent. La couverture reste partielle et ne remplace ni
+revue WCAG complète ni test lecteur d'écran.
+
 ### Requalification PostgreSQL jetable — 27 novembre 2026
 
 La suite `npm run test:integration` a ete relancee apres les controles front-end sur `sigasp-postgres:ci`, dans un conteneur sans volume persistant, publie uniquement sur `127.0.0.1:55439`. Le controle de readiness a exige deux reponses SQL separees de cinq secondes; les roles bootstrap/runtime/migrator ont ete provisionnes avec des secrets aleatoires temporaires. Resultat : 10 fichiers, 48 tests passes, 0 echec. Le conteneur `--rm` a ete arrete et supprime; le fichier temporaire de credentials a ete supprime. Aucun volume Compose persistant n'a ete monte.
@@ -202,3 +235,6 @@ les tags CI locaux au moment du scan; aucun push, changement de digest,
 exécution GitHub Actions distante ou GO production n'en découle. Le scan
 historique de l'image amont officielle PostgreSQL ne doit pas être confondu
 avec celui de l'image personnalisée `sigasp-postgres:ci`.
+
+## Requalification locale - 13 decembre 2026
+Mise a jour depuis le statut historique: le depot distant `origin` existe et pointe sur GitHub, mais aucune CI distante sur les changements locaux actuels n'a ete executee. Les suites locales apres les modules Web et Offline batch: build, check:no-ts, API unit 85/85, Web 41/41, E2E mock 47/47, PostgreSQL integration 50/50, navigateur/API/PostgreSQL reel 16/16 sur environnement jetable, audit npm 0 et diff check passent. Ces elements ne changent pas l'etat NO-GO release/production: autorite de la VM, DNS/TLS/proxy, secrets de production distincts et rotation des secrets historiques, restauration de sauvegarde/RPO/RTO, alerting/observabilite, rollback et approbation operationnelle ne sont pas prouves dans ce workspace.

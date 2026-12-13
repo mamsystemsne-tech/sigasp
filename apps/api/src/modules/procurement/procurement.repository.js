@@ -34,6 +34,8 @@ class ProcurementRepository {
         'is_active as isActive',
         'created_by as createdBy',
         'created_at as createdAt',
+        'version',
+        'updated_at as updatedAt',
       )
       .where({ tenant_id: payload.tenantId, id: supplier.id })
       .first();
@@ -44,6 +46,62 @@ class ProcurementRepository {
       .where({ tenant_id: tenantId, id: supplierId });
     if (lock) query.forUpdate();
     return query.first();
+  }
+
+  getSupplierPublic(tenantId, supplierId, trx) {
+    return trx('procurement_suppliers')
+      .select(
+        'id',
+        'code',
+        'name',
+        'email',
+        'phone',
+        'registration_number as registrationNumber',
+        'is_active as isActive',
+        'created_by as createdBy',
+        'created_at as createdAt',
+        'version',
+        'updated_at as updatedAt',
+      )
+      .where({ tenant_id: tenantId, id: supplierId })
+      .first();
+  }
+
+  async updateSupplier(tenantId, supplierId, expectedVersion, changes, trx) {
+    const update = {
+      version: trx.raw('?? + 1', ['version']),
+      updated_at: trx.fn.now(),
+    };
+    if (Object.hasOwn(changes, 'name')) update.name = changes.name;
+    if (Object.hasOwn(changes, 'email')) update.email = changes.email;
+    if (Object.hasOwn(changes, 'phone')) update.phone = changes.phone;
+    if (Object.hasOwn(changes, 'registrationNumber')) {
+      update.registration_number = changes.registrationNumber;
+    }
+    if (Object.hasOwn(changes, 'isActive')) update.is_active = changes.isActive;
+
+    const [updated] = await trx('procurement_suppliers')
+      .where({ tenant_id: tenantId, id: supplierId, version: expectedVersion })
+      .update(update)
+      .returning(['id']);
+    if (!updated) return null;
+
+    return trx('procurement_suppliers')
+      .select(
+        'id',
+        'code',
+        'name',
+        'email',
+        'phone',
+        'registration_number as registrationNumber',
+        'is_active as isActive',
+        'created_by as createdBy',
+        'created_at as createdAt',
+        'version',
+        'updated_at as updatedAt',
+      )
+      .where({ tenant_id: tenantId, id: supplierId })
+      .first();
   }
 
   findRequestByCode(tenantId, code, trx) {
@@ -85,6 +143,8 @@ class ProcurementRepository {
         'registration_number as registrationNumber',
         'is_active as isActive',
         'created_at as createdAt',
+        'version',
+        'updated_at as updatedAt',
       )
       .orderBy('code')
       .orderBy('id')

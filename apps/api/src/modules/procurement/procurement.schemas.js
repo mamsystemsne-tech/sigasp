@@ -32,14 +32,33 @@ const createSupplierSchema = z.object({
   registrationNumber: z.string().trim().min(1).max(100).optional(),
 });
 
-const listSuppliersSchema = z.object({
+const updateSupplierSchema = z.object({
+  expectedVersion: z.number().int().min(1),
+  name: z.string().trim().min(1).max(180).optional(),
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase())
+    .nullable().optional(),
+  phone: z.string().trim().min(1).max(40).nullable().optional(),
+  registrationNumber: z.string().trim().min(1).max(100).nullable().optional(),
+  isActive: z.boolean().optional(),
+}).strict().refine((value) => (
+  Object.keys(value).some((key) => key !== 'expectedVersion')
+), { message: 'Au moins un champ fournisseur doit être modifié.' });
+
+const deactivateSupplierSchema = z.object({
+  expectedVersion: z.coerce.number().int().min(1),
+});
+
+const listSuppliersQueryInputSchema = z.object({
   page: pageSchema,
   pageSize: pageSizeSchema,
   search: z.string().trim().max(120).optional(),
-  active: z.enum(['true', 'false']).optional().transform((value) => (
-    value === undefined ? undefined : value === 'true'
-  )),
+  active: z.enum(['true', 'false']).optional(),
 });
+
+const listSuppliersSchema = listSuppliersQueryInputSchema.transform((filters) => ({
+  ...filters,
+  active: filters.active === undefined ? undefined : filters.active === 'true',
+}));
 
 const requestLineSchema = z.object({
   productId: uuidSchema.nullable().optional(),
@@ -158,11 +177,14 @@ module.exports = {
   createQuoteSchema,
   createRequestSchema,
   createSupplierSchema,
+  deactivateSupplierSchema,
   createSupplierInvoiceSchema,
   listPurchaseOrdersSchema,
   listReceiptsSchema,
   listRequestsSchema,
   listSuppliersSchema,
+  updateSupplierSchema,
+  listSuppliersQueryInputSchema,
   listSupplierInvoicesSchema,
   uuidSchema,
 };

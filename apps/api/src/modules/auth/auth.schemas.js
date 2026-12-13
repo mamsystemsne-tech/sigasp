@@ -36,6 +36,14 @@ const createUserSchema = z.object({
   ]),
 });
 
+const usersListSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  search: z.string().trim().max(120).optional(),
+  isActive: z.union([z.enum(['true', 'false']), z.boolean()])
+    .transform((value) => value === true || value === 'true').optional(),
+});
+
 const mfaEnrollmentSchema = z.object({
   password: passwordSchema,
 });
@@ -131,4 +139,5 @@ module.exports = {
   passwordSchema,
   refreshSchema,
   uuidSchema,
+  usersListSchema,
 };

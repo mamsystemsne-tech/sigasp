@@ -6,7 +6,7 @@ export function SessionFrame({ children }) {
         <div>
           <p className="gull-session-eyebrow">SIGASP · Approvisionnements</p>
           <h2>Un espace opérationnel pour vos équipes.</h2>
-          <p>Consultez les commandes et enregistrez leurs réceptions dans un environnement sécurisé.</p>
+          <p>Consultez les commandes, leurs réceptions et l’état du stock dans un environnement sécurisé.</p>
         </div>
         <img
           src="/gull-assets/images/logo.png"

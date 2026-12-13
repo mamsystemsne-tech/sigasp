@@ -72,3 +72,6 @@ facture ne sont pas encore disponibles hors ligne.
 
 La migration cible est `202611140008_offline_sync.js`. Les tables des
 migrations historiques Offline restent des références d'analyse uniquement.
+
+## Web batch sync (13 decembre 2026)
+L'ecran Offline accepte un lot JSON fourni par le terminal et appelle `POST /offline/sync`. Chaque operation porte `operationId` UUID, `sequence`, `commandType` et `payload`; batch entre 1 et 100 operations, sequences contigues et ordonnees. Commandes: `stock.movement.record` (payload stock selon `createStockEntrySchema`), `procurement.request.create` (payload demande selon `createRequestSchema`) et `finance.payment.create` (payload paiement selon `createPaymentSchema`). Le serveur reste autorite pour la validation du schema, RBAC du domaine, transactions et idempotence; `idempotencyKey` est lie a `operationId`. Le client affiche les resultats par operation et rejoue le meme contenu si le batch est en traitement ou si la requete reseau echoue. Le brouillon est conserve uniquement en memoire navigateur. `GET /offline/devices` retourne `lastReservedSequence` (colonne existante) pour preparer le prochain numero; aucune migration n'a ete ajoutee.

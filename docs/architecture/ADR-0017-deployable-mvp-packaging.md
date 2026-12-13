@@ -25,8 +25,16 @@ standalone sans modifier les contrats API, le schéma ni le volume PostgreSQL.
 - Intégrer `NEXT_PUBLIC_SIGASP_API_URL` au build du web, car le navigateur doit
   joindre l'API via une URL publique, et autoriser l'origine web dans
   `CORS_ORIGINS`. Cette URL n'est pas un secret.
+- En `next dev` uniquement, utiliser `http://localhost:3000/api/v1` comme
+  valeur de repli quand aucune URL n'est fournie; une URL explicite
+  `NEXT_PUBLIC_SIGASP_API_URL` la remplace. Hors développement, l'URL reste
+  obligatoire. Les fichiers d'environnement Next sont chargés depuis
+  `apps/web`, pas depuis la racine du monorepo.
 - Garder la migration Knex comme action explicite (`docker:migrate`), avant
   le démarrage API/web. `docker:up` ne modifie pas implicitement la base.
+- Le ZIP local exclut les secrets `.env`, dépendances, caches, artefacts de
+  release et fichiers de tests (`*.test.*`, `*.spec.*`); il inclut le code
+  d'exécution des surfaces Web livrées.
 - Réutiliser uniquement les éléments CSS Gull utiles au shell SIGASP
   (palette, Nunito déjà locale, focus et sélection) et les trois images
   effectivement référencées. Ne pas ajouter Tailwind ou recopier les styles,
@@ -37,6 +45,9 @@ standalone sans modifier les contrats API, le schéma ni le volume PostgreSQL.
 - Si un port hôte est modifié, `NEXT_PUBLIC_SIGASP_API_URL` et `CORS_ORIGINS`
   doivent être ajustés ensemble. Les ports Compose restent locaux; un reverse
   proxy TLS est requis pour l'exposition externe.
+- Le défaut de développement n'est prévu que pour les ports API standard;
+  fournir `NEXT_PUBLIC_SIGASP_API_URL` explicitement si l'API locale utilise
+  un autre port ou une autre origine.
 - Le web conserve l'image standalone, mais les pages sont maintenant rendues
   dynamiquement pour générer un nonce CSP par réponse. Le prérendu/ISR n'est
   plus utilisé; ne pas mettre en cache les réponses HTML nonce au CDN. Mesurer

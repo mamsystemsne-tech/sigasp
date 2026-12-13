@@ -31,6 +31,10 @@ en clair ni de permissions implicites.
   Les opérations de création/révocation sont auditées sans secret.
 - `api_keys` est tenant-scoped avec RLS forcée. Toute lecture ou écriture métier
   utilise une transaction et le contexte `app.tenant_id`.
+- Le répertoire Web sous `api-keys:manage` utilise uniquement la liste GET
+  paginée des métadonnées. Le secret bearer et son hash ne sont ni retournés
+  par cette lecture, ni affichés dans l'interface; création et révocation
+  restent hors du périmètre Web consultatif.
 
 ## Conséquences
 
@@ -46,3 +50,6 @@ Cette nouvelle API ne revendique pas la parité avec le module historique.
 En environnement partagé, désactiver le parcours par RBAC et publier une
 migration forward-only si nécessaire; ne pas supprimer une migration appliquée.
 Le `down` de `202611160004_api_keys.js` ne s'exerce que sur une base jetable.
+
+## Addendum Web Auth - creation/revocation de cles API (6 decembre 2026)
+Par delegation explicite du demandeur, le repertoire Web n'est plus consultatif uniquement. Les controles conformes a la decision API sont exposes: ORG_ADMIN/api-keys:manage, scopes selectionnes depuis les permissions effectives, step-up mot de passe+MFA, duree 1-90 jours, secret montre une seule fois dans l'etat volatile puis efface lors de la fermeture, et step-up+confirmation avant revocation. Les routes et la migration existantes sont reutilisees. Les anciens paragraphes "hors perimetre Web" sont supersedes par cet addendum. E2E mock cible 1/1; PostgreSQL reel non execute.

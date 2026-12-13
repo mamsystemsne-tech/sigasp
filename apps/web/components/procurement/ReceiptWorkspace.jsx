@@ -37,7 +37,9 @@ export function ReceiptWorkspace() {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [orderLoading, setOrderLoading] = useState(false);
   const [orderError, setOrderError] = useState(null);
+  const [receiptPage, setReceiptPage] = useState(1);
   const [receipts, setReceipts] = useState(null);
+  const [receiptsLoading, setReceiptsLoading] = useState(false);
   const [receiptsError, setReceiptsError] = useState(null);
   const [locations, setLocations] = useState([]);
   const [locationsPage, setLocationsPage] = useState(0);
@@ -131,6 +133,7 @@ export function ReceiptWorkspace() {
     orderRequestId.current = requestId;
     setSelectedOrderId(orderId);
     setSelectedOrder(null);
+    setReceiptPage(1);
     setReceipts(null);
     setOrderError(null);
     setReceiptsError(null);
@@ -151,26 +154,34 @@ export function ReceiptWorkspace() {
   useEffect(() => {
     if (!selectedOrderId || !canReadReceipts) return;
     let active = true;
-    api.listReceipts(selectedOrderId, 1)
+    setReceiptsLoading(true);
+    setReceipts(null);
+    setReceiptsError(null);
+    api.listReceipts(selectedOrderId, receiptPage)
       .then((result) => {
         if (active) {
           setReceipts(result);
-          setReceiptsError(null);
         }
       })
       .catch((requestError) => {
         if (active) setReceiptsError(describeApiError(requestError));
+      })
+      .finally(() => {
+        if (active) setReceiptsLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [api, canReadReceipts, receiptHistoryReload, selectedOrderId]);
+  }, [api, canReadReceipts, receiptHistoryReload, receiptPage, selectedOrderId]);
 
   async function createReceipt(payload) {
     setReceiptSubmitting(true);
     try {
       const receipt = await api.createReceipt(selectedOrderId, payload);
-      if (canReadReceipts) setReceiptHistoryReload((current) => current + 1);
+      if (canReadReceipts) {
+        setReceiptPage(1);
+        setReceiptHistoryReload((current) => current + 1);
+      }
       return receipt;
     } finally {
       setReceiptSubmitting(false);
@@ -281,6 +292,7 @@ export function ReceiptWorkspace() {
                 orderRequestId.current += 1;
                 setSelectedOrderId("");
                 setSelectedOrder(null);
+                setReceiptPage(1);
                 setReceipts(null);
               }}
             >
@@ -326,15 +338,26 @@ export function ReceiptWorkspace() {
                       {receiptsError.message}
                     </AlertMessage>
                   )}
+                  {receiptsLoading && (
+                    <p className="loading-note" role="status">Chargement de l’historique…</p>
+                  )}
                   {receipts && (
-                    <DataTable
-                      caption={`Réceptions de la commande ${selectedOrder.orderNumber}`}
-                      columns={receiptColumns}
-                      rows={receipts.items}
-                      rowKey={(row) => row.id}
-                      emptyTitle="Aucune réception enregistrée"
-                      emptyDescription="Les réceptions confirmées apparaîtront ici."
-                    />
+                    <>
+                      <DataTable
+                        caption={`Réceptions de la commande ${selectedOrder.orderNumber}`}
+                        columns={receiptColumns}
+                        rows={receipts.items}
+                        rowKey={(row) => row.id}
+                        emptyTitle="Aucune réception enregistrée"
+                        emptyDescription="Les réceptions confirmées apparaîtront ici."
+                      />
+                      <PaginationControls
+                        page={receipts.page}
+                        totalPages={receipts.totalPages}
+                        onChange={setReceiptPage}
+                        disabled={receiptsLoading || receiptSubmitting}
+                      />
+                    </>
                   )}
                 </SurfaceCard>
               )}

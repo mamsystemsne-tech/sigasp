@@ -107,8 +107,12 @@ jobs:
       - name: Remove temporary image archives
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/sigasp-api.tar" "$RUNNER_TEMP/sigasp-api-migrate.tar" "$RUNNER_TEMP/sigasp-web.tar" "$RUNNER_TEMP/postgres.tar"
-          rm -rf "$RUNNER_TEMP/trivy-cache"
+          if ! rm -f "$RUNNER_TEMP/sigasp-api.tar" "$RUNNER_TEMP/sigasp-api-migrate.tar" "$RUNNER_TEMP/sigasp-web.tar" "$RUNNER_TEMP/postgres.tar"; then
+            echo "::warning::Could not remove one or more temporary image archives"
+          fi
+          if ! sudo rm -rf -- "$RUNNER_TEMP/trivy-cache"; then
+            echo "::warning::Could not remove the temporary Trivy cache"
+          fi
       - name: Start hardened PostgreSQL service
         run: |
           container=sigasp-postgres-ci
