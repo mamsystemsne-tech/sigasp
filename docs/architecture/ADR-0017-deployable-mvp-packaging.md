@@ -60,3 +60,6 @@ standalone sans modifier les contrats API, le schéma ni le volume PostgreSQL.
   production.
 - La mise à jour des dépendances reste dans les plages majeures déjà déclarées;
   NestJS 12, dotenv 18 et Lucide 1 restent hors de cette décision.
+
+## Addendum - actualisation Distroless (15 decembre 2026)
+Apres trois CVE HIGH Debian corrigees trouvees sur le digest Distroless precedent par Trivy, les images runtime API et Web ainsi que l'image de migration utilisent un digest Distroless nodejs22-debian13 plus recent (epingle par SHA256). Qualification: build Docker local reussi; la CI doit confirmer l'absence de findings CRITICAL/HIGH avant release.
