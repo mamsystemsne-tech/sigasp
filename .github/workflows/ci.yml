@@ -194,13 +194,11 @@ jobs:
         run: npm run test:e2e:web:real
       - name: Back up migrated PostgreSQL test database
         run: |
-          docker exec --env "PGPASSWORD=$POSTGRES_BOOTSTRAP_PASSWORD" sigasp-postgres-ci pg_dump --username "$POSTGRES_BOOTSTRAP_USER" --dbname "$DATABASE_NAME" --format=custom --no-owner --file=/tmp/sigasp-postgres.dump
-          docker cp sigasp-postgres-ci:/tmp/sigasp-postgres.dump "$RUNNER_TEMP/sigasp-postgres.dump"
+          docker exec --env "PGPASSWORD=$POSTGRES_BOOTSTRAP_PASSWORD" sigasp-postgres-ci pg_dump --username "$POSTGRES_BOOTSTRAP_USER" --dbname "$DATABASE_NAME" --format=custom --no-owner > "$RUNNER_TEMP/sigasp-postgres.dump"
       - name: Restore backup into an isolated PostgreSQL database
         run: |
-          docker cp "$RUNNER_TEMP/sigasp-postgres.dump" sigasp-postgres-ci:/tmp/sigasp-postgres.dump
           docker exec --env "PGPASSWORD=$POSTGRES_BOOTSTRAP_PASSWORD" sigasp-postgres-ci createdb --username "$POSTGRES_BOOTSTRAP_USER" sigasp_restore
-          docker exec --env "PGPASSWORD=$POSTGRES_BOOTSTRAP_PASSWORD" sigasp-postgres-ci pg_restore --username "$POSTGRES_BOOTSTRAP_USER" --dbname sigasp_restore --no-owner --exit-on-error /tmp/sigasp-postgres.dump
+          docker exec --interactive --env "PGPASSWORD=$POSTGRES_BOOTSTRAP_PASSWORD" sigasp-postgres-ci pg_restore --username "$POSTGRES_BOOTSTRAP_USER" --dbname sigasp_restore --no-owner --exit-on-error < "$RUNNER_TEMP/sigasp-postgres.dump"
           restored_migrations="$(psql --host 127.0.0.1 --port 5432 --username "$POSTGRES_BOOTSTRAP_USER" --dbname sigasp_restore --tuples-only --no-align --command "SELECT count(*) FROM knex_migrations WHERE name IN ('202611140009_restrict_runtime_catalog_privileges.js', '202611140010_audit_append_only.js')")"
           test "$restored_migrations" -eq 2
           restored_policies="$(psql --host 127.0.0.1 --port 5432 --username "$POSTGRES_BOOTSTRAP_USER" --dbname sigasp_restore --tuples-only --no-align --command "SELECT count(*) FROM pg_policies WHERE schemaname = 'public'")"
