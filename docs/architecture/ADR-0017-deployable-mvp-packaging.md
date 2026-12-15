@@ -65,3 +65,6 @@ standalone sans modifier les contrats API, le schéma ni le volume PostgreSQL.
 Apres trois CVE HIGH Debian corrigees trouvees sur le digest Distroless precedent par Trivy, les images runtime API et Web ainsi que l'image de migration utilisent un digest Distroless nodejs22-debian13 plus recent (epingle par SHA256). Qualification: build Docker local reussi; la CI doit confirmer l'absence de findings CRITICAL/HIGH avant release.
 ## Addendum - correctifs PostgreSQL Trivy (15 decembre 2026)
 Le run CI `5995c17` a confirme zero finding HIGH/CRITICAL sur API, migrator et Web, puis a signale 7 HIGH dans l'image PostgreSQL Alpine. Le Dockerfile epingle BusyBox `1.37.0-r32` et OpenSSL `3.5.10-r0` (plus `libxml2=2.13.9-r5`). Le build local n'a pas abouti a cause de l'acces bloque aux depots Alpine depuis BuildKit; le scan et les tests CI de suivi restent requis.
+
+## Addendum - compatibilite de restauration CI (15 decembre 2026)
+Le run `c012c47` a echoue a la restauration car les binaires PostgreSQL installes sur le runner generaient un parametre `transaction_timeout` non pris en charge par PostgreSQL 16. Le workflow appelle desormais `pg_dump`, `createdb` et `pg_restore` dans le conteneur PostgreSQL epingle. Le changement preserve la base isolee de restauration et les assertions existantes; CI requise avant validation.
