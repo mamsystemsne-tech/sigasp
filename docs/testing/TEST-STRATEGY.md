@@ -129,3 +129,5 @@ La CI sur eebbcfce a echoue a `Scan production images for high and critical vuln
 Le run distant sur `5995c17` a passe les scans API/migrator/Web, puis echoue PostgreSQL Trivy avec 7 findings HIGH et 0 CRITICAL (BusyBox r31 et OpenSSL 3.5.9-r0, CVE-2026-140044/107494/124709). Le Dockerfile PostgreSQL epingle BusyBox r32 et OpenSSL 3.5.10-r0. Build local non termine, car BuildKit ne recupere pas les index Alpine; aucun scan du correctif n'a encore passe. Tests CI en aval ignores. Ne pas compter ces changements comme qualifies.
 
 Restore CI: `c012c47` a passe Trivy, build/smoke images, tests unitaires/Web/Playwright, migrations, PostgreSQL 50/50 et E2E navigateur reel 16/16. La restauration a revele un ecart de version client (`pg_restore` recent, serveur PG16: `transaction_timeout` inconnu). Les commandes dump/create/restore ont ete basculees dans le conteneur PostgreSQL exact; a revalider dans le run suivant.
+
+Run `9462615`: `pg_dump`, `createdb` et `pg_restore` PG16 reussissent. La verification de contenu echoue ensuite avec `fe_sendauth: no password supplied` car l'export `PGPASSWORD` manquait. Export retabli; reexecution CI requise.

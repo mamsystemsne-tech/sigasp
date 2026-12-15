@@ -245,3 +245,5 @@ Le run GitHub Actions du commit `5995c17` a passe les scans API/migrator/Web apr
 
 ## Restore gate CI - 15 decembre 2026
 Le run `c012c47` a passe Trivy, unitaires, Web/Playwright, migrations, integration PostgreSQL (50 tests) et E2E reel (16 tests), puis echoue sur `pg_restore`: le client du runner a genere `SET transaction_timeout`, non reconnu par PostgreSQL 16. Le workflow a ete modifie pour executer `pg_dump`, `createdb` et `pg_restore` dans le conteneur serveur PostgreSQL epingle; validation CI en attente.
+
+Run `9462615`: dump PG16 et restauration du dump en base isolee passent. L'etape a ensuite echoue aux requetes d'assertion `psql` du runner faute de `PGPASSWORD` exporte. Correctif ajoute; CI doit confirmer assertions de migrations/RLS/audit et privileges runtime.
