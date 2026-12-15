@@ -131,3 +131,5 @@ Le run distant sur `5995c17` a passe les scans API/migrator/Web, puis echoue Pos
 Restore CI: `c012c47` a passe Trivy, build/smoke images, tests unitaires/Web/Playwright, migrations, PostgreSQL 50/50 et E2E navigateur reel 16/16. La restauration a revele un ecart de version client (`pg_restore` recent, serveur PG16: `transaction_timeout` inconnu). Les commandes dump/create/restore ont ete basculees dans le conteneur PostgreSQL exact; a revalider dans le run suivant.
 
 Run `9462615`: `pg_dump`, `createdb` et `pg_restore` PG16 reussissent. La verification de contenu echoue ensuite avec `fe_sendauth: no password supplied` car l'export `PGPASSWORD` manquait. Export retabli; reexecution CI requise.
+
+CI distante verte le 15 decembre 2026 (run `49664197171`, SHA `67a420e`). Trivy, build/smoke, JS-only, tests API/Web/Playwright, migrations, PostgreSQL, E2E reel, sauvegarde/restauration isolee et assertions de privileges passent. La CI valide les scénarios sur environnement jetable, pas la VM de production, ses sauvegardes, RPO/RTO, TLS, secrets opérationnels, supervision ou rollback.
