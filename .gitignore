@@ -9,6 +9,7 @@ test-results/
 *.log
 .DS_Store
 .next/
+.vercel/
 node_modules
 apps/web/LIBRARY-v0.1.0.zip
 apps/web/test-results/

@@ -467,4 +467,13 @@ Uniformisation des profils `.env` - 17 decembre 2026
 - [x] Increment the user version, tenant-scope in Knex transaction, append an audit event, and revoke sessions/refresh tokens on deactivation.
 - [x] Deny self-deactivation and deactivation of the last active tenant administrator; leave email and role assignment immutable.
 - [x] Add Web controls, a deactivation confirmation, API client test and mock browser test.
-- [ ] Complete PostgreSQL integration, persistent-profile migration and full regression gates; keep production NO-GO until deployment and security gates are closed.
+- [x] Complete disposable PostgreSQL integration, apply the migration to the persistent local MVP profile, and run full local regression gates (87 API unit, 42 Web, 47 mock E2E, 51 PostgreSQL integration). Production remains NO-GO until remote CI and deployment/security gates close.
+
+
+## Vercel target update - 17 December 2026
+- [x] Record the new production target and separate apps/web Next.js and apps/api NestJS Vercel projects; add ADR-0018 and the Vercel runbook.
+- [x] Keep Next standalone output for Docker only and use Vercel-native builds when VERCEL is set.
+- [ ] Link the already-published Git repository to Vercel; configure/protect production branch; provision external PostgreSQL and production secrets; approve domains/CORS, migrations, backup/restore, plan cost, and observability before deployment.
+
+
+Qualification locale mise a jour - 17 Dec 2026: build standard et build Web avec VERCEL=1 passes; check:no-ts passe; API unit 87/87; Web 42/42; E2E mock 47/47; integration PostgreSQL 51/51 sur PostgreSQL 16 jetable; npm audit --omit=dev: 0 vulnerabilite; profil MVP persistant: 27 migrations completees. Le run CI GitHub #9 du commit publie 5d3b4d6 echoue sur krb5-libs 1.22.3-r0 (CVE-2026-137717 HIGH); correctif 1.22.4-r0 ajoute au Dockerfile PostgreSQL et reconstruit localement. Rejouer le scan/CI sur le nouveau commit. Le deploiement Vercel n'est pas lie a ce checkout.

@@ -92,6 +92,7 @@ describe('HTTP protection primitives', () => {
     let body;
     let status;
     const filter = new HttpExceptionFilter();
+    const logged = vi.spyOn(filter.logger, 'error').mockImplementation(() => {});
     const host = {
       switchToHttp: () => ({
         getRequest: () => ({ requestId: 'req-123', path: '/api/v1/example' }),
@@ -112,6 +113,31 @@ describe('HTTP protection primitives', () => {
       path: '/api/v1/example',
     });
     expect(JSON.stringify(body)).not.toContain('db-password-do-not-leak');
+    expect(JSON.parse(logged.mock.calls[0][0])).toMatchObject({
+      requestId: 'req-123',
+      errorType: 'InternalServerErrorException',
+    });
+    expect(JSON.stringify(logged.mock.calls[0][0])).not.toContain('db-password-do-not-leak');
+    logged.mockRestore();
+  });
+
+  it('logs only a validated SQLSTATE for database exceptions', () => {
+    const filter = new HttpExceptionFilter();
+    const logged = vi.spyOn(filter.logger, 'error').mockImplementation(() => {});
+    const host = {
+      switchToHttp: () => ({
+        getRequest: () => ({ requestId: 'req-db', path: '/api/v1/auth/login' }),
+        getResponse: () => ({ status: () => ({ json: () => {} }) }),
+      }),
+    };
+
+    const error = new Error('password=must-not-be-logged');
+    error.code = '23505';
+    filter.catch(error, host);
+
+    expect(JSON.parse(logged.mock.calls[0][0])).toMatchObject({ sqlState: '23505' });
+    expect(logged.mock.calls[0][0]).not.toContain('must-not-be-logged');
+    logged.mockRestore();
   });
 
   it('preserves only allowlisted MFA error codes for authentication responses', () => {

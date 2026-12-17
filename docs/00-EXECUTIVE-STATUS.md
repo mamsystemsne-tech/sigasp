@@ -470,3 +470,13 @@ Profils de configuration `.env` - 17 decembre 2026: les quatre fichiers actifs o
 
 ## Increment de gestion des comptes — 17 décembre 2026
 Le répertoire Auth possède maintenant une route PATCH versionnée pour le nom affiché et l'état actif, protégée par users:update. La désactivation révoque les sessions et refresh tokens dans la transaction tenant-scoped et écrit l'audit; l'email et les rôles restent immuables. L'interface affiche ces actions selon RBAC et confirme la désactivation. Le build précédent a réussi avant les dernières modifications; le contrôle mock ciblé passe 1/1, les tests unitaires API 85/85 et Web 42/42. La suite PostgreSQL et la migration du profil persistant restent à qualifier. Le NO-GO release/production demeure.
+
+
+## Cible de production Vercel — 17 décembre 2026
+L'objectif de livraison a été révisé vers Vercel. L'architecture documente deux projets (Web Next.js et API NestJS) sur le même monorepo, avec PostgreSQL externe et migrations Knex séparées. Le build Next conserve son mode standalone pour Docker local et l'écarte quand VERCEL est défini. Les comptes/projets Vercel, la branche Git publiée, PostgreSQL de production, secrets, domaine/TLS/CORS, coût, sauvegarde/restauration et supervision ne sont pas configurés ici; aucun déploiement n'est revendiqué. Le NO-GO production reste en place.
+
+
+## Requalification du 17 decembre 2026
+Le checkout est aligne sur origin/master au SHA publie 5d3b4d68f59e6da3e777cf7532c4a389680a92a4. Build standard, build Web Vercel, check:no-ts, API unit 87/87, Web 42/42, E2E mock 47/47, PostgreSQL jetable 51/51, audit production 0 vulnerabilite et migrations MVP 27/27 sont confirmes. CI run #9 echoue au scan Trivy de PostgreSQL: krb5-libs 1.22.3-r0 expose CVE-2026-137717 (HIGH), corrige en 1.22.4-r0. Dockerfile mis a jour; build local installe la version fixe, nouveau CI/scan a executer.
+
+La cible Vercel reste non deployee: aucun projet Vercel n'est lie, aucune base PostgreSQL production ni secrets, domaines/CORS, sauvegarde/restauration, RPO/RTO, alerting ou responsables d'exploitation ne sont valides. NO-GO release/production maintenu.

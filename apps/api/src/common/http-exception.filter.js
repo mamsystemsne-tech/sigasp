@@ -78,11 +78,18 @@ class HttpExceptionFilter {
     const errorCode = getSafeAuthErrorCode(statusCode, exceptionBody) || getErrorCode(statusCode);
 
     if (statusCode >= 500) {
+      const errorType = typeof exception?.constructor?.name === 'string'
+        ? exception.constructor.name.replace(/[^A-Za-z0-9_]/g, '').slice(0, 60)
+        : 'Error';
+      const sqlState = [exception?.code, exception?.cause?.code]
+        .find((value) => typeof value === 'string' && /^[0-9A-Z]{5}$/.test(value));
       this.logger.error(JSON.stringify({
         event: 'http.exception',
         requestId: request.requestId,
         statusCode,
         code: errorCode,
+        errorType,
+        ...(sqlState ? { sqlState } : {}),
       }));
     }
 

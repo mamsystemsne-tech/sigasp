@@ -85,6 +85,29 @@ describe('environment configuration', () => {
     })).toThrow(/DATABASE_POOL_MAX/);
   });
 
+  it('honors production pool sizing and idle timeout overrides', () => {
+    const env = parseEnvironment({
+      NODE_ENV: 'production',
+      DATABASE_PASSWORD: 'r'.repeat(40),
+      MIGRATION_DATABASE_PASSWORD: 'm'.repeat(40),
+      JWT_ACCESS_SECRET: 'j'.repeat(40),
+      MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64url'),
+      DATABASE_POOL_MIN: '1',
+      DATABASE_POOL_MAX: '2',
+      DATABASE_POOL_IDLE_TIMEOUT_MS: '5000',
+    });
+
+    expect(createKnexEnvironments(env).production.pool).toMatchObject({
+      min: 1,
+      max: 2,
+      idleTimeoutMillis: 5000,
+    });
+    expect(() => parseEnvironment({
+      DATABASE_PASSWORD: 'local-test-password',
+      DATABASE_POOL_IDLE_TIMEOUT_MS: '2147483648',
+    })).toThrow(/DATABASE_POOL_IDLE_TIMEOUT_MS/);
+  });
+
   it('validates throttling settings as positive integers', () => {
     const env = parseEnvironment({
       DATABASE_PASSWORD: 'local-test-password',

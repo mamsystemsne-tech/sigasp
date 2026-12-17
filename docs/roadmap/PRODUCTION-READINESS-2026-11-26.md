@@ -253,3 +253,11 @@ Le run GitHub Actions `49664197171` sur `67a420e46317e0d38ed1c4416c396699f2a3db6
 
 ## Qualification environnement local - 16 décembre 2026
 Le diagnostic précédent attribuait le build PostgreSQL à l’accès réseau Alpine. Le test depuis Windows et un conteneur a confirmé que le dépôt répond; l’erreur réelle était une incompatibilité du pin BusyBox `r32` avec les paquets de l’image de base et l’absence de cette version dans l’index courant. Le Dockerfile épingle maintenant `busybox=1.37.0-r34` et `busybox-binsh=1.37.0-r34`, disponibles ensemble dans l’index du 16 décembre, en plus d’OpenSSL `3.5.10-r0` et libxml2 `2.13.9-r5`. Build de l’image PostgreSQL réussi; environnement `sigasp-mvp-recovery` isolé, 26 migrations, seed, création administrateur, services healthy, health API database up, web HTTP 200, login/`/auth/me`/logout réussis. Build monorepo, `check:no-ts` et unitaires 85/85 réussis. Le volume Compose préexistant n’a pas été modifié. Trivy sur l’image révisée, CI distante, intégration complète et gates VM/production restent à valider.
+
+
+## Updated production target - 17 December 2026
+The user changed the production target from Docker/VM to Vercel. ADR-0018 and docs/operations/VERCEL-DEPLOYMENT.md define two Vercel projects (Next.js Web and NestJS API) and retain external PostgreSQL. No Vercel account/project is linked from this checkout. Git branch availability, cloud PostgreSQL/provider/region, production secrets, domains/TLS/CORS, protected Knex migration job, backup/restore/RPO/RTO, plan/cost, observability, and release ownership remain open. Production remains NO-GO.
+
+
+## Etat revalide - 17 decembre 2026
+Le depot distant origin expose master au meme SHA publie que HEAD local: 5d3b4d68f59e6da3e777cf7532c4a389680a92a4. Le run CI GitHub #9 echoue sur Scan production images for high and critical vulnerabilities; les logs authentifies precisent krb5-libs 1.22.3-r0 et CVE-2026-137717 (HIGH), corrige en 1.22.4-r0 dans le Dockerfile PostgreSQL. Build local reussi; nouveau CI requis. Le build, les tests unit/Web/E2E mock et l'integration PostgreSQL locale sont verts mais ne compensent pas ce gate bloque. Le projet Vercel, PostgreSQL production et les valeurs de configuration ne sont pas disponibles dans ce checkout. La decision reste NO-GO.

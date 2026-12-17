@@ -31,6 +31,7 @@ const environmentSchema = z.object({
   MIGRATION_DATABASE_PASSWORD: z.string().min(1).optional(),
   DATABASE_POOL_MIN: z.coerce.number().int().min(0).default(2),
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).default(10),
+  DATABASE_POOL_IDLE_TIMEOUT_MS: z.coerce.number().int().min(1).max(2147483647).default(30000),
   DATABASE_SSL: z.union([
     z.boolean(),
     z.enum(['true', 'false']).transform((value) => value === 'true'),
@@ -138,15 +139,19 @@ function createKnexEnvironments(env, role = 'runtime') {
       password: migration ? (env.MIGRATION_DATABASE_PASSWORD || env.DATABASE_PASSWORD) : env.DATABASE_PASSWORD,
       ssl: env.DATABASE_SSL ? { rejectUnauthorized: true } : false,
     },
-    pool: { min: env.DATABASE_POOL_MIN, max: env.DATABASE_POOL_MAX },
+    pool: {
+      min: env.DATABASE_POOL_MIN,
+      max: env.DATABASE_POOL_MAX,
+      idleTimeoutMillis: env.DATABASE_POOL_IDLE_TIMEOUT_MS,
+    },
     migrations: { directory: './src/database/migrations', tableName: 'knex_migrations', extension: 'js', loadExtensions: ['.js'] },
     seeds: { directory: './src/database/seeds', loadExtensions: ['.js'] },
   };
 
   return {
     development: common,
-    test: { ...common, pool: { min: 1, max: 3 } },
-    production: { ...common, pool: { min: 2, max: 20 } },
+    test: { ...common, pool: { ...common.pool, min: 1, max: 3 } },
+    production: { ...common },
   };
 }
 

@@ -1,4 +1,4 @@
-# Auth user directory CRUD increment — 17 December 2026
+﻿# Auth user directory CRUD increment â€” 17 December 2026
 
 ## Implemented
 
@@ -16,11 +16,28 @@
 
 ## Evidence and remaining gates
 
-Build, JavaScript-only check, API unit tests, Web client tests, mock browser
-tests, and PostgreSQL integration tests must be recorded here after execution.
-The local persistent MVP profile requires the new Knex migration to be applied
-explicitly. A persistent profile migration is not a production migration
-approval or backup/rollback rehearsal.
+Executed on 17 December 2026:
+
+- `npm run build`: passed; 99 JavaScript files checked and Next.js production
+  build completed.
+- `VERCEL=1 npm run build --workspace @sigasp/web`: passed; Vercel mode builds
+  without Docker standalone output.
+- `npm run check:no-ts`: passed.
+- `npm run test:unit`: 87/87 passed across 12 API unit test files.
+- `npm run test:web`: 42/42 passed.
+- `npm run test:e2e:web`: 47/47 passed, including versioned user rename.
+- `scripts/test-postgres-integration-local.ps1`: 51/51 passed across 10 files
+  on disposable PostgreSQL 16; this includes authorization, stale-version,
+  deactivation/session-revocation, last-admin, RLS and audit coverage.
+- `npm audit --omit=dev`: 0 vulnerabilities.
+- Persistent local MVP profile: 27 migrations completed, none pending; the new
+  migration is applied.
+
+The local persistent profile migration is not a production migration approval
+or backup/rollback rehearsal. The remote CI for published commit `5d3b4d6`
+failed at the PostgreSQL image Trivy scan: krb5-libs 1.22.3-r0 had HIGH CVE-2026-137717 (fixed in 1.22.4-r0); the Dockerfile was updated and local image rebuild passed. A new CI scan is
+still pending. Production remains NO-GO pending a green
+CI run and external Vercel/database/operations gates.
 
 ## Decision
 

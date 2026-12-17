@@ -14,7 +14,7 @@ DDL constaté et ne vaut pas validation métier.
 | Table | Grain et colonnes principales | Isolation |
 |---|---|---|
 | `tenants` | Organisation; `id`, `code`, `name`, `is_active` | Catalogue global; runtime en lecture seule |
-| `users` | Compte dans un tenant; `id`, `tenant_id`, `email`, `password_hash`, `display_name`, `is_active` | RLS forcée par `tenant_id` |
+| `users` | Compte dans un tenant; id, tenant_id, email, password_hash, display_name, is_active, version | RLS forcee par tenant_id; version commence a 1 et sert au controle optimiste |
 | `audit_logs` | Événement d'audit; `id`, `tenant_id`, acteur, action, cible, métadonnées JSONB, date | RLS forcée par `tenant_id`; runtime en insertion seule; écriture dans la transaction métier |
 
 ## RBAC et sessions

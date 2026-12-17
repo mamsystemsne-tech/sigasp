@@ -132,6 +132,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
   });
 
   it('updates tenant users with optimistic concurrency and revokes sessions on deactivation', async () => {
+    await migrationDb('http_rate_limit_counters').del();
     const lifecycleTenantCode = `USER-MGMT-${randomUUID()}`;
     const lifecycleAdminEmail = `admin-${randomUUID()}@example.test`;
     const lifecycleAdminPassword = randomBytes(32).toString('base64url');
@@ -153,7 +154,10 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
       .set('Authorization', `Bearer ${admin.accessToken}`)
       .send({ email: userEmail, displayName: 'Compte géré', password: userPassword, role: 'STOCK_VIEWER' })
       .expect(201);
-    const managed = (await login(userEmail, userPassword).expect(200)).body;
+    const managed = (await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ tenantCode: lifecycleTenantCode, email: userEmail, password: userPassword })
+      .expect(200)).body;
     const directoryUser = await request(app.getHttpServer())
       .get('/api/v1/auth/users')
       .set('Authorization', `Bearer ${admin.accessToken}`)
@@ -193,6 +197,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
       .send({ expectedVersion: 1, isActive: false })
       .expect(403)
       .expect(({ body }) => expect(body.code).toBe('USER_CANNOT_DEACTIVATE_SELF'));
+    await migrationDb('http_rate_limit_counters').del();
   });
 
   it('enforces role permissions on Stock endpoints and isolates tenants', async () => {

@@ -189,5 +189,6 @@ pas les anciennes réceptions, faute de destination/lot démontrable. Son
 sur PostgreSQL 16 jetable le 19 novembre 2026.
 
 
+
 ## 202612170001_auth_user_management.js
-Adds users.version (integer, default 1), users:update and the ORG_ADMIN grant. The PATCH route uses optimistic concurrency; persistent environments apply the forward-only migration through the explicit Knex migration job.
+Forward-only migration adds users.version (integer, default 1), registers users:update, and grants it to ORG_ADMIN. The PATCH route uses optimistic concurrency; persistent environments apply the migration through the explicit Knex migration job. Local qualification: 27 persistent MVP migrations complete and 51/51 disposable PostgreSQL integration tests pass. Production approval and backup/restore rehearsal remain open.
