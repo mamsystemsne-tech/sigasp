@@ -68,3 +68,9 @@ Le run CI `5995c17` a confirme zero finding HIGH/CRITICAL sur API, migrator et W
 
 ## Addendum - compatibilite de restauration CI (15 decembre 2026)
 Le run `c012c47` a echoue a la restauration car les binaires PostgreSQL installes sur le runner generaient un parametre `transaction_timeout` non pris en charge par PostgreSQL 16. Le workflow appelle desormais `pg_dump`, `createdb` et `pg_restore` dans le conteneur PostgreSQL epingle. Le changement preserve la base isolee de restauration et les assertions existantes; CI requise avant validation.
+
+## Addendum - build local PostgreSQL isolé (16 décembre 2026)
+Le build avait été attribué à tort à un blocage réseau. Le dépôt Alpine est joignable depuis Docker; l’échec venait du pin BusyBox `1.37.0-r32`, absent de l’index courant, et de son sous-paquet `busybox-binsh` resté en `r31` dans l’image de base. L’index Alpine consulté le 16 décembre propose BusyBox et busybox-binsh `1.37.0-r34`. Ces deux versions, OpenSSL `3.5.10-r0` et libxml2 `2.13.9-r5` s’installent ensemble dans une construction locale réussie. Un lancement Compose isolé a appliqué les 26 migrations et validé les healthchecks et l’authentification. Le scan Trivy et la CI distante de ce nouvel état restent requis; cela ne modifie pas le NO-GO production.
+
+## Addendum - profils .env actifs (17 decembre 2026)
+Les parametres racine, Compose MVP et Next.js sont decrits dans [ENVIRONMENT-PROFILES](../operations/ENVIRONMENT-PROFILES.md). La normalisation porte sur le regroupement des cles et les exemples; les valeurs privees ont ete conservees, notamment celles liees au volume PostgreSQL historique. Les fichiers d'archives conservent leur contrat.

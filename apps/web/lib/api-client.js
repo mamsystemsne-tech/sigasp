@@ -105,6 +105,10 @@ export class ApiClient {
     return this.request(`auth/users?${query}`);
   }
 
+  async updateUser(userId, payload) {
+    return this.request(`auth/users/${encodeURIComponent(userId)}`, { method: "PATCH", body: payload });
+  }
+
   async getHealth() {
     return this.request("health", {
       authenticated: false,

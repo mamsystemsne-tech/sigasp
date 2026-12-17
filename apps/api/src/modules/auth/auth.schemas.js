@@ -44,6 +44,14 @@ const usersListSchema = z.object({
     .transform((value) => value === true || value === 'true').optional(),
 });
 
+const updateUserSchema = z.object({
+  expectedVersion: z.number().int().min(1),
+  displayName: z.string().trim().min(1).max(180).optional(),
+  isActive: z.boolean().optional(),
+}).strict().refine((value) => value.displayName !== undefined || value.isActive !== undefined, {
+  message: 'Au moins un champ utilisateur doit être modifié',
+});
+
 const mfaEnrollmentSchema = z.object({
   password: passwordSchema,
 });
@@ -140,4 +148,5 @@ module.exports = {
   refreshSchema,
   uuidSchema,
   usersListSchema,
+  updateUserSchema,
 };

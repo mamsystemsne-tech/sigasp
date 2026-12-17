@@ -2,7 +2,8 @@ FROM postgres:16.16-alpine3.24@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3d
 
 USER root
 RUN apk add --no-cache \
-  'busybox=1.37.0-r32' \
+  'busybox=1.37.0-r34' \
+  'busybox-binsh=1.37.0-r34' \
   'openssl=3.5.10-r0' \
   'libxml2=2.13.9-r5' \
   && rm -f /usr/local/bin/gosu /usr/local/bin/su-exec

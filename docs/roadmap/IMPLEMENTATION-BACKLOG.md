@@ -448,3 +448,23 @@ Mise à jour de preuve (13 décembre 2026) : les 50 tests PostgreSQL (10 fichiers)
 - [x] Ajouter un E2E Web du lot valide et une assertion PostgreSQL integration sur les sequences exposees.
 - [ ] Executer la qualification PostgreSQL et E2E reelle apres cette tranche; verifier la CI distante et les gates de deploiement.
 Qualification du lot Offline (13 decembre 2026): suite E2E mock complete 47/47, tests Web 41/41, unitaires API 85/85 et integration PostgreSQL 16 50/50 passent. Le parcours batch UI cible reste a valider avec le runner navigateur/API reel et la CI distante; aucune validation de deploiement VM n'est revendiquee.
+Qualification environnement local isole - 16 decembre 2026
+- [x] Corriger la construction PostgreSQL: epingler BusyBox et busybox-binsh `1.37.0-r34`, OpenSSL `3.5.10-r0` et libxml2 `2.13.9-r5`.
+- [x] Demarrer le Compose isole `sigasp-mvp-recovery`; appliquer 26 migrations, seed et bootstrap admin sans toucher au volume historique.
+- [x] Valider les healthchecks API/Web/PostgreSQL, login, `/auth/me` et logout; API health database up et Web HTTP 200.
+- [x] Rejouer `npm run build`, `npm run check:no-ts` et `npm run test:unit` (85/85); `docker compose config --quiet` passe.
+- [ ] Executer Trivy et CI distante sur l'image PostgreSQL mise a jour.
+
+Uniformisation des profils `.env` - 17 decembre 2026
+- [x] Inventorier les quatre fichiers `.env` actifs et regrouper leurs parametres.
+- [x] Preserver les valeurs locales ignorees par Git; les profils hote et Compose gardent hotes, ports et origines distincts.
+- [x] Aligner les exemples racine et Next.js et documenter les profils dans [ENVIRONMENT-PROFILES](../operations/ENVIRONMENT-PROFILES.md).
+- [ ] Rejouer `docker compose config --quiet` sur les fichiers reformates quand Docker Desktop sera disponible; le moteur etait arrete durant cette verification.
+
+
+## Auth user directory CRUD — 17 December 2026
+- [x] Add PATCH /auth/users/:userId for display name and active status; protect with users:update and expectedVersion.
+- [x] Increment the user version, tenant-scope in Knex transaction, append an audit event, and revoke sessions/refresh tokens on deactivation.
+- [x] Deny self-deactivation and deactivation of the last active tenant administrator; leave email and role assignment immutable.
+- [x] Add Web controls, a deactivation confirmation, API client test and mock browser test.
+- [ ] Complete PostgreSQL integration, persistent-profile migration and full regression gates; keep production NO-GO until deployment and security gates are closed.

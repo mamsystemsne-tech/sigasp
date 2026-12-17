@@ -683,7 +683,7 @@ const server = http.createServer(async (request, response) => {
           : isApiKeyAdmin
             ? ['api-keys:manage', 'stock:read', 'procurement:orders:read']
           : isUserAdmin
-            ? ['users:create', 'users:read', 'auth:mfa:manage', 'users:mfa:recover', 'users:recover']
+            ? ['users:create', 'users:read', 'users:update', 'auth:mfa:manage', 'users:mfa:recover', 'users:recover']
         : isStockViewer
         ? ['auth:read', 'stock:read', 'transfers:read', 'lots:read']
         : isWorkflowViewer
@@ -764,6 +764,7 @@ const server = http.createServer(async (request, response) => {
       email: `user${String(index + 1).padStart(2, '0')}@example.test`,
       display_name: `Utilisateur ${index + 1}`,
       is_active: index !== 4,
+      version: 1,
       created_at: '2026-12-01T10:00:00.000Z',
       roles: [index === 0 ? 'ORG_ADMIN' : 'STOCK_VIEWER'],
     }));
@@ -774,6 +775,26 @@ const server = http.createServer(async (request, response) => {
       data: filtered.slice(offset, offset + limit),
       pagination: { page, limit, total: filtered.length, pages: filtered.length ? Math.ceil(filtered.length / limit) : 0 },
     });
+    return;
+  }
+
+  if (request.method === 'PATCH' && url.pathname.startsWith('/api/v1/auth/users/')) {
+    if (!currentPrincipal?.permissions.includes('users:update')) {
+      respond(response, 403, { code: 'FORBIDDEN', message: 'Permission users:update requise.' });
+      return;
+    }
+    const body = await readJson(request);
+    const userId = url.pathname.split('/').at(-1);
+    const updated = {
+      id: userId,
+      email: 'user01@example.test',
+      display_name: body.displayName || 'Utilisateur 1',
+      is_active: body.isActive === undefined ? true : body.isActive,
+      version: body.expectedVersion + 1,
+      created_at: '2026-12-01T10:00:00.000Z',
+      roles: ['STOCK_VIEWER'],
+    };
+    respond(response, 200, updated);
     return;
   }
 

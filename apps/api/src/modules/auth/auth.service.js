@@ -37,6 +37,7 @@ const {
   refreshSchema,
   uuidSchema,
   usersListSchema,
+  updateUserSchema,
 } = require('./auth.schemas');
 
 const REFRESH_TOKEN_TTL_DAYS = 14;
@@ -301,6 +302,25 @@ class AuthService {
       (trx) => this.authRepository.listUsers(actor.tenantId, input, trx),
       { isolationLevel: 'repeatable read', readOnly: true },
     );
+  }
+
+  async updateUser(actor, userId, payload) {
+    const input = updateUserSchema.parse(payload);
+    if (input.isActive === false && userId === actor.id) {
+      throw new ForbiddenException({ code: 'USER_CANNOT_DEACTIVATE_SELF' });
+    }
+    const result = await this.transactionService.runForTenant(actor.tenantId, (trx) => (
+      this.authRepository.updateUser(actor.tenantId, actor.id, userId, input, trx)
+    ));
+    if (result === 'not_found') throw new NotFoundException({ code: 'USER_NOT_FOUND' });
+    if (result === 'version_conflict') throw new ConflictException({ code: 'USER_VERSION_CONFLICT' });
+    if (result === 'last_active_admin') throw new ConflictException({ code: 'LAST_ACTIVE_ADMIN_REQUIRED' });
+    if (result === 'no_change') {
+      return this.transactionService.runForTenant(actor.tenantId, (trx) => (
+        this.authRepository.getUserForDirectory(actor.tenantId, userId, trx)
+      ), { isolationLevel: 'repeatable read', readOnly: true });
+    }
+    return result;
   }
 
   async verifyCurrentPassword(actor, password) {

@@ -293,3 +293,5 @@ Auth directory API (13 décembre 2026) : lecture paginée des lignes `users` et rô
 
 ## Addendum - lecture sequence Offline (13 decembre 2026)
 GET /offline/devices retourne egalement lastReservedSequence, valeur existante de offline_devices.last_reserved_sequence. Cette metadonnee permet au client de preparer la prochaine sequence locale; aucune table, colonne, enum, index ou migration n'a ete ajoutee. Le serveur valide toujours l'ordre, la reservation et les permissions pendant POST /offline/sync.
+
+User management addendum (17 December 2026): the users table now has an integer version starting at 1. Authenticated administrators can change display_name and is_active through a version-checked PATCH. Tenant RLS remains mandatory; password_hash is never returned.

@@ -7,6 +7,7 @@ const {
   HttpCode,
   Inject,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -42,6 +43,8 @@ const {
   createUserRequestSchema,
   createdUserResponseSchema,
   userListResponseSchema,
+  updateUserRequestSchema,
+  updatedUserResponseSchema,
   loginRequestSchema,
   logoutRequestSchema,
   mfaDisableRequestSchema,
@@ -67,6 +70,7 @@ const {
 const {
   createUserSchema,
   usersListSchema,
+  updateUserSchema,
   apiKeyCreateSchema,
   apiKeyRevokeSchema,
   apiKeysListSchema,
@@ -111,6 +115,10 @@ class AuthController {
 
   listUsers(query, request) {
     return this.authService.listUsers(request.user, query);
+  }
+
+  updateUser(userId, body, request) {
+    return this.authService.updateUser(request.user, userId, body);
   }
 
   startMfaEnrollment(body, request) {
@@ -255,6 +263,13 @@ Query(new ZodValidationPipe(usersListSchema))(AuthController.prototype, 'listUse
 Req()(AuthController.prototype, 'listUsers', 1);
 RequirePermissions('users:read')(AuthController.prototype, 'listUsers', Object.getOwnPropertyDescriptor(AuthController.prototype, 'listUsers'));
 ApiBearerAuth()(AuthController.prototype, 'listUsers', Object.getOwnPropertyDescriptor(AuthController.prototype, 'listUsers'));
+
+Patch('users/:userId')(AuthController.prototype, 'updateUser', Object.getOwnPropertyDescriptor(AuthController.prototype, 'updateUser'));
+Param('userId', new ZodValidationPipe(uuidSchema))(AuthController.prototype, 'updateUser', 0);
+Body(new ZodValidationPipe(updateUserSchema))(AuthController.prototype, 'updateUser', 1);
+Req()(AuthController.prototype, 'updateUser', 2);
+RequirePermissions('users:update')(AuthController.prototype, 'updateUser', Object.getOwnPropertyDescriptor(AuthController.prototype, 'updateUser'));
+ApiBearerAuth()(AuthController.prototype, 'updateUser', Object.getOwnPropertyDescriptor(AuthController.prototype, 'updateUser'));
 
 Post('mfa/enrollment')(AuthController.prototype, 'startMfaEnrollment', Object.getOwnPropertyDescriptor(AuthController.prototype, 'startMfaEnrollment'));
 HttpCode(200)(AuthController.prototype, 'startMfaEnrollment', Object.getOwnPropertyDescriptor(AuthController.prototype, 'startMfaEnrollment'));
@@ -427,6 +442,18 @@ describeAuthRoute('listUsers', {
   responses: [
     { status: 200, description: 'Paginated tenant user metadata.', schema: userListResponseSchema },
     ...authErrorResponses([400, 401, 403]),
+  ],
+});
+
+describeAuthRoute('updateUser', {
+  summary: 'Update or deactivate a tenant user',
+  description: 'Requires users:update. Version checks prevent lost updates; deactivation revokes the target user sessions.',
+}, {
+  parameter: { name: 'userId', description: 'Tenant user UUID.', schema: { type: 'string', format: 'uuid' } },
+  body: { description: 'Versioned user fields to update.', schema: updateUserRequestSchema },
+  responses: [
+    { status: 200, description: 'Updated tenant user metadata.', schema: updatedUserResponseSchema },
+    ...authErrorResponses([400, 401, 403, 404, 409]),
   ],
 });
 

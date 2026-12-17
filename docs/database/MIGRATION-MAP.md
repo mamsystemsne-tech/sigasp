@@ -187,3 +187,7 @@ commande sans produit ne portent pas de mouvement. La migration ne backfill
 pas les anciennes réceptions, faute de destination/lot démontrable. Son
 `down` est réservé aux bases jetables; le cycle ciblé `down/up` a été exécuté
 sur PostgreSQL 16 jetable le 19 novembre 2026.
+
+
+## 202612170001_auth_user_management.js
+Adds users.version (integer, default 1), users:update and the ORG_ADMIN grant. The PATCH route uses optimistic concurrency; persistent environments apply the forward-only migration through the explicit Knex migration job.

@@ -1786,6 +1786,17 @@ test("consulte le répertoire utilisateurs paginé sous users:read", async ({ pa
   expect(directoryRequests.at(-1)).toContain("page=2");
   await page.locator("#user-directory-panel input").fill("Utilisateur 1");
   await expect.poll(() => directoryRequests.at(-1)).toContain("search=Utilisateur+1");
+
+  await page.getByRole("button", { name: "Modifier Utilisateur 1", exact: true }).click();
+  await page.locator("#edit-user-name").fill("Utilisateur renommé");
+  const updateResponsePromise = page.waitForResponse((response) => (
+    response.request().method() === "PATCH" && response.url().includes("/api/v1/auth/users/")
+  ));
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  const updateResponse = await updateResponsePromise;
+  expect(updateResponse.status()).toBe(200);
+  expect(await updateResponse.json()).toMatchObject({ display_name: "Utilisateur renommé", version: 2 });
+  await expect(page.getByRole("status").filter({ hasText: "Les informations du compte ont été mises à jour." })).toBeVisible();
 });
 
 test("vérifie l’état API/PostgreSQL à la demande sans transmettre le Bearer", async ({ page }) => {

@@ -131,6 +131,70 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
       });
   });
 
+  it('updates tenant users with optimistic concurrency and revokes sessions on deactivation', async () => {
+    const lifecycleTenantCode = `USER-MGMT-${randomUUID()}`;
+    const lifecycleAdminEmail = `admin-${randomUUID()}@example.test`;
+    const lifecycleAdminPassword = randomBytes(32).toString('base64url');
+    await migrationDb('tenants').insert({ code: lifecycleTenantCode, name: 'User management integration test' });
+    await bootstrapFirstAdmin(migrationDb, {
+      tenantCode: lifecycleTenantCode,
+      email: lifecycleAdminEmail,
+      displayName: 'User Management Admin',
+      password: lifecycleAdminPassword,
+    });
+    const admin = (await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ tenantCode: lifecycleTenantCode, email: lifecycleAdminEmail, password: lifecycleAdminPassword })
+      .expect(200)).body;
+    const userEmail = `managed-${randomUUID()}@example.test`;
+    const userPassword = randomBytes(32).toString('base64url');
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/users')
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .send({ email: userEmail, displayName: 'Compte géré', password: userPassword, role: 'STOCK_VIEWER' })
+      .expect(201);
+    const managed = (await login(userEmail, userPassword).expect(200)).body;
+    const directoryUser = await request(app.getHttpServer())
+      .get('/api/v1/auth/users')
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .expect(200)
+      .then((response) => response.body.data.find((user) => user.email === userEmail));
+    expect(directoryUser.version).toBe(1);
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/auth/users/${directoryUser.id}`)
+      .set('Authorization', `Bearer ${managed.accessToken}`)
+      .send({ expectedVersion: 1, displayName: 'Modification interdite' })
+      .expect(403);
+    await request(app.getHttpServer())
+      .patch(`/api/v1/auth/users/${directoryUser.id}`)
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .send({ expectedVersion: 1, displayName: 'Compte renommé' })
+      .expect(200)
+      .expect(({ body }) => expect(body).toMatchObject({ display_name: 'Compte renommé', version: 2 }));
+    await request(app.getHttpServer())
+      .patch(`/api/v1/auth/users/${directoryUser.id}`)
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .send({ expectedVersion: 1, displayName: 'Écriture perdue' })
+      .expect(409);
+    await request(app.getHttpServer())
+      .patch(`/api/v1/auth/users/${directoryUser.id}`)
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .send({ expectedVersion: 2, isActive: false })
+      .expect(200)
+      .expect(({ body }) => expect(body).toMatchObject({ is_active: false, version: 3 }));
+    await request(app.getHttpServer())
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${managed.accessToken}`)
+      .expect(401);
+    await request(app.getHttpServer())
+      .patch(`/api/v1/auth/users/${admin.user.id}`)
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .send({ expectedVersion: 1, isActive: false })
+      .expect(403)
+      .expect(({ body }) => expect(body.code).toBe('USER_CANNOT_DEACTIVATE_SELF'));
+  });
+
   it('enforces role permissions on Stock endpoints and isolates tenants', async () => {
     const admin = (await login(adminEmail).expect(200)).body;
     const viewerEmail = 'viewer@example.test';
@@ -1804,7 +1868,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
     ]));
   });
 
-  it('documents all 88 HTTP operations in OpenAPI', () => {
+  it('documents all 89 HTTP operations in OpenAPI', () => {
     const document = SwaggerModule.createDocument(
       app,
       new DocumentBuilder().setTitle('SIGASP API').setVersion('2.0.0').addBearerAuth().build(),
@@ -1814,7 +1878,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
         ['get', 'post', 'put', 'patch', 'delete'].includes(method)
       )).length
     ), 0);
-    expect(operationCount).toBe(88);
+    expect(operationCount).toBe(89);
 
     expect(document.paths['/api/v1/auth/login'].post.responses['429']).toMatchObject({
       description: 'Login attempt rate limit exceeded.',
@@ -2471,6 +2535,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
     const me = document.paths['/api/v1/auth/me'].get;
     const createUser = document.paths['/api/v1/auth/users'].post;
     const listUsers = document.paths['/api/v1/auth/users'].get;
+    const updateUser = document.paths['/api/v1/auth/users/{userId}'].patch;
     const mfaEnrollment = document.paths['/api/v1/auth/mfa/enrollment'].post;
     const enableMfa = document.paths['/api/v1/auth/mfa/enable'].post;
     const disableMfa = document.paths['/api/v1/auth/mfa/disable'].post;
@@ -2511,6 +2576,11 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
       .toHaveProperty('tenant_id');
     expect(listUsers.responses['200'].content['application/json'].schema.properties.data.items.properties)
       .not.toHaveProperty('password_hash');
+    expect(updateUser.security).toContainEqual({ bearer: [] });
+    expect(updateUser.requestBody.content['application/json'].schema.required).toEqual(['expectedVersion']);
+    expect(updateUser.responses).toHaveProperty('409');
+    expect(updateUser.responses['200'].content['application/json'].schema.properties)
+      .toHaveProperty('version');
     expect(mfaEnrollment.responses['200'].content['application/json'].schema.properties)
       .toHaveProperty('provisioningUri');
     expect(enableMfa.responses['200'].content['application/json'].schema.properties.recoveryCodes)

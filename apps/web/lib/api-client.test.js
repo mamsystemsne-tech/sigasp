@@ -97,6 +97,20 @@ test("user directory uses the paginated filtered metadata GET contract", async (
   assert.equal(result.pagination.total, 26);
 });
 
+test("user directory update sends a versioned PATCH to the tenant user route", async () => {
+  let captured;
+  const client = new ApiClient(async (url, options) => {
+    captured = { url: new URL(url), options, body: JSON.parse(options.body) };
+    return Response.json({ id: "user/1", version: 2 });
+  });
+
+  const updated = await client.updateUser("user/1", { expectedVersion: 1, displayName: "Updated name" });
+  assert.equal(captured.url.pathname, "/api/v1/auth/users/user%2F1");
+  assert.equal(captured.options.method, "PATCH");
+  assert.deepEqual(captured.body, { expectedVersion: 1, displayName: "Updated name" });
+  assert.deepEqual(updated, { id: "user/1", version: 2 });
+});
+
 test("health reader uses the public GET contract without sending the session token", async () => {
   const requests = [];
   const client = new ApiClient(async (url, options) => {

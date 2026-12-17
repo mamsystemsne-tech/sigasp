@@ -346,3 +346,7 @@ Addendum qualification réelle Auth Web — 13 décembre 2026 : `users:read` est val
 
 ## Addendum - synchronisation Offline par lot (13 decembre 2026)
 Le Web permet de coller/importer un lot produit par un terminal et de le soumettre a POST /offline/sync. Il n'invente pas les mutations domaines: l'API reste autorite pour les schemas, permissions, idempotence, sequence et transactions. Le formulaire conserve le lot en memoire et le verrouille apres envoi afin que la reprise renvoie les memes identifiants et le meme contenu. lastReservedSequence est expose par GET devices comme metadonnee de lecture existante; aucune migration n'est necessaire.
+
+## User directory CRUD addendum (17 December 2026)
+
+The Web directory now supports changing display name and active state through PATCH /auth/users/:userId. users:update is granted to ORG_ADMIN. Mutations include expectedVersion; email and roles remain immutable. Deactivation revokes active sessions and refresh tokens. Self-deactivation and removal of the last active tenant administrator are denied. Server-side RLS, RBAC and audit remain authoritative. This MVP policy follows the user's explicit authorization to define missing CRUD rules and is subject to production policy review.

@@ -928,12 +928,86 @@ class AuthRepository {
     };
     const count = await applyFilters(trx('users')).count({ total: 'users.id' }).first();
     const users = await applyFilters(trx('users'))
-      .select('users.id', 'users.email', 'users.display_name', 'users.is_active', 'users.created_at')
+      .select('users.id', 'users.email', 'users.display_name', 'users.is_active', 'users.version', 'users.created_at')
       .select(trx.raw(`coalesce((select json_agg(ur.role_code order by ur.role_code) from user_roles ur where ur.tenant_id = users.tenant_id and ur.user_id = users.id), '[]'::json) as roles`))
       .orderBy('users.email').orderBy('users.id')
       .limit(input.limit).offset((input.page - 1) * input.limit);
     const total = Number(count.total);
     return { data: users, pagination: { page: input.page, limit: input.limit, total, pages: total ? Math.ceil(total / input.limit) : 0 } };
+  }
+
+  async getUserForDirectory(tenantId, userId, trx) {
+    const user = await trx('users').where({ tenant_id: tenantId, id: userId })
+      .first(['id', 'email', 'display_name', 'is_active', 'version', 'created_at']);
+    if (!user) return null;
+    const roles = await trx('user_roles').where({ tenant_id: tenantId, user_id: userId })
+      .orderBy('role_code').pluck('role_code');
+    return { ...user, roles };
+  }
+
+  async updateUser(tenantId, actorId, userId, input, trx) {
+    let activeAdmins = null;
+    if (input.isActive === false) {
+      activeAdmins = await trx('users')
+        .join('user_roles', function joinAdminRole() {
+          this.on('user_roles.tenant_id', '=', 'users.tenant_id')
+            .andOn('user_roles.user_id', '=', 'users.id');
+        })
+        .where({ 'users.tenant_id': tenantId, 'users.is_active': true, 'user_roles.role_code': 'ORG_ADMIN' })
+        .orderBy('users.id')
+        .forUpdate()
+        .select('users.id');
+    }
+    const target = await trx('users').where({ tenant_id: tenantId, id: userId })
+      .forUpdate().first(['id', 'email', 'display_name', 'is_active', 'version', 'created_at']);
+    if (!target) return 'not_found';
+    if (target.version !== input.expectedVersion) return 'version_conflict';
+
+    const changes = {};
+    if (input.displayName !== undefined && input.displayName !== target.display_name) {
+      changes.display_name = input.displayName;
+    }
+    if (input.isActive !== undefined && input.isActive !== target.is_active) {
+      changes.is_active = input.isActive;
+    }
+    if (Object.keys(changes).length === 0) return 'no_change';
+
+    if (changes.is_active === false) {
+      const targetIsActiveAdmin = activeAdmins.some((admin) => admin.id === userId);
+      if (activeAdmins.length <= 1 && targetIsActiveAdmin) {
+        return 'last_active_admin';
+      }
+    }
+
+    const nextVersion = target.version + 1;
+    const [updated] = await trx('users').where({
+      tenant_id: tenantId,
+      id: userId,
+      version: input.expectedVersion,
+    }).update({ ...changes, version: nextVersion, updated_at: trx.fn.now() })
+      .returning(['id', 'email', 'display_name', 'is_active', 'version', 'created_at']);
+    if (!updated) return 'version_conflict';
+
+    if (changes.is_active === false) {
+      const now = trx.fn.now();
+      await trx('auth_sessions').where({ tenant_id: tenantId, user_id: userId })
+        .whereNull('revoked_at').update({ revoked_at: now });
+      await trx('refresh_tokens').where({ tenant_id: tenantId })
+        .whereIn('session_id', trx('auth_sessions').select('id').where({ tenant_id: tenantId, user_id: userId }))
+        .whereNull('revoked_at').update({ revoked_at: now });
+    }
+
+    await trx('audit_logs').insert({
+      tenant_id: tenantId,
+      actor_user_id: actorId,
+      action: changes.is_active === false ? 'auth.user.deactivated' : 'auth.user.updated',
+      entity_type: 'user',
+      entity_id: userId,
+      metadata: JSON.stringify({ fields: Object.keys(changes).sort(), version: nextVersion }),
+    });
+    const roles = await trx('user_roles').where({ tenant_id: tenantId, user_id: userId })
+      .orderBy('role_code').pluck('role_code');
+    return { ...updated, roles };
   }
 }
 

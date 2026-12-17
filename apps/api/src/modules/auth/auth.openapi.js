@@ -208,10 +208,10 @@ const userListResponseSchema = {
   required: ['data', 'pagination'],
   properties: {
     data: { type: 'array', items: {
-      type: 'object', required: ['id', 'email', 'display_name', 'is_active', 'created_at', 'roles'],
+      type: 'object', required: ['id', 'email', 'display_name', 'is_active', 'version', 'created_at', 'roles'],
       properties: {
         id: uuid, email: { type: 'string', format: 'email' }, display_name: { type: 'string' },
-        is_active: { type: 'boolean' }, created_at: timestamp,
+        is_active: { type: 'boolean' }, version: { type: 'integer', minimum: 1 }, created_at: timestamp,
         roles: { type: 'array', items: { type: 'string', enum: roles } },
       },
     } },
@@ -222,6 +222,28 @@ const userListResponseSchema = {
         total: { type: 'integer', minimum: 0 }, pages: { type: 'integer', minimum: 0 },
       },
     },
+  },
+};
+
+const updateUserRequestSchema = {
+  type: 'object',
+  required: ['expectedVersion'],
+  additionalProperties: false,
+  properties: {
+    expectedVersion: { type: 'integer', minimum: 1 },
+    displayName: { type: 'string', minLength: 1, maxLength: 180 },
+    isActive: { type: 'boolean' },
+  },
+  description: 'At least one of displayName or isActive must be supplied. Deactivation revokes active sessions; the current user and the last active tenant administrator cannot be deactivated.',
+};
+
+const updatedUserResponseSchema = {
+  type: 'object',
+  required: ['id', 'email', 'display_name', 'is_active', 'version', 'created_at', 'roles'],
+  properties: {
+    id: uuid, email: { type: 'string', format: 'email' }, display_name: { type: 'string' },
+    is_active: { type: 'boolean' }, version: { type: 'integer', minimum: 1 }, created_at: timestamp,
+    roles: { type: 'array', items: { type: 'string', enum: roles } },
   },
 };
 
@@ -400,6 +422,8 @@ module.exports = {
   createUserRequestSchema,
   createdUserResponseSchema,
   userListResponseSchema,
+  updateUserRequestSchema,
+  updatedUserResponseSchema,
   loginRequestSchema,
   logoutRequestSchema,
   mfaDisableRequestSchema,
