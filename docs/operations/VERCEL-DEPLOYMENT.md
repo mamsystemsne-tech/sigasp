@@ -2,11 +2,10 @@
 
 Status: deployment configuration prepared; no Vercel project or production
 deployment is connected from this checkout. GitHub `master` is published at
-`5d3b4d68f59e6da3e777cf7532c4a389680a92a4`; CI run #9 failed at the Trivy
-PostgreSQL image scan on `krb5-libs 1.22.3-r0` (HIGH `CVE-2026-137717`). The
-Dockerfile now pins the fixed `1.22.4-r0`; the local image rebuild passed, and
-a new remote scan is pending. Production remains NO-GO until the external gates
-below pass and CI is green.
+`91624c690b4e46d1fb029ee851b28da81ae436e4`; CI run #10 passed all 36 steps,
+including the Trivy scan after pinning `krb5-libs 1.22.4-r0` to fix HIGH
+`CVE-2026-137717`. No production Vercel project is linked. Production remains
+NO-GO until the external gates below pass.
 
 ## Project topology
 
@@ -83,7 +82,8 @@ deployment without logging bearer tokens.
 
 1. The deployable commit is published on GitHub `master`; verify branch
    protection and required reviewers before connecting production deployment.
-   Resolve the failed Trivy scan and produce a green CI run for the release SHA.
+   CI is green for the current SHA; preserve required checks and rerun CI for
+   every release commit.
 2. A Vercel account/team must create and link the two projects, authorize the
    Git provider, and set production/preview environment scopes.
 3. Select and provision production PostgreSQL reachable from Vercel; approve

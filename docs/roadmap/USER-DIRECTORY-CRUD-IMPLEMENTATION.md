@@ -34,10 +34,10 @@ Executed on 17 December 2026:
   migration is applied.
 
 The local persistent profile migration is not a production migration approval
-or backup/rollback rehearsal. The remote CI for published commit `5d3b4d6`
-failed at the PostgreSQL image Trivy scan: krb5-libs 1.22.3-r0 had HIGH CVE-2026-137717 (fixed in 1.22.4-r0); the Dockerfile was updated and local image rebuild passed. A new CI scan is
-still pending. Production remains NO-GO pending a green
-CI run and external Vercel/database/operations gates.
+or backup/rollback rehearsal. GitHub CI run #10 on published commit `91624c6`
+passed all 36 steps, including the fixed PostgreSQL image scan. Production
+remains NO-GO pending the Vercel project, production database, secrets, domain,
+backup/restore, RPO/RTO, observability and release ownership gates.
 
 ## Decision
 

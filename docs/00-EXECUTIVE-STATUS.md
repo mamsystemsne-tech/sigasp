@@ -480,3 +480,7 @@ L'objectif de livraison a été révisé vers Vercel. L'architecture documente deux 
 Le checkout est aligne sur origin/master au SHA publie 5d3b4d68f59e6da3e777cf7532c4a389680a92a4. Build standard, build Web Vercel, check:no-ts, API unit 87/87, Web 42/42, E2E mock 47/47, PostgreSQL jetable 51/51, audit production 0 vulnerabilite et migrations MVP 27/27 sont confirmes. CI run #9 echoue au scan Trivy de PostgreSQL: krb5-libs 1.22.3-r0 expose CVE-2026-137717 (HIGH), corrige en 1.22.4-r0. Dockerfile mis a jour; build local installe la version fixe, nouveau CI/scan a executer.
 
 La cible Vercel reste non deployee: aucun projet Vercel n'est lie, aucune base PostgreSQL production ni secrets, domaines/CORS, sauvegarde/restauration, RPO/RTO, alerting ou responsables d'exploitation ne sont valides. NO-GO release/production maintenu.
+
+
+## CI distante requalifiee - 17 decembre 2026
+Le commit publie 91624c690b4e46d1fb029ee851b28da81ae436e4 a passe le run GitHub Actions #10 ([run 50043577440](https://github.com/mamsystemsne-tech/sigasp/actions/runs/50043577440)): 36/36 etapes reussies, dont audit, builds, Trivy, tests unitaires/Web/Playwright, migrations PostgreSQL, integration, E2E navigateur et restauration/assertions RLS/privilèges. Le finding CVE-2026-137717 sur krb5-libs a ete corrige par pin 1.22.4-r0. CI est verte sur ce SHA; aucun GO production n'en resulte sans qualification Vercel et exploitation.

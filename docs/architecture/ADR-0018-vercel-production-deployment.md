@@ -51,14 +51,15 @@ behavior. No production-ready claim follows from this ADR.
 
 ## Requalification note - 17 December 2026
 
-The `master` branch is published at `5d3b4d68f59e6da3e777cf7532c4a389680a92a4`.
-Local standard and `VERCEL=1` Web builds pass. GitHub CI run #9 failed because
-the PostgreSQL image included `krb5-libs 1.22.3-r0` with HIGH
-`CVE-2026-137717`. The Dockerfile now pins `1.22.4-r0`, and the local rebuild
-passes; a new remote CI scan remains required.
-The production pool override bug is fixed and covered by environment tests:
-the explicit `1/2/5000 ms` Vercel pool settings now reach Knex.
+The `master` branch is published at `91624c690b4e46d1fb029ee851b28da81ae436e4`.
+Local standard and `VERCEL=1` Web builds pass. GitHub CI run #10 passed all 36
+steps, including Trivy after pinning the fixed `krb5-libs 1.22.4-r0` for HIGH
+`CVE-2026-137717`. The production pool override bug is fixed and covered by
+environment tests: explicit `1/2/5000 ms` Vercel pool settings now reach Knex.
 There is no Vercel project linked from this checkout, so no Preview or
 production deployment has been qualified.
 
-Pool sizing requalification: environment tests pass 13/13; an explicit Vercel configuration (min 1, max 2, idle timeout 5000 ms) is now passed to the production Knex/Tarn pool. A real Vercel Preview and provider-side connection behavior remain unverified.
+Pool sizing requalification: environment tests pass 13/13; an explicit Vercel
+configuration (min 1, max 2, idle timeout 5000 ms) is now passed to the
+production Knex/Tarn pool. A real Vercel Preview and provider-side connection
+behavior remain unverified.

@@ -261,3 +261,6 @@ The user changed the production target from Docker/VM to Vercel. ADR-0018 and do
 
 ## Etat revalide - 17 decembre 2026
 Le depot distant origin expose master au meme SHA publie que HEAD local: 5d3b4d68f59e6da3e777cf7532c4a389680a92a4. Le run CI GitHub #9 echoue sur Scan production images for high and critical vulnerabilities; les logs authentifies precisent krb5-libs 1.22.3-r0 et CVE-2026-137717 (HIGH), corrige en 1.22.4-r0 dans le Dockerfile PostgreSQL. Build local reussi; nouveau CI requis. Le build, les tests unit/Web/E2E mock et l'integration PostgreSQL locale sont verts mais ne compensent pas ce gate bloque. Le projet Vercel, PostgreSQL production et les valeurs de configuration ne sont pas disponibles dans ce checkout. La decision reste NO-GO.
+
+
+Requalification CI - 17 decembre 2026: le run GitHub #10 sur 91624c690b4e46d1fb029ee851b28da81ae436e4 est vert 36/36 etapes, incluant Trivy, tests, migrations, PostgreSQL, E2E reel et restauration. Le finding krb5 CVE-2026-137717 est corrige en 1.22.4-r0. La readiness production reste NO-GO tant que Vercel, DB/secrets/domaines, sauvegarde restore/RPO/RTO, supervision et ownership ne sont pas qualifies.
