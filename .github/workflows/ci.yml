@@ -147,6 +147,8 @@ jobs:
           --file scripts/postgres/create-application-roles.sql
       - name: Check JavaScript-only backend
         run: npm run check:no-ts
+      - name: Test local Docker MVP host profile
+        run: npm run test:local-profile
       - name: Build checks
         run: npm run build
       - name: Run unit tests

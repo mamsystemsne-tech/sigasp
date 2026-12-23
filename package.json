@@ -16,6 +16,8 @@
   },
   "scripts": {
     "dev": "concurrently --kill-others-on-fail --names api,web \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:mvp:host": "node scripts/dev-mvp-host.cjs",
+    "test:local-profile": "node --test scripts/dev-mvp-host.test.cjs",
     "dev:api": "npm run dev --workspace @sigasp/api",
     "dev:web": "npm run dev --workspace @sigasp/web",
     "start": "npm run start --workspace @sigasp/api",
