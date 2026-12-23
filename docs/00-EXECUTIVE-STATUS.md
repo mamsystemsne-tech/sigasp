@@ -484,3 +484,6 @@ La cible Vercel reste non deployee: aucun projet Vercel n'est lie, aucune base P
 
 ## CI distante requalifiee - 17 decembre 2026
 Le commit publie 91624c690b4e46d1fb029ee851b28da81ae436e4 a passe le run GitHub Actions #10 ([run 50043577440](https://github.com/mamsystemsne-tech/sigasp/actions/runs/50043577440)): 36/36 etapes reussies, dont audit, builds, Trivy, tests unitaires/Web/Playwright, migrations PostgreSQL, integration, E2E navigateur et restauration/assertions RLS/privilèges. Le finding CVE-2026-137717 sur krb5-libs a ete corrige par pin 1.22.4-r0. CI est verte sur ce SHA; aucun GO production n'en resulte sans qualification Vercel et exploitation.
+
+## Requalification locale et CI - 23 decembre 2026
+HEAD correspond a origin/master au SHA d67d5e751150affff4ffddfcc9531d365f5c05a9. GitHub Actions run #11 (50045215478) est vert, 36/36. Le projet Compose sigasp-mvp-recovery est sain (API 30010, Web 30011, PostgreSQL 55432); login, /auth/me avec ORG_ADMIN et logout reussissent. Voir [la requalification locale et Vercel](roadmap/REQUALIFICATION-LOCAL-VERCEL-2026-12-23.md). Vercel reste non lie et production NO-GO.

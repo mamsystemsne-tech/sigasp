@@ -2,7 +2,7 @@
 
 Status: deployment configuration prepared; no Vercel project or production
 deployment is connected from this checkout. GitHub `master` is published at
-`91624c690b4e46d1fb029ee851b28da81ae436e4`; CI run #10 passed all 36 steps,
+`d67d5e751150affff4ffddfcc9531d365f5c05a9`; CI run #11 passed all 36 steps,
 including the Trivy scan after pinning `krb5-libs 1.22.4-r0` to fix HIGH
 `CVE-2026-137717`. No production Vercel project is linked. Production remains
 NO-GO until the external gates below pass.
@@ -110,3 +110,22 @@ execution model.
 - [Vercel database connection management](https://vercel.com/kb/guide/connection-pooling-with-functions)
 - [Vercel database pool attachment API](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package#database-connection-pool-management)
 - [Vercel function limits](https://vercel.com/docs/functions/limitations)
+
+## Requalification - 23 December 2026
+
+The current local HEAD matches published `origin/master` at
+`d67d5e751150affff4ffddfcc9531d365f5c05a9`; GitHub Actions run #11
+([50045215478](https://github.com/mamsystemsne-tech/sigasp/actions/runs/50045215478))
+completed successfully with 36/36 steps. This does not qualify Vercel itself.
+The checkout has no `.vercel/project.json`; no `vercel` CLI, process
+`VERCEL_TOKEN`, or known Vercel CLI auth file was present during this check.
+The browser access host was unavailable, so an existing signed-in Vercel
+session could not be inspected. No Preview or production project is linked.
+
+Local runtime requalification used the existing `sigasp-mvp-recovery` Compose
+project and its named volume, with API/Web/PostgreSQL healthy on ports
+30010/30011/55432. The configured local administrator completed HTTP login,
+`GET /auth/me` as `ORG_ADMIN`, and logout. A separate bare `npm run dev` run
+used the standard host database default `127.0.0.1:5432` and failed to connect
+while the MVP database was on `55432`; README and environment-profile guidance
+now distinguish these launch profiles. No database volume was deleted or reset.

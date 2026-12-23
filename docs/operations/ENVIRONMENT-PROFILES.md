@@ -9,6 +9,14 @@
 
 ## Differences intentionnelles
 
+`npm run dev` charge le profil standard `.env` et attend PostgreSQL sur les
+ports/hotes de ce profil; il ne charge pas `.env.mvp.local`. Pour ce dernier,
+utiliser `scripts/start-mvp.ps1` ou `npm run mvp:start` avec le nom du projet
+Compose qui possede deja son volume. Sur le profil de qualification observe le
+23 decembre 2026, le projet est `sigasp-mvp-recovery` (API `30010`, Web `30011`,
+PostgreSQL `55432`). Le nom du projet identifie le volume PostgreSQL; ne pas le
+remplacer par `sigasp-mvp-local` sans procedure explicite de transition.
+
 Les hotes et ports ne doivent pas etre identiques entre les profils. Le processus API sur l'hote utilise l'adresse de la base publiee sur l'hote; les conteneurs Compose communiquent via le nom `db`. `NEXT_PUBLIC_SIGASP_API_URL` et `CORS_ORIGINS` suivent les ports Web/API choisis. Le lanceur MVP met ces valeurs a jour quand il choisit les ports. Changer un fichier d'environnement ne change pas les mots de passe deja enregistres dans un volume PostgreSQL.
 
 Les parametres `LOCAL_ADMIN_*` sont crees dans les profils prives au bootstrap. Ne pas ajouter `LOCAL_ADMIN_PASSWORD` a `.env.example`. Les secrets bootstrap, runtime, migrator, JWT et MFA restent prives et distincts selon l'environnement cible.

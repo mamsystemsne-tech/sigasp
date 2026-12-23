@@ -49,6 +49,21 @@ production.
 8. Copier `apps\web\.env.example` vers `apps\web\.env.local`.
 9. `npm run dev` (API sur `http://localhost:3000`, web sur `http://localhost:3001`).
 
+Ces commandes utilisent le profil standard `.env` et PostgreSQL accessible depuis
+l'hôte sur le port `5432`; `npm run dev` ne charge pas `.env.mvp.local`. Pour
+le profil Docker MVP isolé, utilisez le même nom de projet Compose et les mêmes
+ports que son volume existant, par exemple :
+
+```powershell
+npm run mvp:start -- -ProjectName sigasp-mvp-recovery -ApiPublishedPort 30010 -WebPublishedPort 30011 -PostgresPublishedPort 55432
+```
+
+Ce profil sert le Web sur `http://localhost:30011` et l'API sur
+`http://localhost:30010`. Le nom du projet Compose sélectionne aussi le volume
+PostgreSQL; ne le changez pas pour contourner un problème de connexion et ne
+supprimez pas ce volume. Si API et base ne partagent pas le profil attendu,
+l'API peut répondre 500 avec une erreur de connexion PostgreSQL.
+
 La configuration est validée au démarrage. `DATABASE_USER`/`DATABASE_PASSWORD` sont réservés à l'API; `MIGRATION_DATABASE_USER`/`MIGRATION_DATABASE_PASSWORD` servent à Knex; `POSTGRES_BOOTSTRAP_USER`/`POSTGRES_BOOTSTRAP_PASSWORD` servent uniquement à initialiser PostgreSQL. Remplacer tous les `CHANGE_ME_*` par des valeurs locales uniques. En production, les secrets runtime, migration et JWT doivent contenir au moins 32 octets et être distincts. `MFA_ENCRYPTION_KEY` doit encoder exactement 32 octets aléatoires en base64url et rester identique entre les réplicas.
 
 API : `http://localhost:3000/api/v1`; santé : `/health`; Swagger : `/docs`.
