@@ -129,3 +129,5 @@ project and its named volume, with API/Web/PostgreSQL healthy on ports
 used the standard host database default `127.0.0.1:5432` and failed to connect
 while the MVP database was on `55432`; README and environment-profile guidance
 now distinguish these launch profiles. No database volume was deleted or reset.
+
+GitHub Actions run #12 failed at the PostgreSQL image build: the pinned Alpine packages `busybox`/`busybox-binsh` `1.37.0-r34` and `krb5-libs` `1.22.4-r0` are no longer in the current v3.24 package index. A forced no-cache local build reproduced the failure. The Dockerfile now pins the currently indexed `1.37.0-r35` and `1.22.5-r0`; the forced no-cache local image build passes. Trivy and a new remote CI run must still confirm the security gate before reporting it green.

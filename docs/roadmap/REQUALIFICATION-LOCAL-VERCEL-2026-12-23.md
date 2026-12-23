@@ -2,7 +2,7 @@
 
 ## Preuves vérifiées
 
-- Le HEAD local et `origin/master` correspondent au SHA
+- Au debut de cet audit, `HEAD` et `origin/master` correspondaient au SHA
   `d67d5e751150affff4ffddfcc9531d365f5c05a9`.
 - GitHub Actions run #11
   ([50045215478](https://github.com/mamsystemsne-tech/sigasp/actions/runs/50045215478))
@@ -55,3 +55,7 @@ Cette requalification n'ajoute aucune route, migration, permission, table,
 règle métier ou donnée. Le dictionnaire, l'ERD et OpenAPI ne changent pas.
 README et profils d'environnement précisent la distinction entre `npm run dev`
 et le profil Docker MVP.
+
+## Correctif de build PostgreSQL - 23 decembre 2026
+
+Le workflow GitHub Actions run #12, sur le commit documentaire `146e2ae`, a echoue a `Build hardened PostgreSQL image`. Le build local force sans cache a reproduit l'erreur : l'index Alpine courant ne contient plus BusyBox et `busybox-binsh` `1.37.0-r34` ni `krb5-libs` `1.22.4-r0`. `apk policy` a releve `1.37.0-r35` et `1.22.5-r0` comme versions disponibles. Le Dockerfile epingle maintenant ces versions; le build local force sans cache les installe avec succes. Le nouveau scan Trivy local n'est pas encore termine et la confirmation CI distante sur le commit correctif reste requise. Ne pas considerer le run #12 comme vert.
