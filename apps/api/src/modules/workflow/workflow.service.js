@@ -226,6 +226,23 @@ class WorkflowService {
     }, { isolationLevel: 'repeatable read', readOnly: true });
   }
 
+  async listAssignmentCandidates(tenantId, instanceId) {
+    const tenant = uuidSchema.parse(tenantId);
+    const id = uuidSchema.parse(instanceId);
+    return this.transactionService.runForTenant(tenant, async (trx) => {
+      const instance = await this.workflowRepository.findInstance(tenant, id, trx);
+      if (!instance) {
+        throw new NotFoundException({
+          code: 'WORKFLOW_INSTANCE_NOT_FOUND',
+          message: 'Instance de workflow introuvable.',
+        });
+      }
+      return this.workflowRepository.listAssignmentCandidates(
+        tenant, instance.definition_id, instance.state, instance.created_by, trx,
+      );
+    }, { isolationLevel: 'repeatable read', readOnly: true });
+  }
+
   async transitionInstance(tenantId, userId, instanceId, payload) {
     const tenant = uuidSchema.parse(tenantId);
     const actorUserId = uuidSchema.parse(userId);

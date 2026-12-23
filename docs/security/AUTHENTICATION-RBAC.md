@@ -309,3 +309,7 @@ développement idempotent, puis dispose d'un administrateur local créé le
 `.env.mvp.local` sous `LOCAL_ADMIN_PASSWORD` et ne doit pas être repris en
 production. Chaque nouvel environnement doit effectuer son propre bootstrap
 avec une identité et des secrets propres.
+
+
+## Addendum 23 December 2026 - Workflow assignment candidates
+Implemented tenant-scoped GET /workflows/instances/:id/assignment-candidates and replaced manual UUID entry in the Web assignment/delegation form with a candidate select. Candidates are active users with at least one permission for an outgoing transition from the instance state; separation-of-duties rules match the assignment service. Response is capped at 200 and exposes only id/displayName. Assignment/delegation POST rechecks eligibility. PostgreSQL integration assertion added; execution evidence is recorded after the focused checks complete.

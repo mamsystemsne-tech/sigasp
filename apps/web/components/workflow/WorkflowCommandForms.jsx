@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { describeApiError } from "../../lib/api-errors.js";
 import { AlertMessage } from "../ui/AlertMessage.jsx";
 import { Button } from "../ui/button.jsx";
@@ -74,6 +74,16 @@ export function WorkflowInstanceForm({ api, definitions, onSaved, onCancel }) {
 export function WorkflowAssignmentForm({ api, instance, delegated = false, onSaved, onCancel }) {
   const [assigneeUserId, setAssigneeUserId] = useState(""); const [reason, setReason] = useState("");
   const [dueAt, setDueAt] = useState(""); const [busy, setBusy] = useState(false); const [error, setError] = useState(null);
+  const [candidates, setCandidates] = useState([]); const [candidatesError, setCandidatesError] = useState(null); const [candidatesLoading, setCandidatesLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    setCandidatesLoading(true); setCandidatesError(null);
+    api.listWorkflowAssignmentCandidates(instance.id)
+      .then((result) => { if (active) setCandidates(result); })
+      .catch((requestError) => { if (active) setCandidatesError(describeApiError(requestError)); })
+      .finally(() => { if (active) setCandidatesLoading(false); });
+    return () => { active = false; };
+  }, [api, instance.id]);
   async function submit(event) {
     event.preventDefault(); setBusy(true); setError(null);
     const payload = { assigneeUserId: assigneeUserId.trim(), reason: reason.trim(), idempotencyKey: idempotencyKey() };
@@ -83,11 +93,16 @@ export function WorkflowAssignmentForm({ api, instance, delegated = false, onSav
   }
   return <LibraryFormPanel id={delegated ? "workflow-delegation-form" : "workflow-assignment-form"} title={delegated ? "Déléguer l’étape" : "Affecter ou réaffecter l’étape"} description={delegated ? "La délégation conserve l’échéance courante. Le serveur vérifie que vous êtes responsable ou gestionnaire." : "Entrez l’UUID d’un utilisateur actif autorisé sur une transition sortante. L’API reste l’autorité d’éligibilité."}>
     <form id={delegated ? "workflow-delegation-form" : "workflow-assignment-form"} className="field-stack" onSubmit={submit}>
-      <TextField id="workflow-assignee-id" label="UUID du responsable" value={assigneeUserId} onChange={(e) => setAssigneeUserId(e.target.value)} required />
+      <SelectField id="workflow-assignee-id" label="Responsable" value={assigneeUserId} onChange={(e) => setAssigneeUserId(e.target.value)} required disabled={candidatesLoading || candidates.length === 0}>
+        <option value="">{candidatesLoading ? "Chargement des candidats…" : "Choisir un utilisateur"}</option>
+        {candidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.displayName}</option>)}
+      </SelectField>
+      {candidatesError && <SaveError error={candidatesError} title="Chargement des candidats impossible" />}
+      {!candidatesLoading && !candidatesError && candidates.length === 0 && <AlertMessage title="Aucun candidat éligible">Aucun utilisateur actif de ce tenant ne peut traiter une transition depuis cet état.</AlertMessage>}
       {!delegated && <TextField id="workflow-assignment-deadline" label="Échéance (facultative)" type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />}
       <TextAreaField id="workflow-assignment-reason" label="Motif" minLength={2} maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} required />
       <SaveError error={error} title={delegated ? "Délégation refusée" : "Affectation refusée"} />
-      <div className="form-actions"><Button type="submit" disabled={busy || !assigneeUserId.trim() || reason.trim().length < 2}>{busy ? "Enregistrement…" : delegated ? "Confirmer la délégation" : "Confirmer l’affectation"}</Button><Button type="button" variant="secondary" disabled={busy} onClick={onCancel}>Annuler</Button></div>
+      <div className="form-actions"><Button type="submit" disabled={busy || candidatesLoading || Boolean(candidatesError) || !assigneeUserId.trim() || reason.trim().length < 2}>{busy ? "Enregistrement…" : delegated ? "Confirmer la délégation" : "Confirmer l’affectation"}</Button><Button type="button" variant="secondary" disabled={busy} onClick={onCancel}>Annuler</Button></div>
     </form>
   </LibraryFormPanel>;
 }

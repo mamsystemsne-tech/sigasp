@@ -37,6 +37,7 @@ const {
   workflowDefinitionListResponseSchema,
   workflowInstanceResponseSchema,
   overdueWorkflowAssignmentListResponseSchema,
+  workflowAssignmentCandidateListResponseSchema,
 } = require('./workflow.openapi');
 const { WorkflowService } = require('./workflow.service');
 
@@ -67,6 +68,10 @@ class WorkflowController {
 
   getInstance(instanceId, request) {
     return this.workflowService.getInstance(request.user.tenantId, instanceId);
+  }
+
+  listAssignmentCandidates(instanceId, request) {
+    return this.workflowService.listAssignmentCandidates(request.user.tenantId, instanceId);
   }
 
   transitionInstance(instanceId, body, request) {
@@ -208,6 +213,24 @@ describeWorkflowRoute('getInstance', {
       description: 'The workflow instance and its history.',
       schema: workflowInstanceResponseSchema,
     },
+    { status: 400, description: 'The instance id is invalid.' },
+    { status: 401, description: 'A valid bearer access token is required.' },
+    { status: 403, description: 'The user does not have workflow:read permission.' },
+    { status: 404, description: 'The workflow instance does not exist in this tenant.' },
+  ],
+});
+
+Get('instances/:id/assignment-candidates')(WorkflowController.prototype, 'listAssignmentCandidates', Object.getOwnPropertyDescriptor(WorkflowController.prototype, 'listAssignmentCandidates'));
+Param('id', new ZodValidationPipe(uuidSchema))(WorkflowController.prototype, 'listAssignmentCandidates', 0);
+Req()(WorkflowController.prototype, 'listAssignmentCandidates', 1);
+RequirePermissions('workflow:read')(WorkflowController.prototype, 'listAssignmentCandidates', Object.getOwnPropertyDescriptor(WorkflowController.prototype, 'listAssignmentCandidates'));
+describeWorkflowRoute('listAssignmentCandidates', {
+  summary: 'List eligible workflow assignment candidates',
+  description: 'Returns at most 200 active users in the authenticated tenant who can perform an outgoing transition from this instance state. Assignment still rechecks eligibility.',
+}, {
+  parameters: [{ name: 'id', required: true, description: 'Workflow instance UUID.', schema: { type: 'string', format: 'uuid' } }],
+  responses: [
+    { status: 200, description: 'Eligible tenant users, ordered by display name.', schema: workflowAssignmentCandidateListResponseSchema },
     { status: 400, description: 'The instance id is invalid.' },
     { status: 401, description: 'A valid bearer access token is required.' },
     { status: 403, description: 'The user does not have workflow:read permission.' },

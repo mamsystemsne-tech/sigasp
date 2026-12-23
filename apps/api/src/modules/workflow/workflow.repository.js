@@ -359,6 +359,35 @@ class WorkflowRepository {
     return query.first('workflow_transitions.required_permission');
   }
 
+  listAssignmentCandidates(tenantId, definitionId, state, createdBy, trx) {
+    const query = trx('workflow_transitions as transition')
+      .join('role_permissions as permission', 'permission.permission_code', 'transition.required_permission')
+      .join('user_roles as user_role', function joinTenantRole() {
+        this.on('user_role.role_code', '=', 'permission.role_code')
+          .andOn('user_role.tenant_id', '=', 'transition.tenant_id');
+      })
+      .join('users as candidate', function joinTenantUser() {
+        this.on('candidate.tenant_id', '=', 'user_role.tenant_id')
+          .andOn('candidate.id', '=', 'user_role.user_id');
+      })
+      .where('transition.tenant_id', tenantId)
+      .where('transition.definition_id', definitionId)
+      .where('transition.from_state', state)
+      .where('candidate.is_active', true)
+      .select({ id: 'candidate.id', displayName: 'candidate.display_name' })
+      .distinct()
+      .orderBy('candidate.display_name')
+      .orderBy('candidate.id')
+      .limit(200);
+    if (createdBy) {
+      query.andWhere((builder) => {
+        builder.where('transition.requires_different_actor', false)
+          .orWhereNot('candidate.id', createdBy);
+      });
+    }
+    return query;
+  }
+
   async createAssignment(payload, trx) {
     const [assignment] = await trx('workflow_assignments')
       .insert({

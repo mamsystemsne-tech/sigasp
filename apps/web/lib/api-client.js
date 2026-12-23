@@ -403,6 +403,10 @@ export class ApiClient {
     });
   }
 
+  async listWorkflowAssignmentCandidates(instanceId) {
+    return this.request(`workflows/instances/${encodeURIComponent(instanceId)}/assignment-candidates`);
+  }
+
   async delegateWorkflowInstance(instanceId, payload) {
     return this.request(`workflows/instances/${encodeURIComponent(instanceId)}/assignments/delegate`, {
       method: "POST", body: payload,

@@ -514,17 +514,19 @@ test("workflow creation, assignment and delegation use authorized existing route
   await client.createWorkflowDefinition(definition);
   await client.createWorkflowInstance(instance);
   await client.assignWorkflowInstance("instance/1", assignment);
+  await client.listWorkflowAssignmentCandidates("instance/1");
   await client.delegateWorkflowInstance("instance/1", delegation);
   assert.deepEqual(requests.map(({ url, method }) => [url.pathname, method]), [
     ["/api/v1/workflows/definitions", "POST"],
     ["/api/v1/workflows/instances", "POST"],
     ["/api/v1/workflows/instances/instance%2F1/assignments", "POST"],
+    ["/api/v1/workflows/instances/instance%2F1/assignment-candidates", "GET"],
     ["/api/v1/workflows/instances/instance%2F1/assignments/delegate", "POST"],
   ]);
   assert.deepEqual(JSON.parse(requests[0].body), definition);
   assert.deepEqual(JSON.parse(requests[1].body), instance);
   assert.deepEqual(JSON.parse(requests[2].body), assignment);
-  assert.deepEqual(JSON.parse(requests[3].body), delegation);
+  assert.deepEqual(JSON.parse(requests[4].body), delegation);
 });
 
 test("lot readers use the paginated filters and location balance GET contracts", async () => {

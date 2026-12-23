@@ -281,6 +281,19 @@ const overdueWorkflowAssignmentListResponseSchema = {
   items: overdueWorkflowAssignmentResponseSchema,
 };
 
+const workflowAssignmentCandidateListResponseSchema = {
+  type: 'array',
+  maxItems: 200,
+  items: {
+    type: 'object',
+    required: ['id', 'displayName'],
+    properties: {
+      id: uuid,
+      displayName: { type: 'string' },
+    },
+  },
+};
+
 module.exports = {
   workflowDefinitionRequestSchema,
   workflowInstanceRequestSchema,
@@ -291,4 +304,5 @@ module.exports = {
   workflowDefinitionListResponseSchema,
   workflowInstanceResponseSchema,
   overdueWorkflowAssignmentListResponseSchema,
+  workflowAssignmentCandidateListResponseSchema,
 };

@@ -111,6 +111,12 @@ describe.skipIf(!enabled)('PostgreSQL workflow approval integration', () => {
     expect((await service.createInstance(tenantId, requesterId, instancePayload)).id)
       .toBe(instance.id);
     expect(await service.listDefinitions(tenantId)).toHaveLength(1);
+    const candidates = await service.listAssignmentCandidates(tenantId, instance.id);
+    expect(candidates.map((candidate) => candidate.id).sort()).toEqual([approverId, delegateId].sort());
+    expect(candidates.every((candidate) => candidate.displayName)).toBe(true);
+    await expect(service.listAssignmentCandidates(tenantId, randomUUID())).rejects.toMatchObject({
+      response: { code: 'WORKFLOW_INSTANCE_NOT_FOUND' },
+    });
 
     const assignmentPayload = {
       assigneeUserId: delegateId,

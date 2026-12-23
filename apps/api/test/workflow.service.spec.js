@@ -466,6 +466,31 @@ describe('WorkflowService', () => {
     );
   });
 
+  it('lists assignment candidates from the tenant instance state in a read-only tenant transaction', async () => {
+    const candidates = [{ id: delegateId, displayName: 'Delegate', email: 'delegate@example.test' }];
+    const { service, workflowRepository, transactionService } = createService({
+      workflowRepository: {
+        findInstance: vi.fn().mockResolvedValue({
+          id: instanceId,
+          definition_id: definitionId,
+          state: 'pending',
+          created_by: requesterId,
+        }),
+        listAssignmentCandidates: vi.fn().mockResolvedValue(candidates),
+      },
+    });
+
+    await expect(service.listAssignmentCandidates(tenantId, instanceId)).resolves.toBe(candidates);
+    expect(workflowRepository.listAssignmentCandidates).toHaveBeenCalledWith(
+      tenantId, definitionId, 'pending', requesterId, {},
+    );
+    expect(transactionService.runForTenant).toHaveBeenCalledWith(
+      tenantId,
+      expect.any(Function),
+      { isolationLevel: 'repeatable read', readOnly: true },
+    );
+  });
+
   it('rejects reusing an assignment key with a different deadline', async () => {
     const { service, workflowRepository } = createService({
       workflowRepository: {
