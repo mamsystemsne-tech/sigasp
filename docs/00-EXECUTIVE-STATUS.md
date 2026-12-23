@@ -498,3 +498,6 @@ Validation completed locally on 23 December 2026: npm run test:web passed 42/42;
 
 
 CI correction - 23 December 2026: run 51409132780 failed at Playwright because the Workflow assignment E2E still filled the assignee as text and its mock API had no assignment-candidates GET response. Reproduced locally: the same scenario timed out after 30 seconds; added the tenant candidate mock and selected its option. Focused scenario passed 1/1 (18.5s including server startup); full npm run test:e2e:web passed 47/47 (3.5m). This change is being published for a fresh CI run; PostgreSQL integration, image scans, and restore gates remain unverified for the candidate-route commit until that run completes.
+
+
+OpenAPI operation-count follow-up (23 December 2026): PostgreSQL integration on run 51412464465 had one failure at auth.integration.spec.js because the cumulative OpenAPI assertion expected 89 operations and received 90 after GET /workflows/instances/:id/assignment-candidates. Updated the assertion to 90. Previous steps in that run passed: image build/scan, Playwright 47/47, migrations, and API/PostgreSQL smoke test. PostgreSQL suite, real-browser E2E, and restore remain unverified until a fresh run completes.

@@ -1873,7 +1873,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
     ]));
   });
 
-  it('documents all 89 HTTP operations in OpenAPI', () => {
+  it('documents all 90 HTTP operations in OpenAPI', () => {
     const document = SwaggerModule.createDocument(
       app,
       new DocumentBuilder().setTitle('SIGASP API').setVersion('2.0.0').addBearerAuth().build(),
@@ -1883,7 +1883,7 @@ describe.skipIf(!enabled)('PostgreSQL authentication and RBAC integration', () =
         ['get', 'post', 'put', 'patch', 'delete'].includes(method)
       )).length
     ), 0);
-    expect(operationCount).toBe(89);
+    expect(operationCount).toBe(90);
 
     expect(document.paths['/api/v1/auth/login'].post.responses['429']).toMatchObject({
       description: 'Login attempt rate limit exceeded.',

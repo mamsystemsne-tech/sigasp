@@ -133,3 +133,6 @@ Restore CI: `c012c47` a passe Trivy, build/smoke images, tests unitaires/Web/Pla
 Run `9462615`: `pg_dump`, `createdb` et `pg_restore` PG16 reussissent. La verification de contenu echoue ensuite avec `fe_sendauth: no password supplied` car l'export `PGPASSWORD` manquait. Export retabli; reexecution CI requise.
 
 CI distante verte le 15 decembre 2026 (run `49664197171`, SHA `67a420e`). Trivy, build/smoke, JS-only, tests API/Web/Playwright, migrations, PostgreSQL, E2E reel, sauvegarde/restauration isolee et assertions de privileges passent. La CI valide les scénarios sur environnement jetable, pas la VM de production, ses sauvegardes, RPO/RTO, TLS, secrets opérationnels, supervision ou rollback.
+
+
+OpenAPI operation-count follow-up (23 December 2026): PostgreSQL integration on run 51412464465 had one failure at auth.integration.spec.js because the cumulative OpenAPI assertion expected 89 operations and received 90 after GET /workflows/instances/:id/assignment-candidates. Updated the assertion to 90. Previous steps in that run passed: image build/scan, Playwright 47/47, migrations, and API/PostgreSQL smoke test. PostgreSQL suite, real-browser E2E, and restore remain unverified until a fresh run completes.
