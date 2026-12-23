@@ -2057,7 +2057,7 @@ test("creates workflow definition, instance and assignment", async ({ page }) =>
   const detail = page.locator(".surface-card").last();
   await expect(detail.locator("#workflow-assignment-form")).toHaveCount(0);
   await detail.getByRole("button").last().click();
-  await detail.locator("#workflow-assignee-id").fill("44444444-4444-4444-8444-444444444444");
+  await detail.locator("#workflow-assignee-id").selectOption("45454545-4545-4545-8545-454545454545");
   await detail.locator("#workflow-assignment-reason").fill("Assign workflow task");
   const assignmentResponse = page.waitForResponse((response) => response.request().method() === "POST" && /\/api\/v1\/workflows\/instances\/[^/]+\/assignments$/.test(new URL(response.url()).pathname));
   await detail.locator("#workflow-assignment-form button[type=submit]").click();

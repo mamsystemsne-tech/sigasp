@@ -15,6 +15,7 @@ const transferLineId = '13131313-1313-4131-8131-131313131313';
 const workflowInstanceId = '16161616-1616-4161-8161-161616161616';
 const workflowDefinitionId = '17171717-1717-4171-8171-171717171717';
 const workflowAssignmentId = '18181818-1818-4181-8181-181818181818';
+const workflowAssigneeId = '45454545-4545-4545-8545-454545454545';
 const lotId = '19191919-1919-4191-9191-191919191919';
 const financeCashAccountId = '20202020-2020-4020-8020-202020202020';
 const financeExpenseAccountId = '21212121-2121-4121-8121-212121212121';
@@ -1320,6 +1321,12 @@ const server = http.createServer(async (request, response) => {
     const body = await readJson(request);
     workflowInstance = { ...workflowInstance, id: '41414141-4141-4141-8141-414141414141', definitionId: body.definitionId, subjectType: body.subjectType, subjectId: body.subjectId, state: 'draft', version: 1, metadata: body.metadata || {}, createdBy: userId, assignments: [], currentAssignment: null, actions: [] };
     respond(response, 201, workflowInstance);
+    return;
+  }
+
+  if (request.method === 'GET'
+    && /^\/api\/v1\/workflows\/instances\/[^/]+\/assignment-candidates$/.test(url.pathname)) {
+    respond(response, 200, [{ id: workflowAssigneeId, displayName: 'Approbateur de démonstration' }]);
     return;
   }
 

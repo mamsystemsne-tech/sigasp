@@ -144,3 +144,6 @@ Implemented tenant-scoped GET /workflows/instances/:id/assignment-candidates and
 
 
 Validation completed locally on 23 December 2026: npm run test:web passed 42/42; npm run test:unit passed 88/88 across 12 files; npm run check:no-ts passed; npm run build passed (99 JavaScript files checked and Next production build compiled); git diff --check passed. The new PostgreSQL assertion was not run against the persistent MVP database; the next remote CI must confirm it on the disposable PostgreSQL integration environment. GitHub Actions run 51406917585 for the prior docs commit completed success (36/36), before this change.
+
+
+CI correction - 23 December 2026: run 51409132780 failed at Playwright because the Workflow assignment E2E still filled the assignee as text and its mock API had no assignment-candidates GET response. Reproduced locally: the same scenario timed out after 30 seconds; added the tenant candidate mock and selected its option. Focused scenario passed 1/1 (18.5s including server startup); full npm run test:e2e:web passed 47/47 (3.5m). This change is being published for a fresh CI run; PostgreSQL integration, image scans, and restore gates remain unverified for the candidate-route commit until that run completes.
