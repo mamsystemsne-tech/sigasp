@@ -1,10 +1,11 @@
 # SIGASP production deployment on Vercel
 
 Status: deployment configuration prepared; no Vercel project or production
-deployment is connected from this checkout. GitHub `master` is published at
-`d67d5e751150affff4ffddfcc9531d365f5c05a9`; CI run #11 passed all 36 steps,
-including the Trivy scan after pinning `krb5-libs 1.22.4-r0` to fix HIGH
-`CVE-2026-137717`. No production Vercel project is linked. Production remains
+deployment is connected from this checkout. Application commit
+`d8f2497aaab03f6f314ae8d3b10d9d417e1b2739` passed CI run #13 with all 36 steps,
+including Trivy after updating PostgreSQL security pins to BusyBox
+`1.37.0-r35` and `krb5-libs 1.22.5-r0` to address HIGH `CVE-2026-137717`.
+No production Vercel project is linked. Production remains
 NO-GO until the external gates below pass.
 
 ## Project topology
@@ -131,3 +132,4 @@ while the MVP database was on `55432`; README and environment-profile guidance
 now distinguish these launch profiles. No database volume was deleted or reset.
 
 GitHub Actions run #12 failed at the PostgreSQL image build: the pinned Alpine packages `busybox`/`busybox-binsh` `1.37.0-r34` and `krb5-libs` `1.22.4-r0` are no longer in the current v3.24 package index. A forced no-cache local build reproduced the failure. The Dockerfile now pins the currently indexed `1.37.0-r35` and `1.22.5-r0`; the forced no-cache local image build passes. Trivy and a new remote CI run must still confirm the security gate before reporting it green.
+The package-pin correction is published at `d8f2497aaab03f6f314ae8d3b10d9d417e1b2739`. GitHub Actions run #13 (`51404472119`) passed 36/36, including all production image builds, Trivy, PostgreSQL integration, real-browser E2E, and restore/privilege assertions. A local Trivy 0.76.2 scan of the rebuilt PostgreSQL Alpine 3.24.4 image reported zero CRITICAL/HIGH findings with `--ignore-unfixed`. Vercel project linkage and production operations remain unqualified; production is still NO-GO.
