@@ -202,6 +202,29 @@ test("MFA recovery queue reader uses the pending-requests GET contract", async (
   assert.equal(request.method, "GET");
 });
 
+test("MFA recovery request and approval use the two-step existing POST contracts", async () => {
+  const requests = [];
+  const client = new ApiClient(async (url, options) => {
+    requests.push({ url: new URL(url), options });
+    return Response.json({ requestId: "request-1" }, { status: 201 });
+  });
+  const payload = {
+    currentPassword: "StrongPassword123!",
+    mfaCode: "123456",
+    caseReference: "MFA-2026-0042",
+  };
+
+  await client.requestUserMfaRecovery("user/1", payload);
+  await client.approveMfaRecoveryRequest("request/1", payload);
+
+  assert.deepEqual(requests.map(({ url, options }) => [url.pathname, options.method]), [
+    ["/api/v1/auth/users/user%2F1/mfa/recovery-requests", "POST"],
+    ["/api/v1/auth/mfa/recovery-requests/request%2F1/approve", "POST"],
+  ]);
+  assert.deepEqual(JSON.parse(requests[0].options.body), payload);
+  assert.deepEqual(JSON.parse(requests[1].options.body), payload);
+});
+
 test("purchase request readers use the filtered list, detail, and quote comparison GET contracts", async () => {
   const requests = [];
   const client = new ApiClient(async (url, options) => {

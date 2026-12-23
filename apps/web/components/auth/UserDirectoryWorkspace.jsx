@@ -8,6 +8,7 @@ import { Button } from "../ui/button.jsx";
 import { DataTable } from "../ui/DataTable.jsx";
 import { PaginationControls } from "../ui/PaginationControls.jsx";
 import { LibraryFormPanel } from "../ui/LibraryFormPanel.jsx";
+import { MfaRecoveryStepUpForm } from "./MfaRecoveryStepUpForm.jsx";
 
 function hasPermission(user, permission) {
   return Array.isArray(user?.permissions) && user.permissions.includes(permission);
@@ -17,6 +18,7 @@ export function UserDirectoryWorkspace() {
   const { api, user } = useAuth();
   const allowed = hasPermission(user, "users:read");
   const canUpdate = hasPermission(user, "users:update");
+  const canRequestMfaRecovery = hasPermission(user, "users:mfa:recover");
   const [search, setSearch] = useState("");
   const [active, setActive] = useState("");
   const [page, setPage] = useState(1);
@@ -27,6 +29,7 @@ export function UserDirectoryWorkspace() {
   const [busy, setBusy] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const [recoveryTarget, setRecoveryTarget] = useState(null);
   const [editedName, setEditedName] = useState("");
   const [refreshVersion, setRefreshVersion] = useState(0);
 
@@ -97,6 +100,25 @@ export function UserDirectoryWorkspace() {
         </div>
       ),
     }] : []),
+    ...(canRequestMfaRecovery ? [{
+      key: "mfaRecovery",
+      label: "MFA",
+      render: (item) => item.is_active && item.id !== user.id ? (
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={updatingId !== null || recoveryTarget !== null}
+          onClick={() => {
+            setRecoveryTarget(item);
+            setActionError(null);
+            setActionMessage("");
+          }}
+          aria-label={`Demander une récupération MFA pour ${item.display_name}`}
+        >
+          Demander récupération MFA
+        </Button>
+      ) : "—",
+    }] : []),
   ];
 
   return (
@@ -117,6 +139,15 @@ export function UserDirectoryWorkspace() {
         <DataTable caption="Utilisateurs du tenant" columns={columns} rows={rows} rowKey={(item) => item.id}
           emptyTitle={busy ? "Chargement" : "Aucun utilisateur trouvé"}
           emptyDescription={busy ? "Lecture du répertoire." : "Modifiez les filtres ou la recherche."} />
+        {recoveryTarget && <MfaRecoveryStepUpForm
+          api={api}
+          targetUser={recoveryTarget}
+          onCancel={() => setRecoveryTarget(null)}
+          onCompleted={() => {
+            setRecoveryTarget(null);
+            setActionMessage("La demande MFA est créée pour 30 minutes. Un second administrateur distinct doit l’approuver.");
+          }}
+        />}
         <p role="status">{busy ? "Chargement…" : `${result?.pagination.total ?? 0} compte(s)`}</p>
         <PaginationControls page={page} totalPages={result?.pagination.pages || 0} disabled={busy || updatingId !== null} onChange={setPage} />
         <Button type="button" variant="secondary" disabled={busy || updatingId !== null} onClick={() => setRefreshVersion((current) => current + 1)}>Actualiser</Button>

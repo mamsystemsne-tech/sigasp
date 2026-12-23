@@ -848,6 +848,24 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
+  if (request.method === 'POST'
+    && /^\/api\/v1\/auth\/users\/[^/]+\/mfa\/recovery-requests$/.test(url.pathname)) {
+    await readJson(request);
+    respond(response, 201, {
+      requestId: '49494949-4949-4949-8949-494949494949',
+      approvalRequired: true,
+      expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+    });
+    return;
+  }
+
+  if (request.method === 'POST'
+    && /^\/api\/v1\/auth\/mfa\/recovery-requests\/[^/]+\/approve$/.test(url.pathname)) {
+    await readJson(request);
+    respond(response, 200, { mfaReset: true, sessionsRevoked: true });
+    return;
+  }
+
   if (request.method === 'POST' && url.pathname === '/api/v1/auth/mfa/enrollment') {
     await readJson(request);
     respond(response, 200, {

@@ -373,7 +373,7 @@ Le detail Web gere maintenant le depot d'offres et l'attribution. Une approbatio
 - [x] Creation directe d'instance pour types non reserves aux commandes metier; creation idempotente avec cle aleatoire.
 - [x] Affectation/reaffectation et delegation via routes existantes, raison requise, echeance uniquement pour affectation; permissions UI et API restent autoritaires.
 - [x] E2E mock cible cree definition, instance et affectation (1/1); test API client couvre les quatre contrats POST.
-- [ ] Ajouter une route de candidats eligible tenant-scoped ou un annuaire utilisateur pour eviter la saisie d'UUID; la regle d'eligibilite reste verifiee par le service existant.
+- [x] Route tenant-scoped GET /workflows/instances/:id/assignment-candidates et select Web: candidats actifs eligibles selon l'etat courant, separation des taches conservee; max 200 et donnees minimales. Le POST revalide l'eligibilite.
 - [ ] Requalifier E2E navigateur/PostgreSQL et CI distante.
 
 ## Web Finance - comptes et journaux (6 decembre 2026)
@@ -495,3 +495,9 @@ CI correction - 23 December 2026: run 51409132780 failed at Playwright because t
 
 
 OpenAPI operation-count follow-up (23 December 2026): PostgreSQL integration on run 51412464465 had one failure at auth.integration.spec.js because the cumulative OpenAPI assertion expected 89 operations and received 90 after GET /workflows/instances/:id/assignment-candidates. Updated the assertion to 90. Previous steps in that run passed: image build/scan, Playwright 47/47, migrations, and API/PostgreSQL smoke test. PostgreSQL suite, real-browser E2E, and restore remain unverified until a fresh run completes.
+
+
+CI confirmation - 23 December 2026: GitHub Actions run #17 (51413742218), commit abf3a39c, completed success with all 36/36 steps. It includes image build/scan, Playwright, migrations, API/PostgreSQL smoke, consolidated PostgreSQL integration, real-browser PostgreSQL E2E, backup/restore and runtime privilege verification. The new Workflow candidate route, PostgreSQL assertion and OpenAPI count of 90 are covered. Vercel projects, target PostgreSQL/secrets/domains and production operations remain external gates.
+
+
+MFA operator Web follow-up (23 December 2026): the existing recovery request and approval routes are now exposed from the user directory and pending-request queue, using reusable LibraryFormPanel fields. Both forms require current password, one-time TOTP/recovery code, and case reference; approval also confirms the reset impact. RBAC and all eligibility/separation checks remain server-authoritative. No route, migration, table, or OpenAPI contract changed, so the data dictionary and ERD need no update. Validation: Web unit tests 43/43, mock/browser E2E 48/48, API/Web build passed, check:no-ts passed (99 JavaScript files, no TypeScript). PostgreSQL tests of the API contract are pre-existing evidence and do not constitute a real PostgreSQL browser test of this UI. Identity verification out-of-band remains an operator process to define and evidence. Vercel deploy is not yet possible from this checkout: no linked project, CLI, or VERCEL_TOKEN is available. Remote CI for this tranche remains pending.

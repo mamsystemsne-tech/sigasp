@@ -1622,7 +1622,7 @@ test("masque la politique MFA et n’envoie pas de requête sans auth:mfa:manage
   expect(policyRequests).toEqual([]);
 });
 
-test("consulte la file de récupération MFA sans déclencher de réinitialisation", async ({ page }) => {
+test("approuve une récupération MFA avec step-up et confirmation opérateur", async ({ page }) => {
   const recoveryRequests = [];
   page.on("request", (request) => {
     if (request.url().endsWith("/api/v1/auth/mfa/recovery-requests")) {
@@ -1645,14 +1645,29 @@ test("consulte la file de récupération MFA sans déclencher de réinitialisati
   const requestTable = page.getByRole("table", {
     name: "Demandes de récupération MFA en attente",
   });
-  await expect(requestTable.getByRole("cell", { name: "Compte à réenrôler" })).toBeVisible();
+  await expect(requestTable.getByRole("cell", { name: "Compte à réenrôler", exact: true })).toBeVisible();
   await expect(requestTable.getByRole("cell", {
     name: "Administratrice demandeuse",
   })).toBeVisible();
   await expect(requestTable.getByRole("cell", { name: "MFA-2026-0042" })).toBeVisible();
   await expect(page.getByText(/Vérification hors bande requise/)).toBeVisible();
-  await expect(page.getByRole("button", { name: /Approuver|Réinitialiser/ })).toHaveCount(0);
-  expect(recoveryRequests).toEqual(["GET"]);
+  const approveButton = page.getByRole("button", {
+    name: "Approuver la récupération MFA de Compte à réenrôler",
+  });
+  await approveButton.click();
+  await page.locator("#mfa-recovery-approval-password").fill("StrongPassword123!");
+  await page.locator("#mfa-recovery-approval-code").fill("123456");
+  await page.locator("#mfa-recovery-approval-reference").fill("MFA-2026-0042");
+  page.once("dialog", (dialog) => dialog.accept());
+  const approvalPromise = page.waitForResponse((response) => (
+    response.request().method() === "POST"
+    && /\/api\/v1\/auth\/mfa\/recovery-requests\/[^/]+\/approve$/.test(new URL(response.url()).pathname)
+  ));
+  await page.locator("#mfa-recovery-approval-form button[type=submit]").click();
+  const approvalResponse = await approvalPromise;
+  expect(approvalResponse.status()).toBe(200);
+  await expect(page.getByRole("status").filter({ hasText: "Le facteur MFA a été réinitialisé" })).toBeVisible();
+  expect(recoveryRequests).toEqual(["GET", "GET"]);
 });
 
 test("masque la file de récupération MFA et n’envoie pas de requête sans permission", async ({ page }) => {
@@ -1797,6 +1812,30 @@ test("consulte le répertoire utilisateurs paginé sous users:read", async ({ pa
   expect(updateResponse.status()).toBe(200);
   expect(await updateResponse.json()).toMatchObject({ display_name: "Utilisateur renommé", version: 2 });
   await expect(page.getByRole("status").filter({ hasText: "Les informations du compte ont été mises à jour." })).toBeVisible();
+});
+
+test("demande une récupération MFA depuis le répertoire avec un step-up opérateur", async ({ page }) => {
+  await signIn(page, "user-admin@example.test");
+  await page.getByRole("link", { name: "Répertoire utilisateurs", exact: true }).click();
+  await expect(page.getByRole("table", { name: "Utilisateurs du tenant" })).toBeVisible();
+  await page.getByRole("button", {
+    name: "Demander une récupération MFA pour Utilisateur 1",
+    exact: true,
+  }).click();
+
+  await page.locator("#mfa-recovery-request-password").fill("StrongPassword123!");
+  await page.locator("#mfa-recovery-request-code").fill("ABC1-2345-6789-ABCD-EF01");
+  await page.locator("#mfa-recovery-request-reference").fill("MFA-CASE-0043");
+  const requestPromise = page.waitForResponse((response) => (
+    response.request().method() === "POST"
+    && /\/api\/v1\/auth\/users\/[^/]+\/mfa\/recovery-requests$/.test(new URL(response.url()).pathname)
+  ));
+  await page.locator("#mfa-recovery-request-form button[type=submit]").click();
+  const recoveryResponse = await requestPromise;
+  expect(recoveryResponse.status()).toBe(201);
+  expect(await recoveryResponse.json()).toMatchObject({ approvalRequired: true });
+  await expect(page.getByRole("status").filter({ hasText: "La demande MFA est créée pour 30 minutes" })).toBeVisible();
+  await expect(page.locator("#mfa-recovery-request-form")).toHaveCount(0);
 });
 
 test("vérifie l’état API/PostgreSQL à la demande sans transmettre le Bearer", async ({ page }) => {

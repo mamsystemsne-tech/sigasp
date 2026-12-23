@@ -154,6 +154,20 @@ export class ApiClient {
     return this.request("auth/mfa/recovery-requests");
   }
 
+  async requestUserMfaRecovery(userId, payload) {
+    return this.request(`auth/users/${encodeURIComponent(userId)}/mfa/recovery-requests`, {
+      method: "POST",
+      body: payload,
+    });
+  }
+
+  async approveMfaRecoveryRequest(requestId, payload) {
+    return this.request(`auth/mfa/recovery-requests/${encodeURIComponent(requestId)}/approve`, {
+      method: "POST",
+      body: payload,
+    });
+  }
+
   async listPurchaseRequests(page, status = "", search = "") {
     const query = new URLSearchParams({
       page: String(page),
