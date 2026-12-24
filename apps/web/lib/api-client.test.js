@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import { ApiClient, ApiError } from "./api-client.js";
 
@@ -109,6 +110,46 @@ test("user directory update sends a versioned PATCH to the tenant user route", a
   assert.equal(captured.options.method, "PATCH");
   assert.deepEqual(captured.body, { expectedVersion: 1, displayName: "Updated name" });
   assert.deepEqual(updated, { id: "user/1", version: 2 });
+});
+
+test("password recovery issue sends the existing protected administrator contract", async () => {
+  const recoveryToken = randomBytes(32).toString("base64url");
+  let captured;
+  const client = new ApiClient(async (url, options) => {
+    captured = { url: new URL(url), options, body: JSON.parse(options.body) };
+    return Response.json({ recoveryToken, expiresAt: "2026-12-23T12:15:00.000Z" });
+  });
+  client.setSession({ accessToken: "access", refreshToken: "refresh" });
+
+  const result = await client.issuePasswordRecovery("target@example.test", "StrongPassword123!");
+  assert.equal(captured.url.pathname, "/api/v1/auth/users/password-recovery");
+  assert.equal(captured.options.method, "POST");
+  assert.deepEqual(captured.body, { email: "target@example.test", currentPassword: "StrongPassword123!" });
+  assert.equal(captured.options.headers.Authorization, "Bearer access");
+  assert.equal(result.recoveryToken, recoveryToken);
+});
+
+test("password recovery completion is public and does not attach or refresh a session", async () => {
+  const recoveryToken = randomBytes(32).toString("base64url");
+  let captured;
+  const client = new ApiClient(async (url, options) => {
+    captured = { url: new URL(url), options, body: JSON.parse(options.body) };
+    return Response.json({ recovered: true, sessionsRevoked: true });
+  });
+  client.setSession({ accessToken: "access", refreshToken: "refresh" });
+  const payload = {
+    tenantCode: "SIGASP",
+    email: "target@example.test",
+    recoveryToken,
+    password: "StrongNewPassword123!",
+  };
+
+  const result = await client.completePasswordRecovery(payload);
+  assert.equal(captured.url.pathname, "/api/v1/auth/password-recovery/complete");
+  assert.equal(captured.options.method, "POST");
+  assert.deepEqual(captured.body, payload);
+  assert.equal(captured.options.headers.Authorization, undefined);
+  assert.deepEqual(result, { recovered: true, sessionsRevoked: true });
 });
 
 test("health reader uses the public GET contract without sending the session token", async () => {

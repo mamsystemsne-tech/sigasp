@@ -109,6 +109,22 @@ export class ApiClient {
     return this.request(`auth/users/${encodeURIComponent(userId)}`, { method: "PATCH", body: payload });
   }
 
+  async issuePasswordRecovery(email, currentPassword) {
+    return this.request("auth/users/password-recovery", {
+      method: "POST",
+      body: { email, currentPassword },
+    });
+  }
+
+  async completePasswordRecovery(payload) {
+    return this.request("auth/password-recovery/complete", {
+      method: "POST",
+      body: payload,
+      authenticated: false,
+      retryAfterRefresh: false,
+    });
+  }
+
   async getHealth() {
     return this.request("health", {
       authenticated: false,

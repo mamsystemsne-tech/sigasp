@@ -7,9 +7,10 @@ import { AlertMessage } from "../ui/AlertMessage.jsx";
 import { Button } from "../ui/button.jsx";
 import { SurfaceCard } from "../ui/surface-card.jsx";
 import { TextField } from "../ui/form-fields.jsx";
+import { PasswordRecoveryCompleteForm } from "./PasswordRecoveryCompleteForm.jsx";
 
 export function LoginForm() {
-  const { signIn, sessionNotice } = useAuth();
+  const { api, signIn, sessionNotice } = useAuth();
   const [tenantCode, setTenantCode] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,6 +18,7 @@ export function LoginForm() {
   const [requiresMfaCode, setRequiresMfaCode] = useState(false);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [recoveringPassword, setRecoveringPassword] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -51,6 +53,15 @@ export function LoginForm() {
       </header>
 
       <SurfaceCard title="Authentification" headingLevel={2}>
+        {recoveringPassword ? (
+          <PasswordRecoveryCompleteForm
+            api={api}
+            initialTenantCode={tenantCode}
+            initialEmail={email}
+            onBack={() => setRecoveringPassword(false)}
+          />
+        ) : (
+          <>
         {sessionNotice && (
           <AlertMessage variant="warning" title="Session terminée">
             {sessionNotice}
@@ -111,6 +122,19 @@ export function LoginForm() {
             {submitting ? "Connexion…" : "Se connecter"}
           </Button>
         </form>
+        <p className="form-actions">
+          <Button type="button" variant="secondary" onClick={() => {
+            setRecoveringPassword(true);
+            setPassword("");
+            setMfaCode("");
+            setRequiresMfaCode(false);
+            setError(null);
+          }}>
+            Mot de passe oublié ?
+          </Button>
+        </p>
+          </>
+        )}
       </SurfaceCard>
     </div>
   );

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { randomBytes } from "node:crypto";
 
 async function expectTextContrast(page, selectors) {
   const {
@@ -1836,6 +1837,52 @@ test("demande une récupération MFA depuis le répertoire avec un step-up opér
   expect(await recoveryResponse.json()).toMatchObject({ approvalRequired: true });
   await expect(page.getByRole("status").filter({ hasText: "La demande MFA est créée pour 30 minutes" })).toBeVisible();
   await expect(page.locator("#mfa-recovery-request-form")).toHaveCount(0);
+});
+
+test("émet un jeton mot de passe une fois après vérification hors bande", async ({ page }) => {
+  await signIn(page, "user-admin@example.test");
+  await page.getByRole("link", { name: "Répertoire utilisateurs", exact: true }).click();
+  await page.getByRole("button", {
+    name: "Émettre un jeton de récupération pour Utilisateur 1",
+    exact: true,
+  }).click();
+
+  await page.locator("#password-recovery-issue-password").fill("StrongPassword123!");
+  await page.getByLabel("J’ai vérifié l’identité de la personne hors bande.").check();
+  const issuePromise = page.waitForResponse((response) => (
+    response.request().method() === "POST"
+    && response.url().endsWith("/api/v1/auth/users/password-recovery")
+  ));
+  await page.getByRole("button", { name: "Émettre le jeton", exact: true }).click();
+  const issued = await issuePromise;
+  expect(issued.status()).toBe(200);
+  const issuedBody = await issued.json();
+  expect(issuedBody.recoveryToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  await expect(page.getByLabel("Jeton de récupération à remettre hors bande")).toHaveText(issuedBody.recoveryToken);
+  await expect(page.getByText("visible une seule fois")).toBeVisible();
+  await page.getByRole("button", { name: "Fermer et effacer le jeton", exact: true }).click();
+  await expect(page.getByLabel("Jeton de récupération à remettre hors bande")).toHaveCount(0);
+});
+
+test("complète une récupération publique sans Bearer et conserve le MFA", async ({ page }) => {
+  const recoveryToken = randomBytes(32).toString("base64url");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Mot de passe oublié ?", exact: true }).click();
+  await page.locator("#recovery-tenant-code").fill("SIGASP");
+  await page.locator("#recovery-email").fill("user01@example.test");
+  await page.locator("#recovery-token").fill(recoveryToken);
+  await page.locator("#recovery-new-password").fill("StrongNewPassword123!");
+  await page.locator("#recovery-confirm-password").fill("StrongNewPassword123!");
+
+  const recoveryPromise = page.waitForResponse((response) => (
+    response.request().method() === "POST"
+    && response.url().endsWith("/api/v1/auth/password-recovery/complete")
+  ));
+  await page.getByRole("button", { name: "Changer le mot de passe", exact: true }).click();
+  const recovered = await recoveryPromise;
+  expect(recovered.status()).toBe(200);
+  expect(recovered.request().headers().authorization).toBeUndefined();
+  await expect(page.getByRole("status").filter({ hasText: "Si MFA est activé, son code reste requis." })).toBeVisible();
 });
 
 test("vérifie l’état API/PostgreSQL à la demande sans transmettre le Bearer", async ({ page }) => {

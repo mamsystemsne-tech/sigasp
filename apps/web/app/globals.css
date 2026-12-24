@@ -541,6 +541,19 @@ h2 {
   font-size: 0.85rem;
 }
 
+.field--checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.field--checkbox input {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  min-height: 1.1rem;
+  margin: 0;
+}
+
 .field textarea {
   min-height: 6rem;
   resize: vertical;

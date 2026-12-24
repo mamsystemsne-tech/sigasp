@@ -9,6 +9,7 @@ import { DataTable } from "../ui/DataTable.jsx";
 import { PaginationControls } from "../ui/PaginationControls.jsx";
 import { LibraryFormPanel } from "../ui/LibraryFormPanel.jsx";
 import { MfaRecoveryStepUpForm } from "./MfaRecoveryStepUpForm.jsx";
+import { PasswordRecoveryIssueForm } from "./PasswordRecoveryIssueForm.jsx";
 
 function hasPermission(user, permission) {
   return Array.isArray(user?.permissions) && user.permissions.includes(permission);
@@ -19,6 +20,7 @@ export function UserDirectoryWorkspace() {
   const allowed = hasPermission(user, "users:read");
   const canUpdate = hasPermission(user, "users:update");
   const canRequestMfaRecovery = hasPermission(user, "users:mfa:recover");
+  const canRecoverPassword = hasPermission(user, "users:recover");
   const [search, setSearch] = useState("");
   const [active, setActive] = useState("");
   const [page, setPage] = useState(1);
@@ -30,6 +32,7 @@ export function UserDirectoryWorkspace() {
   const [updatingId, setUpdatingId] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [recoveryTarget, setRecoveryTarget] = useState(null);
+  const [passwordRecoveryTarget, setPasswordRecoveryTarget] = useState(null);
   const [editedName, setEditedName] = useState("");
   const [refreshVersion, setRefreshVersion] = useState(0);
 
@@ -107,7 +110,7 @@ export function UserDirectoryWorkspace() {
         <Button
           type="button"
           variant="secondary"
-          disabled={updatingId !== null || recoveryTarget !== null}
+          disabled={updatingId !== null || recoveryTarget !== null || passwordRecoveryTarget !== null}
           onClick={() => {
             setRecoveryTarget(item);
             setActionError(null);
@@ -116,6 +119,25 @@ export function UserDirectoryWorkspace() {
           aria-label={`Demander une récupération MFA pour ${item.display_name}`}
         >
           Demander récupération MFA
+        </Button>
+      ) : "—",
+    }] : []),
+    ...(canRecoverPassword ? [{
+      key: "passwordRecovery",
+      label: "Mot de passe",
+      render: (item) => item.is_active ? (
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={updatingId !== null || passwordRecoveryTarget !== null || recoveryTarget !== null}
+          onClick={() => {
+            setPasswordRecoveryTarget(item);
+            setActionError(null);
+            setActionMessage("");
+          }}
+          aria-label={`Émettre un jeton de récupération pour ${item.display_name}`}
+        >
+          Récupérer le mot de passe
         </Button>
       ) : "—",
     }] : []),
@@ -147,6 +169,11 @@ export function UserDirectoryWorkspace() {
             setRecoveryTarget(null);
             setActionMessage("La demande MFA est créée pour 30 minutes. Un second administrateur distinct doit l’approuver.");
           }}
+        />}
+        {passwordRecoveryTarget && <PasswordRecoveryIssueForm
+          api={api}
+          targetUser={passwordRecoveryTarget}
+          onCancel={() => setPasswordRecoveryTarget(null)}
         />}
         <p role="status">{busy ? "Chargement…" : `${result?.pagination.total ?? 0} compte(s)`}</p>
         <PaginationControls page={page} totalPages={result?.pagination.pages || 0} disabled={busy || updatingId !== null} onChange={setPage} />

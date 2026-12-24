@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('node:http');
+const { randomBytes } = require('node:crypto');
 
 const webOrigin = process.env.MOCK_WEB_ORIGIN || 'http://localhost:3101';
 const tenantId = '11111111-1111-4111-8111-111111111111';
@@ -796,6 +797,30 @@ const server = http.createServer(async (request, response) => {
       roles: ['STOCK_VIEWER'],
     };
     respond(response, 200, updated);
+    return;
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/v1/auth/users/password-recovery') {
+    if (!currentPrincipal?.permissions.includes('users:recover')) {
+      respond(response, 403, { code: 'FORBIDDEN', message: 'Permission users:recover requise.' });
+      return;
+    }
+    await readJson(request);
+    const recoveryToken = randomBytes(32).toString('base64url');
+    respond(response, 200, {
+      recoveryToken,
+      expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+    });
+    return;
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/v1/auth/password-recovery/complete') {
+    const body = await readJson(request);
+    if (!/^[A-Za-z0-9_-]{43}$/.test(body.recoveryToken || '')) {
+      respond(response, 401, { code: 'INVALID_PASSWORD_RECOVERY', message: 'Jeton de récupération non valide.' });
+      return;
+    }
+    respond(response, 200, { recovered: true, sessionsRevoked: true });
     return;
   }
 
